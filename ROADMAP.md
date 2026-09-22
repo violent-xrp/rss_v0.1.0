@@ -1,4 +1,4 @@
-# RSS â€” Roadmap
+# RSS — Roadmap
 
 _Licensed under AGPLv3; see `LICENSE/LICENSE_INDEX.md`._
 
@@ -18,10 +18,13 @@ those owners inside Crucible. Existing BUILD IDs remain stable.
 ### Current Build Thread
 
 KERNEL-02 and DOCS-03 are locally checkpointed after independent review and human disposition.
-Table order records the human-selected priority of the DOCS-04 development-boundary
-design and its related BUILD-03 work. Other scheduling changes are outside this
-bounded checkpoint. Queue rows schedule work only; no implementation, host change
-or Git operation is authorized by a queue row.
+Table order records the latest human-selected priority: DOCS-04 separation
+design for Sigil Kernel and Sigil Crucible, then resume the open BUILD-03 and
+BUILD-02 work, with BUILD-05 retained as the readiness resume point.
+The planned Main/SITE break follows completion of BUILD-06: one bounded
+SITE-01 slice, then return to BUILD-07 after acceptance or explicit deferral.
+Queue rows schedule work only; no implementation, host change or Git operation
+is authorized by a queue row.
 Each slice needs bounded proof, cross-family review relayed through the human
 controller, and disposition before advancing. Remaining kernel work is retained
 after that sequence. Report new safety blockers first; finding reviews do not
@@ -29,17 +32,18 @@ accept a corrective implementation or a new execution-boundary design.
 
 | Workstream | Task ID | Work | State | Evidence | Next action | Detail owner |
 | --- | --- | --- | --- | --- | --- | --- |
-| Project | DOCS-04 | RSS Architecture: named components and boundary reconciliation | active | checkpointed | S1 harness-purity + S2 demo extract (`src/rss_demo/`) locally checkpointed (CL PASS pass-2; Lo-1-3 cleanup). Next: S3 generators to `tools/crucible/` | [Architecture map routes](docs/PROJECT_CONTROL_SURFACE.md#named-architecture-map-reconciliation), [separation design](docs/SIGIL_CRUCIBLE.md#docs-04-kernel-and-crucible-separation-design), [demo/reference boundary](docs/SIGIL_CRUCIBLE.md#docs-04-demo-reference-dependency-design), [implementation](docs/SIGIL_CRUCIBLE.md#docs-04-demo-reference-dependency-implementation), [execution](docs/TESTING.md#docs-04-demo-reference-dependency-execution), [current separation mandate](docs/SIGIL_CRUCIBLE.md#docs-04-separation-outcomes-and-proof-migration) S1 landing authority: `rss-docs04-s1-harness-purity-GK-cleanup-n1n4-5ea708c9`; receipt [2026-09-18 DOCS-04 S1](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-18-docs-04-s1-harness-purity-local-checkpoint). |
-| Build system | BUILD-03 | Sigil Crucible: script accountability and enforced execution boundaries | blocked | checkpointed | The reverse-map F2 output-preservation slice is [locally checkpointed](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-17-build-03-reverse-map-f2-local-checkpoint) after independent static PASS with no findings and human disposition. Reviewed source bytes and the F1 contract are preserved. Return to DOCS-04 for the next bounded Kernel/Crucible separation design; F3, broader execution limits and full-gate acceptance remain open. DOCS-04 S1 harness-purity is now locally checkpointed; resume DOCS-04 for the next separation slice when CR relays it. | [Sigil Crucible](docs/SIGIL_CRUCIBLE.md#build-03-agreements), [map scope](docs/SIGIL_CRUCIBLE.md#project-context-and-map-scope), [static map](docs/SIGIL_CRUCIBLE.md#build-03-static-map), [retained remainder](docs/TESTING.md#build-03-bounded-remainder-proposal), [documentation checkpoint](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-14-build-03-sigil-crucible-documentation-local-checkpoint), [input candidate](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-15-build-03-same-checkout-input-candidate), [input identities](docs/SIGIL_CRUCIBLE.md#build-03-identity-upkeep--standalone-input-proofs), [proof support](docs/SIGIL_CRUCIBLE.md#build-03-independent-proof-support-candidate), [status caller contract](docs/TESTING.md#build-03-reverse-map-status-classification), [caller identities](docs/SIGIL_CRUCIBLE.md#build-03-project-status-caller-identities) |
-| Build system | BUILD-05 | Roots promotion readiness | paused | unreviewed | After DOCS-03, check Main ancestry and reconcile Main-only commits into Roots with approval if needed; reproduce complete applicable gates at the resulting checkpoint and obtain cross-family review of the Main-bound diff. | [Promotion loop](docs/BUILD_DISCIPLINE.md#promotion-and-reconciliation-loop), [owed proof](#release-boundary) |
-| Build system | BUILD-06 | Main promotion and Roots reconciliation | paused | unreviewed | After BUILD-05 acceptance and exact Git approval, merge into Main, gate the result and push; reconcile Main back into Roots, gate and push Roots. No tag. | [Promotion loop](docs/BUILD_DISCIPLINE.md#promotion-and-reconciliation-loop) |
-| Build system | BUILD-07 | Preservation-first Lab baseline refresh | paused | unreviewed | After BUILD-06, verify recoverable preservation of unique Lab history, dirty/untracked work and needed ignored context before any replacement; review dispositions, then refresh shared baseline/instructions with approval. Keep experiments and Lab rules distinct; no blind reset or wholesale Lab promotion. | [Lane boundaries](docs/BUILD_DISCIPLINE.md#three-trees-one-direction-of-trust) |
+| Project | DOCS-04 | RSS Architecture: named components and boundary reconciliation | active | checkpointed | S1/S2/S3a are locally checkpointed after scoped independent review and human disposition. The [S3a receipt](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-22-docs-04-s3a-crucible-tooling-and-accounting-local-checkpoint) records the hard cut, accounting/history reconciliation and live integration. DOCS-04 remains active. Prepare the two-suite migration design next, followed separately by integration-proof redesign; implementation requires its own reviewed scope. | [Architecture map routes](docs/PROJECT_CONTROL_SURFACE.md#named-architecture-map-reconciliation), [separation design](docs/SIGIL_CRUCIBLE.md#docs-04-kernel-and-crucible-separation-design), [demo/reference boundary](docs/SIGIL_CRUCIBLE.md#docs-04-demo-reference-dependency-design), [implementation](docs/SIGIL_CRUCIBLE.md#docs-04-demo-reference-dependency-implementation), [execution](docs/TESTING.md#docs-04-demo-reference-dependency-execution), [current separation mandate](docs/SIGIL_CRUCIBLE.md#docs-04-separation-outcomes-and-proof-migration) S1 landing authority: `rss-docs04-s1-harness-purity-GK-cleanup-n1n4-5ea708c9`; receipt [2026-09-18 DOCS-04 S1](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-18-docs-04-s1-harness-purity-local-checkpoint). |
+| Build system | BUILD-03 | Sigil Crucible: script accountability and enforced execution boundaries | blocked | checkpointed | The reverse-map F2 output-preservation slice is [locally checkpointed](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-17-build-03-reverse-map-f2-local-checkpoint) after independent static PASS with no findings and human disposition. Reviewed source bytes and the F1 contract are preserved. Return to DOCS-04 for the next bounded Kernel/Crucible separation design; F3, broader execution limits and full-gate acceptance remain open. DOCS-04 S1 harness-purity is now locally checkpointed; resume DOCS-04 for the next separation slice when the human controller relays it. | [Sigil Crucible](docs/SIGIL_CRUCIBLE.md#build-03-agreements), [map scope](docs/SIGIL_CRUCIBLE.md#project-context-and-map-scope), [static map](docs/SIGIL_CRUCIBLE.md#build-03-static-map), [retained remainder](docs/TESTING.md#build-03-bounded-remainder-proposal), [documentation checkpoint](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-14-build-03-sigil-crucible-documentation-local-checkpoint), [input candidate](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-15-build-03-same-checkout-input-candidate), [input identities](docs/SIGIL_CRUCIBLE.md#build-03-identity-upkeep--standalone-input-proofs), [proof support](docs/SIGIL_CRUCIBLE.md#build-03-independent-proof-support-candidate), [status caller contract](docs/TESTING.md#build-03-reverse-map-status-classification), [caller identities](docs/SIGIL_CRUCIBLE.md#build-03-project-status-caller-identities) |
+| Build system | BUILD-02 | Owned temporary-file lifecycle and failure recovery | paused | unreviewed | Review owned output, interruption, cleanup-failure and preservation/recovery proofs. Legacy removal requires separate approval; whole-computer recovery is outside this task. | [Testing findings](docs/TESTING.md#build-system-findings) |
+| Build system | BUILD-05 | Roots promotion readiness | blocked | unreviewed | Supplied reviews support the bounded candidate; reconcile review provenance, close and review demo exit-status and command-documentation findings, then obtain module-target disposition before BUILD-06. Local Main ancestry verified on 2026-09-21: main (`28f2346`) is an ancestor of Roots (`0dc3970`) with no Main-only commits; re-verify immediately before promotion. | [Promotion loop](docs/BUILD_DISCIPLINE.md#promotion-and-reconciliation-loop), [readiness receipt](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-12-build-05-promotion-readiness-candidate), [script findings](docs/TESTING.md#build-05-script-evidence-findings), [current target](docs/roadmap/COVERAGE_TRACKER.md#current-targets) |
+| Build system | BUILD-06 | Main promotion, push and Roots reconciliation | paused | unreviewed | After BUILD-05 acceptance and exact Git approval, merge into Main, gate the result and push Main; reconcile Main back into Roots, gate and push Roots. Record the pushed revisions, then select the bounded SITE-01 slice. No tag. | [Promotion loop](docs/BUILD_DISCIPLINE.md#promotion-and-reconciliation-loop) |
+| Website | SITE-01 | Website refresh, provenance and milestone upkeep | blocked | unreviewed | HOLD until BUILD-06 completes the approved Main push and Roots reconciliation. Then select one bounded website refresh slice with explicit approval; after independent review and human acceptance, or explicit deferral, resume at BUILD-07. Further SITE work and publication require separate disposition. | Private SITE detail via local routing; [public output](docs/index.html) |
+| Build system | BUILD-07 | Preservation-first Lab baseline refresh | paused | unreviewed | After the bounded SITE-01 slice is accepted or explicitly deferred, verify recoverable preservation of unique Lab history, dirty/untracked work and needed ignored context before any replacement; review dispositions, then refresh shared baseline/instructions with approval. Keep experiments and Lab rules distinct; no blind reset or wholesale Lab promotion. | [Lane boundaries](docs/BUILD_DISCIPLINE.md#three-trees-one-direction-of-trust) |
 | Build system | BUILD-08 | Separate Taproot review handoff | paused | unreviewed | After BUILD-07, route pending method changes into a separate Taproot review/disposition. This row tracks handoff only; candidate detail and acceptance stay in Taproot, without inheriting the kernel roadmap. | [Method ownership](docs/PROJECT_CONTROL_SURFACE.md#supporting-evidence-and-session-state) |
 | Kernel | KERNEL-03 | Atomic Safe-Stop entry | paused | unreviewed | Specify halt/receipt failure outcomes and restart proof before implementation. | [Entry finding](docs/KERNEL_FINDINGS.md#atomic-safe-stop-entry) |
 | Kernel | KERNEL-04 | OATH duration enforcement and coercion semantics | paused | unreviewed | Decide expiry semantics and restoration obligations; keep coercion-warning semantics distinct. | [Consent finding](docs/KERNEL_FINDINGS.md#oath-consent-duration-and-coercion-semantics) |
 | Kernel | KERNEL-05 | Seat load-bearing audit | paused | unreviewed | Map each seat's unique invariant to active callers and behavioral proof; decide unused-route disposition. | [Seat audit](docs/KERNEL_FINDINGS.md#seat-load-bearing-audit) |
 | Kernel | KERNEL-06 | Identity and propagation cluster | paused | unreviewed | Scope caller authentication, actor/request binding, and wrapper/worker propagation separately; recovery design precedes keys. | [Ingress](docs/KERNEL_FINDINGS.md#caller-identity-and-ingress-boundary), [worker context](docs/KERNEL_FINDINGS.md#thread-and-worker-context-propagation), [recovery](docs/KERNEL_FINDINGS.md#t-0-recovery-and-lock-out-before-keys) |
-| Build system | BUILD-02 | Owned temporary-file lifecycle | paused | unreviewed | Scope cleanup/failure-path proof; legacy removal requires separate preservation approval. | [Testing findings](docs/TESTING.md#build-system-findings) |
 
 DOCS-04 is project-wide work. The human controller's latest separation priority
 supersedes the 2026-09-14 placement after BUILD-08. Its bounded design now comes
@@ -99,10 +103,10 @@ existing entries. Priority never authorizes data deletion or unsafe commands.
 KERNEL-02 baseline reproduced during build and independent review, not re-measured
 by the checkpoint. This does not discharge accumulated promotion-readiness obligations:
 
-- Canonical acceptance: **181 test functions / 3013 assertions / 0 failures**
+- Canonical acceptance: **182 test functions / 3019 assertions / 0 failures**
 - Coverage: **92.7% statement coverage**
 - Claim matrix: **181 claims / 181 tests / 125 Pact sections**
-- Source package: **26 kernel modules**, plus the CLI entry point
+- Source package: **25 kernel modules**, plus the CLI entry point
 
 The [Truth Register](TRUTH_REGISTER.md) owns capabilities and non-claims.
 [Testing](docs/TESTING.md) owns commands and their mutation/cleanup limits;
@@ -123,11 +127,11 @@ Completed rows have left the rolling queue, not the acceptance obligations.
 They are checkpointed locally, not full-gate accepted, not merged to main, and
 not released as this staging line:
 
-- DOCS-01 â€” [queue/ownership receipt](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-09-docs-01-documentation-candidate).
-- BUILD-04 â€” [authored-history protection receipt](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-10-build-04-archive-history-protection-candidate).
-- KERNEL-01 â€” [bounded broker checkpoint](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-10-kernel-01-reviewed-local-checkpoint).
-- BUILD-01 â€” [coverage-launcher checkpoint](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-10-build-01-reviewed-local-checkpoint).
-- DOCS-02 â€” closed/checkpointed; [reviewed roadmap checkpoint](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-12-docs-02-reviewed-local-checkpoint).
+- DOCS-01 — [queue/ownership receipt](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-09-docs-01-documentation-candidate).
+- BUILD-04 — [authored-history protection receipt](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-10-build-04-archive-history-protection-candidate).
+- KERNEL-01 — [bounded broker checkpoint](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-10-kernel-01-reviewed-local-checkpoint).
+- BUILD-01 — [coverage-launcher checkpoint](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-10-build-01-reviewed-local-checkpoint).
+- DOCS-02 — closed/checkpointed; [reviewed roadmap checkpoint](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-12-docs-02-reviewed-local-checkpoint).
 
 Additional reviewed local checkpoint: KERNEL-02 is closed/checkpointed after
 its bounded candidate gates and independent review; see the
@@ -138,7 +142,7 @@ DOCS-03 is closed/checkpointed after independent review and human disposition;
 see its [review disposition](docs/roadmap/ACCEPTANCE_HISTORY.md#2026-09-12-docs-03-reviewed-local-checkpoint).
 Its bounded index reconciliation does not discharge accumulated promotion,
 demo, or cold-verifier obligations. BUILD-05 remains the readiness resume point
-after the higher-priority boundary work in Current Build Thread.
+after the higher-priority design reviews in Current Build Thread.
 
 Keep these stages distinct: local checkpoint records the candidate; reproduced
 proof records particular executed checks; full-gate acceptance requires the
@@ -257,7 +261,7 @@ is a design or testing document.
 ## History, Detail, and Limits
 
 [Phase Ledger](docs/roadmap/PHASE_LEDGER.md) preserves Phase A-H and later evidence.
-Its old â€œStill openâ€� lists are historical observations routed through the owners
+Its old “Still open” lists are historical observations routed through the owners
 above, not another work order. CLOSED-prefixed duplicate retirement is proposed
 only; records remain preserved pending human approval.
 

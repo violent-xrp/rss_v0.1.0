@@ -34,7 +34,7 @@ else:
     )
 
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PACT = REPO_ROOT / "pact"
 SECTION_SIGN = "\N{SECTION SIGN}"
 NUMERIC_IDENTIFIER = r"\d+(?:\.\d+)*(?:[A-Za-z])?"
@@ -92,7 +92,7 @@ class AllowedNonclaim:
 
 ALLOWED_NONCLAIMS = (
     AllowedNonclaim(
-        path="docs/build_claim_matrix.py",
+        path="tools/crucible/build_claim_matrix.py",
         identifier="x",
         line_contains=("# CLAIM:", "x.y.z", "tag"),
         reason="The generator docstring demonstrates CLAIM-tag syntax with placeholders.",
@@ -163,7 +163,7 @@ def read_text_if_textual(path: Path) -> str | None:
 def tracked_files(repo_root: Path) -> list[Path]:
     return tracked_inputs(
         repo_root, lambda relative: True,
-        candidate_paths=("docs/resolve_pact_sections.py",),
+        candidate_paths=("tools/crucible/resolve_pact_sections.py",),
     )
 
 

@@ -46,8 +46,12 @@ current payload hash/shape, proposal TTL, Safe-Stop, tool policy, RUNE restricti
 and detailed OATH consent/source. Newly refused governance checks leave the lease
 unclaimed without a second rate charge. This is sequential revalidation, not an
 atomic policy/payload snapshot or enforcement through later external execution.
-`docs/ACTION_PLANE.md` names the remaining expiry/result-import flag defect and
-successful-claim/receipt ordering defect; neither is closed by this mitigation.
+Claim-time revalidation alone left expiry/result-import eligibility and
+successful-claim/receipt ordering defects open. The subsequent KERNEL-02 fix
+separates observed expiry from successful claim and publishes claim state only
+after confirmed durable logging. `docs/ACTION_PLANE.md` owns the remaining
+issuance, revocation, crash-atomic installation, result-storage, concurrency and restart limits; neither
+fix establishes whole-lifecycle atomicity or external-execution enforcement.
 
 ## Residual risks that remain visible
 - a malicious caller with process-level import access can still spoof architectural ingress assumptions
@@ -61,7 +65,7 @@ successful-claim/receipt ordering defect; neither is closed by this mitigation.
 - side effects are only governable when they pass through the runtime boundary; per-action/tool-call enforcement remains future hardening
 - future importers, browsers, email connectors, RAG indexes, and tool adapters could reintroduce indirect prompt injection risk if retrieved text is passed as instruction, if hidden/metadata text is not labeled as untrusted, or if model output can trigger side effects without a fresh OATH/CYCLE gate
 - live model fluency is not evidence; governed data claims still need scoped PAV context and TRACE-backed runtime flow
-- public-doc drift is itself a trust risk if metrics are not kept synchronized; all docs are now synced to the 181/3013 baseline
+- public-doc drift is itself a trust risk if metrics are not kept synchronized; all docs are now synced to the 182/3019 baseline
 
 ## Retained Boundaries from ROADMAP
 

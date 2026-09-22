@@ -37,7 +37,7 @@ The model receives a Prepared Advisory View (PAV), not the whole data environmen
 
 Current v0.1.0 proof surface:
 - independent Python project with a modular `src/rss/` package
-- 181 test functions, 3013 assertions, 0 failures
+- 182 test functions, 3019 assertions, 0 failures
 - 92.7% statement coverage
 - 181 mapped proof claims across 125 Pact sections
 - scoped data access and PAV construction
@@ -45,7 +45,7 @@ Current v0.1.0 proof surface:
 - hash-chained audit records with cold verification
 - tenant/container isolation through TECTON
 - governed offline demo mode plus optional local LLM path
-- documentation discipline through `ROADMAP.md`, `TRUTH_REGISTER.md`, `CLAIM_DISCIPLINE.md`, `docs/PACT_ALIGNMENT.md`, and `docs/sync_baseline.py`
+- documentation discipline through `ROADMAP.md`, `TRUTH_REGISTER.md`, `CLAIM_DISCIPLINE.md`, `docs/PACT_ALIGNMENT.md`, and `tools/crucible/sync_baseline.py`
 
 The acceptance command is:
 

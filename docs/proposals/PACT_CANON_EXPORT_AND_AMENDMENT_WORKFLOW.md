@@ -139,9 +139,9 @@ Before claiming an export lane is green:
 
 ```text
 python tests/test_all.py
-python docs/sync_baseline.py --check --require-clean
-python docs/build_pact_code_map.py --check
-python docs/check_public_hygiene.py
+python tools/crucible/sync_baseline.py --check --require-clean
+python tools/crucible/build_pact_code_map.py --check
+python tools/crucible/check_public_hygiene.py
 git diff --check
 ```
 

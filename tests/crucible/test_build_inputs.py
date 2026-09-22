@@ -1,14 +1,48 @@
+# ==============================================================================
+# RSS v0.1.0 Kernel Runtime
+# Module: Build Inputs Infrastructure Proofs
+# Copyright (c) 2025-2026 Christain Robert Rose
+#
+# DUAL-LICENSE NOTICE:
+# This software is released under a Dual-License model.
+#
+# 1. GNU Affero General Public License v3.0 (AGPLv3)
+#    You may use, distribute, and modify this code under the terms of the AGPLv3.
+#    If you convey this software, or a work based on it, the combined work must
+#    be licensed as a whole under the AGPLv3 with source made available.
+#    Network use counts: if you run a modified version on a server and let users
+#    interact with it remotely, you must offer those users the complete
+#    corresponding source under the AGPLv3.
+#
+# 2. Commercial / Contractor License Exception
+#    If you wish to use this software in a closed-source, proprietary, or
+#    commercial environment (including SaaS or network-accessible deployments)
+#    without adhering to the AGPLv3 open-source requirements, you must obtain
+#    a separate Contractor License from the author.
+#
+# Contact: christain@rosesigilsystems.com  (Subject: "RSS Commercial License")
+#
+# This notice is a summary; the binding terms are LICENSE/AGPLv3.md and,
+# where executed, a signed commercial agreement.
+# ==============================================================================
 """Synthetic input-selection regressions for generators and public-surface scans.
 
-Run with python -B docs/test_build_inputs.py. This is infrastructure proof, not
+Run with python -B tests/crucible/test_build_inputs.py. This is infrastructure proof, not
 kernel acceptance. Git commands operate only in owned temporary repositories;
 generator entrypoints run in-process or as copied-fixture subprocesses.
 Licensed under AGPLv3; see LICENSE/LICENSE_INDEX.md.
 """
+from pathlib import Path as _S3aPath
+import sys as _S3aSys
+_S3A_ROOT = _S3aPath(__file__).resolve().parents[2]
+if str(_S3A_ROOT) not in _S3aSys.path:
+    _S3aSys.path.insert(0, str(_S3A_ROOT))
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from io import StringIO
 import base64
 import errno
+import hashlib
+import json
 import os
 from pathlib import Path
 import stat
@@ -19,11 +53,11 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-import build_input_scope as scope
-import build_claim_matrix as claims
-import build_pact_code_map as reverse
-import resolve_pact_sections as resolver
-import check_public_hygiene as hygiene
+from tools.crucible import build_input_scope as scope
+from tools.crucible import build_claim_matrix as claims
+from tools.crucible import build_pact_code_map as reverse
+from tools.crucible import resolve_pact_sections as resolver
+from tools.crucible import check_public_hygiene as hygiene
 
 
 def proof_source(name="owned", section="1", assertion=True):
@@ -32,6 +66,14 @@ def proof_source(name="owned", section="1", assertion=True):
             f"    # CLAIM: \N{SECTION SIGN}{section} — synthetic {name}\n"
             + ("    assert True\n" if assertion else "    pass\n"))
 
+
+
+def _ensure_crucible_pkg(root: Path) -> None:
+    tools = root / "tools"
+    crucible = tools / "crucible"
+    crucible.mkdir(parents=True, exist_ok=True)
+    (tools / "__init__.py").write_text('"""tools package"""\n', encoding='utf-8')
+    (crucible / "__init__.py").write_text('"""crucible package"""\n', encoding='utf-8')
 
 class BuildInputTests(unittest.TestCase):
     @contextmanager
@@ -45,6 +87,8 @@ class BuildInputTests(unittest.TestCase):
                 raise RuntimeError("proof temp base must be outside Git checkouts")
         with tempfile.TemporaryDirectory(prefix="rss-build03-proof-", dir=base) as directory:
             self.parent = Path(directory)
+            self.claim_inputs_ready = False
+            self.fixture_has_git = initialize_git
             self.root = self.parent / "checkout § 中文"
             self.root.mkdir()
             self.template = self.parent / "empty-template"
@@ -97,9 +141,33 @@ class BuildInputTests(unittest.TestCase):
         for path, content in self.sentinels.items():
             self.assertEqual(path.read_bytes(), content, str(path))
 
+    def prepare_claim_inputs(self, entries=None):
+        # Authored expectations, never inferred from the production inventory.
+        # Delayed setup keeps selector-only fixtures and counts unchanged.
+        if entries is None:
+            entries = [("tests/test_owned.py", "test_owned", "1")]
+        imports, aliases, expected = [], [], {}
+        for index, (relative, name, section) in enumerate(entries):
+            module = relative.removeprefix("tests/").removesuffix(".py").replace("/", ".")
+            alias = f"proof_{index}"
+            imports.append(f"from {module} import {name} as {alias}")
+            aliases.append(alias)
+            expected[f"{relative}::{name}"] = {
+                "pact_claims": [[f"§{section}"]], "requirements": [],
+            }
+        registry = "\n".join(imports) + "\nTESTS = [" + ", ".join(aliases) + "]\n"
+        catalog = {"schema_version": 1, "requirements": {},
+                   "registered": expected, "standalone_suites": {}}
+        self.write("tests/test_all.py", registry, stage=self.fixture_has_git)
+        self.write("tests/proof_requirements.json", json.dumps(catalog, ensure_ascii=False, indent=2) + "\n",
+                   stage=self.fixture_has_git)
+        self.claim_inputs_ready = True
+
     def claim_main(self, *args):
+        if not self.claim_inputs_ready:
+            self.prepare_claim_inputs()
         out, err = StringIO(), StringIO()
-        with patch.object(claims, "__file__", str(self.root / "docs/build_claim_matrix.py")), \
+        with patch.object(claims, "__file__", str(self.root / "tools/crucible/build_claim_matrix.py")), \
                 patch.object(sys, "argv", ["build_claim_matrix.py", *args]), \
                 redirect_stdout(out), redirect_stderr(err):
             code = claims.main()
@@ -108,7 +176,7 @@ class BuildInputTests(unittest.TestCase):
 
     def reverse_main(self, *args):
         out, err = StringIO(), StringIO()
-        with patch.object(reverse, "__file__", str(self.root / "docs/build_pact_code_map.py")), \
+        with patch.object(reverse, "__file__", str(self.root / "tools/crucible/build_pact_code_map.py")), \
                 redirect_stdout(out), redirect_stderr(err):
             code = reverse.main(list(args))
         self.preserved_outputs()
@@ -117,7 +185,7 @@ class BuildInputTests(unittest.TestCase):
     def test_membership_uses_index_but_reads_live_working_bytes(self):
         with self.fixture():
             changed = self.write("tests/test_owned.py", proof_source("edited"), stage=False)
-            added = self.write("tests/test_added § 中文.py", proof_source("added"))
+            added = self.write("tests/test_added_中文.py", proof_source("added"))
             ignored_tracked = self.write("tests/test_keep.py", proof_source("keep"))
             self.write(".gitignore", "tests/test_keep.py\ntests/test_ignored*\n")
             self.write("tests/test_untracked § 中文.py", "not valid Python!", stage=False)
@@ -128,12 +196,17 @@ class BuildInputTests(unittest.TestCase):
             index_source = self.git("show", ":tests/test_owned.py").decode("utf-8")
             self.assertIn("test_owned", index_source)
             self.assertNotIn("test_edited", index_source)
+            self.prepare_claim_inputs([
+                ("tests/test_owned.py", "test_edited", "1"),
+                ("tests/test_added_中文.py", "test_added", "1"),
+                ("tests/test_keep.py", "test_keep", "1"),
+            ])
             code, out, err = self.claim_main("--stdout")
             self.assertEqual((code, err), (0, ""))
             for name in ("test_edited", "test_added", "test_keep"):
-                self.assertIn(f"`{name}`", out)
+                self.assertIn(f"::{name}`", out)
             self.assertIn("3 claim tags on 3 test functions", out)
-            self.assertNotIn("`test_owned`", out)
+            self.assertNotIn("::test_owned`", out)
 
     def test_fixture_refuses_a_temp_base_inside_a_checkout(self):
         with self.fixture():
@@ -383,19 +456,32 @@ class BuildInputTests(unittest.TestCase):
     def test_claim_floor_reads_tracked_mutation_before_output(self):
         with self.fixture():
             self.write("tests/test_owned.py", proof_source("vacuous", assertion=False), stage=False)
+            self.prepare_claim_inputs([("tests/test_owned.py", "test_vacuous", "1")])
             code, out, err = self.claim_main()
             self.assertEqual((code, out), (1, ""))
-            self.assertIn("FIDELITY FLOOR FAILED", err)
+            self.assertIn("ACCOUNTING FAILED", err)
+            self.assertIn("assertion", err)
             self.assertIn("vacuous", err)
 
     def test_claim_floor_precedence_and_excluded_runner_paths(self):
         with self.fixture():
-            for name in ("tests/test_all.py", "tests/test_support.py", "tests/nested/test_extra.py"):
-                self.write(name, "invalid fixture Python")
+            # Nested proofs now require classification, while helper-only modules
+            # remain valid sources without becoming registered proofs.
+            self.write("tests/test_support.py", "SUPPORT_ONLY = True\n")
+            self.write("tests/nested/test_extra.py", proof_source("extra"))
+            self.prepare_claim_inputs([
+                ("tests/test_owned.py", "test_owned", "1"),
+                ("tests/nested/test_extra.py", "test_extra", "1"),
+            ])
             code, out, err = self.claim_main("--stdout", "--floor-only")
             self.assertEqual((code, err), (0, ""))
-            self.assertIn("passed across 1 modules", out)
+            self.assertIn("passed across 2 modules", out)
             self.assertNotIn("# RSS Claim Traceability Matrix", out)
+            self.write("tests/nested/test_unclassified.py", proof_source("unclassified"))
+            code, out, err = self.claim_main("--stdout", "--floor-only")
+            self.assertEqual((code, out), (1, ""))
+            self.assertIn("unclassified top-level proofs", err)
+            self.assertIn("tests/nested/test_unclassified.py::test_unclassified", err)
 
     def test_reverse_stdout_precedes_stale_check_without_writing(self):
         with self.fixture():
@@ -418,10 +504,12 @@ class BuildInputTests(unittest.TestCase):
 
     def test_live_fixture_clis_override_cp1252_and_preserve_failure_outputs(self):
         with self.fixture():
-            source = Path(__file__).resolve().parent
-            for name in ("build_input_scope.py", "build_claim_matrix.py", "build_pact_code_map.py"):
-                (self.root / "docs" / name).write_bytes((source / name).read_bytes())
+            source = Path(__file__).resolve().parents[2] / "tools" / "crucible"
+            _ensure_crucible_pkg(self.root)
+            for name in ("build_input_scope.py", "proof_inventory.py", "build_claim_matrix.py", "build_pact_code_map.py"):
+                (self.root / "tools" / "crucible" / name).write_bytes((source / name).read_bytes())
             self.write("tests/test_owned.py", proof_source("unicode_Ω"))
+            self.prepare_claim_inputs([("tests/test_owned.py", "test_unicode_Ω", "1")])
             self.write("src/rss/module_Ω.py", "# Section 1\n")
             env = dict(self.git_env, PYTHONIOENCODING="cp1252",
                        PYTHONDONTWRITEBYTECODE="1")
@@ -429,7 +517,7 @@ class BuildInputTests(unittest.TestCase):
                                    ("build_pact_code_map.py", "src/rss/module_Ω.py")):
                 with self.subTest(script=name, mode="stdout"):
                     result = subprocess.run(
-                        [sys.executable, "-B", str(self.root / "docs" / name), "--stdout"],
+                        [sys.executable, "-B", str(self.root / "tools" / "crucible" / name), "--stdout"],
                         cwd=self.root, env=env, capture_output=True, check=False,
                     )
                     self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8"))
@@ -446,7 +534,7 @@ class BuildInputTests(unittest.TestCase):
                                   ("build_pact_code_map.py", "module_Ω.py")):
                 with self.subTest(script=name, mode="default refused"):
                     result = subprocess.run(
-                        [sys.executable, "-B", str(self.root / "docs" / name)],
+                        [sys.executable, "-B", str(self.root / "tools" / "crucible" / name)],
                         cwd=self.root, env=env, capture_output=True, check=False,
                     )
                     self.assertEqual(result.returncode, 1)
@@ -599,7 +687,7 @@ class BuildInputTests(unittest.TestCase):
             self.assertIn(hygiene.PUBLIC_AGENT_ENTRYPOINT_FILES[1] + ":1", out)
 
     def test_named_untracked_candidates_refuse_before_any_scan_content_read(self):
-        choices = (("resolver", "docs/resolve_pact_sections.py"),
+        choices = (("resolver", "tools/crucible/resolve_pact_sections.py"),
                    *(("hygiene", name) for name in hygiene.PUBLIC_AGENT_ENTRYPOINT_FILES))
         for consumer, name in choices:
             with self.subTest(consumer=consumer, name=name), self.fixture():
@@ -633,7 +721,7 @@ class BuildInputTests(unittest.TestCase):
                 scope.tracked_inputs(self.root, lambda rel: False, candidate_paths=("../outside",))
 
     def test_candidate_parent_and_leaf_reparse_checks_do_not_follow_links(self):
-        cases = (("resolver", "docs", "docs/resolve_pact_sections.py", stat.S_IFDIR),
+        cases = (("resolver", "tools", "tools/crucible/resolve_pact_sections.py", stat.S_IFDIR),
                  ("hygiene", "AGENTS.md", None, stat.S_IFLNK))
         for consumer, marked, hidden, mode in cases:
             with self.subTest(consumer=consumer), self.fixture():
@@ -869,21 +957,22 @@ class BuildInputTests(unittest.TestCase):
 
     def test_resolver_fixture_cli_refusal_classification_and_utf8(self):
         with self.fixture():
-            source = Path(__file__).resolve().parent
+            source = Path(__file__).resolve().parents[2] / "tools" / "crucible"
+            _ensure_crucible_pkg(self.root)
             for name in ("build_input_scope.py", "resolve_pact_sections.py"):
-                path = self.root / "docs" / name
+                path = self.root / "tools" / "crucible" / name
                 path.write_bytes((source / name).read_bytes())
-                self.git("add", "--", "docs/" + name)
+                self.git("add", "--", "tools/crucible/" + name)
             reader = self.write("docs/reader Ω.md", "See \N{SECTION SIGN}1.\n")
             env = dict(self.git_env, PYTHONIOENCODING="cp1252", PYTHONDONTWRITEBYTECODE="1")
-            command = [sys.executable, "-S", "-B", str(self.root / "docs/resolve_pact_sections.py"),
+            command = [sys.executable, "-S", "-B", str(self.root / "tools/crucible/resolve_pact_sections.py"),
                        "--repo", str(self.root), "--check"]
             success = subprocess.run([*command, "--pact", "pact"], cwd=self.parent,
                                      env=env, capture_output=True)
             self.assertEqual(success.returncode, 0, success.stderr.decode("utf-8"))
             self.assertEqual(success.stderr, b"")
             module = subprocess.run(
-                [sys.executable, "-S", "-B", "-m", "docs.resolve_pact_sections",
+                [sys.executable, "-S", "-B", "-m", "tools.crucible.resolve_pact_sections",
                  "--repo", str(self.root), "--pact", "pact", "--check"],
                 cwd=self.root, env=env, capture_output=True,
             )
@@ -899,7 +988,7 @@ class BuildInputTests(unittest.TestCase):
             self.assertEqual(external.returncode, 1)
             self.assertEqual(external.stdout, b"")
             self.assertIn("outside the checkout", external.stderr.decode("utf-8"))
-            self.git("rm", "--cached", "--", "docs/resolve_pact_sections.py")
+            self.git("rm", "--cached", "--", "tools/crucible/resolve_pact_sections.py")
             refused = subprocess.run(command, cwd=self.parent, env=env, capture_output=True)
             self.assertEqual(refused.returncode, 1)
             self.assertEqual(refused.stdout, b"")
@@ -999,16 +1088,17 @@ class BuildInputTests(unittest.TestCase):
 
     def test_resolver_check_conflict_clis_preserve_owned_targets(self):
         with self.fixture():
-            source = Path(__file__).resolve().parent
+            source = Path(__file__).resolve().parents[2] / "tools" / "crucible"
+            _ensure_crucible_pkg(self.root)
             for name in ("build_input_scope.py", "resolve_pact_sections.py"):
-                (self.root / "docs" / name).write_bytes((source / name).read_bytes())
-                self.git("add", "--", "docs/" + name)
+                (self.root / "tools" / "crucible" / name).write_bytes((source / name).read_bytes())
+                self.git("add", "--", "tools/crucible/" + name)
             env = dict(self.git_env, PYTHONIOENCODING="cp1252",
                        PYTHONDONTWRITEBYTECODE="1", PYTHONPATH="")
             routes = (
-                ([sys.executable, "-S", "-B", str(self.root / "docs/resolve_pact_sections.py")],
+                ([sys.executable, "-S", "-B", str(self.root / "tools/crucible/resolve_pact_sections.py")],
                  self.parent),
-                ([sys.executable, "-S", "-B", "-m", "docs.resolve_pact_sections"],
+                ([sys.executable, "-S", "-B", "-m", "tools.crucible.resolve_pact_sections"],
                  self.root),
             )
             report = self.parent / "report \N{GREEK CAPITAL LETTER OMEGA}.json"
@@ -1047,7 +1137,7 @@ class BuildInputTests(unittest.TestCase):
             for flag in ("-h", "--help"):
                 out, err = StringIO(), StringIO()
                 with self.subTest(flag=flag), \
-                        patch.object(claims, "__file__", str(self.root / "docs/build_claim_matrix.py")), \
+                        patch.object(claims, "__file__", str(self.root / "tools/crucible/build_claim_matrix.py")), \
                         patch.object(sys, "argv", ["build_claim_matrix.py", flag]), \
                         patch.object(claims, "tracked_inputs", side_effect=AssertionError("selection forbidden")) as selector, \
                         patch.object(claims, "verify_floor", side_effect=AssertionError("floor forbidden")) as floor, \
@@ -1088,7 +1178,7 @@ class BuildInputTests(unittest.TestCase):
                 for args, expected_text, expected in cases:
                     out, err = StringIO(), StringIO()
                     with self.subTest(root=root, args=args), \
-                            patch.object(claims, "__file__", str(root / "docs/build_claim_matrix.py")), \
+                            patch.object(claims, "__file__", str(root / "tools/crucible/build_claim_matrix.py")), \
                             patch.object(sys, "argv", ["build_claim_matrix.py", *args]), \
                             patch.object(claims, "tracked_inputs", side_effect=AssertionError("selection forbidden")) as selector, \
                             patch.object(claims, "verify_floor", side_effect=AssertionError("floor forbidden")) as floor, \
@@ -1116,22 +1206,23 @@ class BuildInputTests(unittest.TestCase):
         # Fixed fixture expectations are independent of Git history or packets.
         expected = (
             "# RSS Claim Traceability Matrix\n\n"
-            "_Auto-generated from split \x60tests/test_*.py\x60 modules on 2000-01-02 03:04 UTC_\n\n"
+            "_Auto-generated from the canonical proof registry and reviewed requirements on 2000-01-02 03:04 UTC_\n\n"
             "This document maps Pact sections to the test functions that prove them. "
             "Each entry cites a \x60# CLAIM:\x60 tag in the test source. Regenerate with "
-            "\x60python build_claim_matrix.py\x60.\n\n"
-            "**Boundary:** the gate enforces claim presence, one-claim-per-test "
-            "counts, and a non-vacuity floor (every claim cites a Pact section; "
-            "every test contains a real assertion). It does not \N{EM DASH} and cannot \N{EM DASH} "
+            "\x60python tools/crucible/build_claim_matrix.py\x60.\n\n"
+            "**Boundary:** the gate reconciles registered identities and expected "
+            "Pact/non-Pact requirement edges, with a non-vacuity floor for registered "
+            "proofs. Standalone methods are inventoried separately. It does not \N{EM DASH} and cannot \N{EM DASH} "
             "verify that a test body semantically proves the clause it cites. "
             "Claim fidelity is a review responsibility.\n\n"
-            "**Coverage:** 1 distinct Pact sections referenced across 1 claim tags on 1 test functions.\n\n"
+            "**Coverage:** 1 distinct Pact sections referenced across 1 claim tags on 1 test functions.\n"
+            "Here, test functions means Pact-tagged registered proofs, not all registered proofs.\n\n"
             "---\n\n## \N{SECTION SIGN}1\n\n"
-            "- \x60test_owned\x60 \N{EM DASH} synthetic owned\n\n---\n\n"
-            "**Protocol:** when a new test is added, its \x60# CLAIM:\x60 tag should "
-            "cite the Pact section(s) it proves and a one-line description. Every "
-            "non-trivial Pact clause should have at least one claim tag pointing "
-            "at it; gaps visible in this matrix become the next testing work.\n"
+            "- \x60tests/test_owned.py::test_owned\x60 \N{EM DASH} synthetic owned\n\n---\n\n"
+            "**Protocol:** reconcile each registered proof with the reviewed "
+            "requirement catalog. Use an actual \x60# CLAIM:\x60 tag for a Pact clause, "
+            "or \x60# REQUIREMENT:\x60 for an owned non-Pact requirement. Neither "
+            "counts nor metadata prove semantic fidelity.\n"
         )
         clock = SimpleNamespace(now=lambda tz: datetime(2000, 1, 2, 3, 4, tzinfo=tz))
         floor_verdict = "[claim-matrix] fidelity floor passed across 1 modules\n"
@@ -1145,13 +1236,44 @@ class BuildInputTests(unittest.TestCase):
             (("--floor-only", "--floor-only"), "floor"),
         )
         with self.fixture():
+            self.prepare_claim_inputs()
+            # Exact edges and counts are fixture expectations. Only byte hashes
+            # are computed; production collection is not an expectation oracle.
+            expected_record = {
+                "schema_version": 1, "requirements": {},
+                "registered": [{
+                    "identity": "tests/test_owned.py::test_owned", "line": 1,
+                    "pact_claims": [["§1"]], "claim_descriptions": ["synthetic owned"],
+                    "requirements": [],
+                }],
+                "standalone_suites": [],
+                "source_hashes": {
+                    relative: hashlib.sha256((self.root / relative).read_bytes()).hexdigest()
+                    for relative in ("tests/test_all.py", "tests/proof_requirements.json",
+                                     "tests/test_owned.py", "pact/pact_section1.md")
+                },
+                "summary": {
+                    "registered_functions": 1, "pact_tagged_registered_proofs": 1,
+                    "pact_tags": 1, "pact_sections": 1,
+                    "non_pact_tagged_registered_proofs": 0, "mixed_proofs": 0,
+                    "architecture_only_proofs": 0, "standalone_suites": 0,
+                    "standalone_methods": 0,
+                },
+            }
+            expected += (
+                "\n**Proof inventory:** 1 registered functions; 0 architecture-only; "
+                "0 mixed; 0 standalone suites / 0 standalone methods.\n\n"
+                "<!-- BEGIN PROOF INVENTORY: 1 -->\n"
+                + json.dumps(expected_record, ensure_ascii=False, sort_keys=True, indent=2)
+                + "\n<!-- END PROOF INVENTORY: 1 -->\n"
+            )
             matrix = self.root / "docs/claim_matrix.md"
             other = self.root / "docs/pact_code_map.md"
             for args, mode in cases:
                 matrix.write_bytes(self.sentinels[matrix])
                 out, err = StringIO(), StringIO()
                 with self.subTest(args=args), \
-                        patch.object(claims, "__file__", str(self.root / "docs/build_claim_matrix.py")), \
+                        patch.object(claims, "__file__", str(self.root / "tools/crucible/build_claim_matrix.py")), \
                         patch.object(claims, "datetime", clock), \
                         patch.object(sys, "argv", ["build_claim_matrix.py", *args]), \
                         redirect_stdout(out), redirect_stderr(err):
@@ -1167,17 +1289,18 @@ class BuildInputTests(unittest.TestCase):
                 self.assertEqual(other.read_bytes(), self.sentinels[other])
 
     def test_claim_argument_clis_preserve_owned_outputs(self):
-        source = Path(__file__).resolve().parent
+        source = Path(__file__).resolve().parents[2] / "tools" / "crucible"
         for initialized in (True, False):
             with self.fixture(initialize_git=initialized):
-                for name in ("build_input_scope.py", "build_claim_matrix.py"):
-                    (self.root / "docs" / name).write_bytes((source / name).read_bytes())
+                _ensure_crucible_pkg(self.root)
+                for name in ("build_input_scope.py", "proof_inventory.py", "build_claim_matrix.py"):
+                    (self.root / "tools" / "crucible" / name).write_bytes((source / name).read_bytes())
                 env = dict(self.git_env, PYTHONIOENCODING="cp1252",
                            PYTHONDONTWRITEBYTECODE="1", PYTHONPATH="")
                 routes = (
-                    ([sys.executable, "-S", "-B", str(self.root / "docs/build_claim_matrix.py")],
+                    ([sys.executable, "-S", "-B", str(self.root / "tools/crucible/build_claim_matrix.py")],
                      self.parent),
-                    ([sys.executable, "-S", "-B", "-m", "docs.build_claim_matrix"], self.root),
+                    ([sys.executable, "-S", "-B", "-m", "tools.crucible.build_claim_matrix"], self.root),
                 )
                 matrix = self.root / "docs/claim_matrix.md"
                 other = self.root / "docs/pact_code_map.md"
@@ -1188,6 +1311,7 @@ class BuildInputTests(unittest.TestCase):
                     (("--",), 2, "unrecognized arguments: --"),
                 )
                 if initialized:
+                    self.prepare_claim_inputs()
                     for command, cwd in routes:
                         positive = subprocess.run([*command, "--stdout"], cwd=cwd, env=env,
                                                   capture_output=True, check=False)
@@ -1212,7 +1336,7 @@ class BuildInputTests(unittest.TestCase):
                                 self.assertEqual(stderr if expected == 0 else stdout, "")
                                 if expected == 0:
                                     self.assertIn(expected_text, stdout)
-                                    self.assertIn("\N{SECTION SIGN}x.y.z", stdout)
+                                    self.assertIn("CLAIM and REQUIREMENT comment tokens", stdout)
                                 else:
                                     self.assertEqual(stderr.splitlines()[-1],
                                                      f"build_claim_matrix.py: error: {expected_text}")
@@ -1241,7 +1365,7 @@ class BuildInputTests(unittest.TestCase):
                 for args in (("--check",), ("--stdout", "--check")):
                     out, err = StringIO(), StringIO()
                     with self.subTest(state=state, args=args), \
-                            patch.object(reverse, "__file__", str(self.root / "docs/build_pact_code_map.py")), \
+                            patch.object(reverse, "__file__", str(self.root / "tools/crucible/build_pact_code_map.py")), \
                             patch.object(reverse, "build", return_value=markdown), \
                             patch.object(tempfile, "mkstemp", side_effect=AssertionError("publication forbidden")) as create, \
                             redirect_stdout(out), redirect_stderr(err):
@@ -1254,7 +1378,7 @@ class BuildInputTests(unittest.TestCase):
                         else:
                             message = "build_pact_code_map: docs/pact_code_map.md is " + state
                             if state == "stale":
-                                message += "; run python docs/build_pact_code_map.py"
+                                message += "; run python tools/crucible/build_pact_code_map.py"
                             self.assertEqual((code, out.getvalue(), err.getvalue()), (1, "", message + "\n"))
                         create.assert_not_called()
                     self.assertEqual(target.read_bytes() if target.exists() else None, expected)
@@ -1284,7 +1408,7 @@ class BuildInputTests(unittest.TestCase):
                     return original_exists(path, *args, **kwargs)
 
                 out, err, escaped = StringIO(), StringIO(), None
-                with patch.object(reverse, "__file__", str(self.root / "docs/build_pact_code_map.py")), \
+                with patch.object(reverse, "__file__", str(self.root / "tools/crucible/build_pact_code_map.py")), \
                         patch.object(reverse, "build", return_value="# map\n"), \
                         patch.object(Path, "read_text", read), patch.object(Path, "exists", exists), \
                         patch.object(tempfile, "mkstemp", side_effect=AssertionError("publication forbidden")), \
@@ -1304,7 +1428,7 @@ class BuildInputTests(unittest.TestCase):
                 self.assertNotIn("Traceback", err.getvalue())
                 self.assertNotEqual(err.getvalue(), "build_pact_code_map: docs/pact_code_map.md is missing\n")
                 self.assertNotEqual(err.getvalue(), "build_pact_code_map: docs/pact_code_map.md is stale; "
-                                    "run python docs/build_pact_code_map.py\n")
+                                    "run python tools/crucible/build_pact_code_map.py\n")
 
     def test_reverse_publication_preserves_legacy_bytes_and_existing_mode(self):
         texts = ("", "plain", "last newline\n", "line one\nline two\n",
@@ -1327,7 +1451,7 @@ class BuildInputTests(unittest.TestCase):
                         expected = legacy.read_bytes()
                         members = set(target.parent.iterdir()) | {target}
                         out, err = StringIO(), StringIO()
-                        with patch.object(reverse, "__file__", str(self.root / "docs/build_pact_code_map.py")), \
+                        with patch.object(reverse, "__file__", str(self.root / "tools/crucible/build_pact_code_map.py")), \
                                 patch.object(reverse, "build", return_value=text), \
                                 redirect_stdout(out), redirect_stderr(err):
                             code = reverse.main([])
@@ -1376,7 +1500,7 @@ class BuildInputTests(unittest.TestCase):
                     return real_write(path, text, *args, **kwargs)
 
                 out, err, escaped = StringIO(), StringIO(), None
-                with patch.object(reverse, "__file__", str(self.root / "docs/build_pact_code_map.py")), \
+                with patch.object(reverse, "__file__", str(self.root / "tools/crucible/build_pact_code_map.py")), \
                         patch.object(reverse, "build", return_value="new partial content \N{SECTION SIGN}\n"), \
                         patch.object(os, "fdopen", fdopen), patch.object(Path, "write_text", direct_write), \
                         redirect_stdout(out), redirect_stderr(err):
@@ -1442,7 +1566,7 @@ class BuildInputTests(unittest.TestCase):
                         return real_replace(source, destination)
 
                     out, err, escaped = StringIO(), StringIO(), None
-                    with patch.object(reverse, "__file__", str(self.root / "docs/build_pact_code_map.py")), \
+                    with patch.object(reverse, "__file__", str(self.root / "tools/crucible/build_pact_code_map.py")), \
                             patch.object(reverse, "build", return_value="new output\n"), \
                             patch.object(os, "fdopen", fdopen), patch.object(os, "fsync", fsync), \
                             patch.object(os, "replace", replace), redirect_stdout(out), redirect_stderr(err):
@@ -1476,7 +1600,7 @@ class BuildInputTests(unittest.TestCase):
                     return real_stat(path, *args, **kwargs)
 
                 out, err, escaped = StringIO(), StringIO(), None
-                with patch.object(reverse, "__file__", str(self.root / "docs/build_pact_code_map.py")), \
+                with patch.object(reverse, "__file__", str(self.root / "tools/crucible/build_pact_code_map.py")), \
                         patch.object(reverse, "build", return_value="new output\n"), \
                         patch.object(Path, "stat", mode_stat), \
                         patch.object(os, "chmod", side_effect=OSError(primary)) as chmod, \
@@ -1525,7 +1649,7 @@ class BuildInputTests(unittest.TestCase):
                         return result
 
                     out, err, escaped = StringIO(), StringIO(), None
-                    with patch.object(reverse, "__file__", str(self.root / "docs/build_pact_code_map.py")), \
+                    with patch.object(reverse, "__file__", str(self.root / "tools/crucible/build_pact_code_map.py")), \
                             patch.object(reverse, "build", return_value="new output\n"), \
                             patch.object(tempfile, "mkstemp", create), \
                             patch.object(os, "fdopen", side_effect=OSError(primary)) as fdopen, \
@@ -1574,7 +1698,7 @@ class BuildInputTests(unittest.TestCase):
                     return real_unlink(path, *args, **kwargs)
 
                 out, err, escaped = StringIO(), StringIO(), None
-                with patch.object(reverse, "__file__", str(self.root / "docs/build_pact_code_map.py")), \
+                with patch.object(reverse, "__file__", str(self.root / "tools/crucible/build_pact_code_map.py")), \
                         patch.object(reverse, "build", return_value="new output\n"), \
                         patch.object(tempfile, "mkstemp", create), \
                         patch.object(os, "replace", side_effect=OSError(primary)), \
@@ -1641,7 +1765,7 @@ class BuildInputTests(unittest.TestCase):
                     return real_write(path, text, *args, **kwargs)
 
                 out, err, escaped = StringIO(), StringIO(), None
-                with patch.object(reverse, "__file__", str(self.root / "docs/build_pact_code_map.py")), \
+                with patch.object(reverse, "__file__", str(self.root / "tools/crucible/build_pact_code_map.py")), \
                         patch.object(reverse, "build", return_value="new output\n"), \
                         patch.object(os, "fdopen", fdopen), patch.object(Path, "write_text", direct_write), \
                         redirect_stdout(out), redirect_stderr(err):
@@ -1684,7 +1808,7 @@ class BuildInputTests(unittest.TestCase):
                     raise OSError(secondary)
 
             out, err, escaped = StringIO(), StringIO(), None
-            with patch.object(reverse, "__file__", str(self.root / "docs/build_pact_code_map.py")), \
+            with patch.object(reverse, "__file__", str(self.root / "tools/crucible/build_pact_code_map.py")), \
                     patch.object(reverse, "build", return_value="new output\n"), \
                     patch.object(tempfile, "mkstemp", create), \
                     patch.object(os, "fdopen", side_effect=OSError(primary)), \
@@ -1743,7 +1867,7 @@ class BuildInputTests(unittest.TestCase):
                     return real_unlink(path, *args, **kwargs)
 
                 out, err = StringIO(), StringIO()
-                with patch.object(reverse, "__file__", str(self.root / "docs/build_pact_code_map.py")), \
+                with patch.object(reverse, "__file__", str(self.root / "tools/crucible/build_pact_code_map.py")), \
                         patch.object(reverse, "build", return_value="new output\n"), \
                         patch.object(tempfile, "mkstemp", create), patch.object(os, "fdopen", fdopen), \
                         patch.object(os, "replace", replace), patch.object(Path, "unlink", unlink), \

@@ -20,9 +20,11 @@ python tests/test_all.py
 
 Current expected final line:
 
+<!-- BEGIN GENERATED: baseline · owner sync_baseline.py · do not edit by hand -->
 ```text
-RSS v0.1.0 - 181 test functions, 3013 assertions passed, 0 failed
+RSS v0.1.0 - 182 test functions, 3019 assertions passed, 0 failed
 ```
+<!-- END GENERATED -->
 
 This custom runner is the local source of truth for the current Windows environment.
 
@@ -101,7 +103,7 @@ atomicity, durable leases, or a result-storage transaction.
 Public hygiene wrapper:
 
 ```bash
-python docs/check_public_hygiene.py
+python tools/crucible/check_public_hygiene.py
 ```
 
 This runs baseline sync in check mode, including public docs and the GitHub Pages proof block, then the contact/license-header check, claim fidelity floor, reverse Pact-code map freshness check, generated Project Status freshness check, tracked Pact-reference resolver, external provenance/name hygiene scan, and workflow-callsign leak scan with intentional fixture allowlists.
@@ -111,7 +113,7 @@ even before their first commit. Protocol-required loader filenames are checked
 through an explicit path allowlist; their contents receive the same scans as
 other public files.
 
-`docs/build_project_status.py --check` reruns baseline and reverse-map checks
+`tools/crucible/build_project_status.py --check` reruns baseline and reverse-map checks
 before comparing the generated page; it is not a Git-clean-tree check. The
 hygiene wrapper uses `--check --assume-gates-passed` to avoid duplicate proof
 runs. It still executes that step if an earlier step failed; only the wrapper's
@@ -138,14 +140,14 @@ are overridden so they cannot redirect these writes.
 Claim matrix:
 
 ```bash
-python docs/build_claim_matrix.py
+python tools/crucible/build_claim_matrix.py
 ```
 
 Reverse Pact-code map:
 
 ```bash
-python docs/build_pact_code_map.py
-python docs/build_pact_code_map.py --check
+python tools/crucible/build_pact_code_map.py
+python tools/crucible/build_pact_code_map.py --check
 ```
 
 Pact canon export dry-run:
@@ -177,9 +179,9 @@ Writes require `--write --t0-command`; first-canon writes without a sealed `old_
 Baseline sync:
 
 ```bash
-python docs/sync_baseline.py
-python docs/sync_baseline.py --check
-python docs/sync_baseline.py --check --require-clean
+python tools/crucible/sync_baseline.py
+python tools/crucible/sync_baseline.py --check
+python tools/crucible/sync_baseline.py --check --require-clean
 ```
 
 By default, `sync_baseline.py` requires `run_coverage.py` to succeed and emit a parseable `TOTAL` line. Use `--no-cov` only for an explicit local skip, not as a release-gate substitute; it does not bypass the runtime-data preflight or acceptance execution.
@@ -187,7 +189,7 @@ By default, `sync_baseline.py` requires `run_coverage.py` to succeed and emit a 
 Public contact/license-header hygiene:
 
 ```bash
-python docs/check_contact_surface.py
+python tools/crucible/check_contact_surface.py
 ```
 
 This verifies the public contact email, commercial-license contact file, issue security contact, and code/test license headers stay aligned.
@@ -214,8 +216,8 @@ Future cross-OS gates should start with Linux CI before any public portability c
 
 ```bash
 python tests/test_all.py
-python docs/check_public_hygiene.py
-python docs/build_pact_code_map.py --check
+python tools/crucible/check_public_hygiene.py
+python tools/crucible/build_pact_code_map.py --check
 git diff --check
 ```
 
@@ -280,7 +282,7 @@ The earlier modular split was mechanical and conservative:
 - Any count drop must be recorded in `docs/roadmap/ACCEPTANCE_HISTORY.md`.
 - Claim tags should stay beside the proof bodies.
 - Regenerate `docs/claim_matrix.md` after meaningful claim/test changes.
-- Run `python docs/sync_baseline.py` after changes that affect counts, coverage, claim traceability, source-module count, or the public proof block.
+- Run `python tools/crucible/sync_baseline.py` after changes that affect counts, coverage, claim traceability, source-module count, or the public proof block.
 - Do not bury count-history logic inside the test runner itself.
 
 ## Build-System Findings
@@ -394,7 +396,7 @@ Closure criteria for this slice:
   canonical kernel registrations/counts unchanged. The scoped review PASS does
   not authorize checkpointing or acceptance of all BUILD-03.
 
-`docs/build_input_scope.py` is the shared non-CLI selector. It uses NUL-delimited
+`tools/crucible/build_input_scope.py` is the shared non-CLI selector. It uses NUL-delimited
 Git index records, removes inherited `GIT_*` variables and disables the Git
 fsmonitor setting for its discovery commands. This also removes
 `GIT_CONFIG_NOSYSTEM` and `GIT_CONFIG_GLOBAL`: discovery can read host system,
@@ -446,7 +448,7 @@ candidate. Exact local paths and query limitations belong in the ignored handoff
 Infrastructure proof (not canonical kernel acceptance):
 
 ```powershell
-python -B docs/test_build_inputs.py
+python -B tests/crucible/test_build_inputs.py
 ```
 
 It creates only owned temporary Git/source fixtures and uses inspected child
@@ -465,16 +467,19 @@ its prior value afterward. The proof installs no executable. Record interpreter,
 selected shell paths/versions, the Git path returned by `shutil.which` and the
 version returned by invoking that looked-up path. Label lookup results separately
 from observed selector-child executable identity. Record TEMP/TMP/TMPDIR
-spellings and each skip per run. Review's 18-test run failed under a short TEMP
+spellings and each skip per run.
+<!-- BEGIN HISTORICAL: generator-boundary-results · owner TESTING.md · do not synchronize -->
+Review's 18-test run failed under a short TEMP
 spelling and passed under the same directory's long spelling; the original
 builder result omitted TEMP spelling. On 2026-09-14, the corrected suite passed
 23 tests with no skips under each spelling, including the selected PowerShell
-case. These remain builder results; CL reviewed their records without running
+case. These remain builder results; the independent reviewer reviewed their records without running
 the tests. See the
 [correction receipt](roadmap/ACCEPTANCE_HISTORY.md#2026-09-14-build-03-f1-f8-correction-candidate)
 and [review and wording disposition](roadmap/ACCEPTANCE_HISTORY.md#2026-09-14-build-03-correction-review-and-wording-disposition)
 for versions, probe qualifications and scope. This is separate from canonical
 acceptance.
+<!-- END HISTORICAL: generator-boundary-results -->
 Temporary cleanup failures remain visible; preserve unresolved residue and
 report it, never terminate other processes to remove it.
 
@@ -541,9 +546,9 @@ leave the public-hygiene issue open and return a revised disposition.
 
 #### Candidate scope and bounded proof
 
-Code changes are limited to `docs/resolve_pact_sections.py`,
-`docs/check_public_hygiene.py`, `docs/build_input_scope.py` and focused cases in
-`docs/test_build_inputs.py`. The selector adds optional fixed candidates: indexed
+Code changes are limited to `tools/crucible/resolve_pact_sections.py`,
+`tools/crucible/check_public_hygiene.py`, `tools/crucible/build_input_scope.py` and focused cases in
+`tests/crucible/test_build_inputs.py`. The selector adds optional fixed candidates: indexed
 candidates participate even if the ordinary predicate excludes them; an existing
 untracked candidate is refused using non-following metadata checks. Omitted
 candidate arguments preserve the generator contract.
@@ -588,6 +593,7 @@ The bounded fixture requirements for this candidate are:
   candidate through the human for independent review; a PASS still needs human
   checkpoint disposition.
 
+<!-- BEGIN HISTORICAL: input-selection-results · owner TESTING.md · do not synchronize -->
 Builder results: **41 standalone infrastructure tests passed under each of the
 same owned TEMP directory's long and Windows 8.3 spellings; zero failures,
 errors or skips.** The 23 earlier test bodies are preserved; 18 new consumer
@@ -601,6 +607,7 @@ asserted. Both subsequent 40-test runs passed. A later static check caught an
 unintended Windows `.MD` exclusion; platform filename matching and its regression
 produced the final 41-test passes. Earlier logs and tested-source snapshots are
 retained. These are builder results, not independent review.
+<!-- END HISTORICAL: input-selection-results -->
 
 See the [candidate receipt](roadmap/ACCEPTANCE_HISTORY.md#2026-09-15-build-03-same-checkout-input-candidate).
 No combined hygiene wrapper, canonical acceptance, coverage, baseline
@@ -627,9 +634,15 @@ External-launcher discovery gaps remain as recorded in the generator section.
 Full-gate acceptance needs a later, explicit run plan after the scoped candidate
 is reviewed: name the acceptance, coverage, baseline, hygiene and generator
 equivalence evidence required, resolve known public-wording findings, and
-preserve run-owned output and existing evidence. The inherited
+preserve run-owned output and existing evidence.
+Historical provenance: the [input-candidate receipt](roadmap/ACCEPTANCE_HISTORY.md#2026-09-15-build-03-same-checkout-input-candidate) records this inherited snapshot. The producing acceptance/coverage runs are not rebound here; their origin remains a disclosed provenance gap, not fresh proof.
+
+<!-- BEGIN HISTORICAL: input-selection-inherited-baseline · owner TESTING.md · do not synchronize -->
+The inherited
 181 functions / 3013 assertions / 0 failures, 92.7% coverage and 26 modules remain
-unremeasured. Review, local checkpoint, full-gate acceptance, Main integration
+unremeasured.
+<!-- END HISTORICAL: input-selection-inherited-baseline -->
+ Review, local checkpoint, full-gate acceptance, Main integration
 and release remain separate dispositions. SITE-01, BUILD-05 and other
 workstreams retain their existing holds.
 
@@ -685,15 +698,15 @@ effects, required authority and observed enforcement follow
 
 | Unit / source | Role | Proof subject | Effects and targets | Required authority | Observed enforcement |
 | --- | --- | --- | --- | --- | --- |
-| [resolve_pact_sections.parse_args](resolve_pact_sections.py#L354) and [main](resolve_pact_sections.py#L364) | tooling | not applicable | process-state, console; delegates scan and report-only writes | Permission for the selected invocation and any requested report write | Early option conflict supplies a program-level report-write boundary for check mode; it does not authenticate the caller. |
-| [resolve_pact_sections.sweep](resolve_pact_sections.py#L281) | tooling | not applicable | memory, file-read, child-process through the selector | Approved checkout scan | Validated membership and live source reads; unchanged. |
-| [build_input_scope.tracked_inputs](build_input_scope.py#L90) | tooling | not applicable | file-read, memory, child-process; root/index/path metadata and Git configuration | Approved Git invocation and checkout inspection | Path/stage/mode checks, stripped inherited Git variables, optional locks and fsmonitor disabled; unchanged. |
-| [resolve_pact_sections.write_json](resolve_pact_sections.py#L336) | tooling | not applicable | file-write: parent directories and requested report | Separate approval for the report destination | Direct write without destination confinement or atomic replacement; unchanged and unreachable through check mode. |
-| [test_build_inputs.BuildInputTests.resolver_main](test_build_inputs.py#L508) | harness | not applicable | process-state, console; delegates resolver effects | Owned fixture proof scope | Patches argv and captures streams; unchanged. |
-| [test_build_inputs.BuildInputTests.test_consumers_refuse_missing_selected_files_with_the_missing_filename](test_build_inputs.py#L663) | test | tooling input refusal | owned fixture file-write, file-read, child-process, process-state, console | Approved temporary fixtures and proof children | Retains missing-file cause checks and the report-write tripwire; only the invocation below changes. |
+| [resolve_pact_sections.parse_args](../tools/crucible/resolve_pact_sections.py#L354) and [main](../tools/crucible/resolve_pact_sections.py#L364) | tooling | not applicable | process-state, console; delegates scan and report-only writes | Permission for the selected invocation and any requested report write | Early option conflict supplies a program-level report-write boundary for check mode; it does not authenticate the caller. |
+| [resolve_pact_sections.sweep](../tools/crucible/resolve_pact_sections.py#L281) | tooling | not applicable | memory, file-read, child-process through the selector | Approved checkout scan | Validated membership and live source reads; unchanged. |
+| [build_input_scope.tracked_inputs](../tools/crucible/build_input_scope.py#L90) | tooling | not applicable | file-read, memory, child-process; root/index/path metadata and Git configuration | Approved Git invocation and checkout inspection | Path/stage/mode checks, stripped inherited Git variables, optional locks and fsmonitor disabled; unchanged. |
+| [resolve_pact_sections.write_json](../tools/crucible/resolve_pact_sections.py#L336) | tooling | not applicable | file-write: parent directories and requested report | Separate approval for the report destination | Direct write without destination confinement or atomic replacement; unchanged and unreachable through check mode. |
+| [test_build_inputs.BuildInputTests.resolver_main](../tests/crucible/test_build_inputs.py#L596) | harness | not applicable | process-state, console; delegates resolver effects | Owned fixture proof scope | Patches argv and captures streams; unchanged. |
+| [test_build_inputs.BuildInputTests.test_consumers_refuse_missing_selected_files_with_the_missing_filename](../tests/crucible/test_build_inputs.py#L751) | test | tooling input refusal | owned fixture file-write, file-read, child-process, process-state, console | Approved temporary fixtures and proof children | Retains missing-file cause checks and the report-write tripwire; only the invocation below changes. |
 
 The **one existing test-body edit** removes `"--check", ` from the
-[resolver_main call](test_build_inputs.py#L679), leaving `--json` and its owned
+[resolver_main call](../tests/crucible/test_build_inputs.py#L767), leaving `--json` and its owned
 report target. Every assertion, positive control, named missing-file check and
 writer tripwire remains. An option-conflict refusal cannot satisfy the required
 missing-file diagnostic. The other 40 existing methods are AST-identical to the
@@ -701,8 +714,8 @@ reviewed design base.
 
 #### Footprint and bounded proof
 
-Exactly **two Python paths** change: `docs/resolve_pact_sections.py` (flag help
-and early dispatch check) and `docs/test_build_inputs.py` (one existing call and
+Exactly **two Python paths** change: `tools/crucible/resolve_pact_sections.py` (flag help
+and early dispatch check) and `tests/crucible/test_build_inputs.py` (one existing call and
 four appended methods). The selector, hygiene wrapper, generators, `tests/` and
 kernel package are unchanged. The boundary remains tooling within Sigil Crucible.
 
@@ -717,15 +730,16 @@ authentication.
 
 | Method suffix | Evidence exercised |
 | --- | --- |
-| [test_resolver_check_rejects_json_before_scan_or_write](test_build_inputs.py#L924) | Both flag orders, invalid-root precedence and empty JSON values give exact exit/output. Tripwires keep scan and writer uncalled; a valid check-only control succeeds. |
-| [test_resolver_check_preserves_verdicts_without_report_effects](test_build_inputs.py#L948) | Real fixture controls preserve statuses 0/2/3/4, summary meanings, default-mode parity and named input failure 1; writer remains uncalled. |
-| [test_resolver_json_report_mode_remains_explicit](test_build_inputs.py#L978) | Report-only mode creates the expected JSON schema and absent parent in an owned destination, preserves fixture sentinels and keeps the classification status. |
-| [test_resolver_check_conflict_clis_preserve_owned_targets](test_build_inputs.py#L1000) | Copied direct and module CLIs agree under Unicode paths and a cp1252 environment. Strict UTF-8 decoding, exact diagnostic with native newline, existing sentinel bytes, absent parent and valid check controls are checked. |
+| [test_resolver_check_rejects_json_before_scan_or_write](../tests/crucible/test_build_inputs.py#L1013) | Both flag orders, invalid-root precedence and empty JSON values give exact exit/output. Tripwires keep scan and writer uncalled; a valid check-only control succeeds. |
+| [test_resolver_check_preserves_verdicts_without_report_effects](../tests/crucible/test_build_inputs.py#L1037) | Real fixture controls preserve statuses 0/2/3/4, summary meanings, default-mode parity and named input failure 1; writer remains uncalled. |
+| [test_resolver_json_report_mode_remains_explicit](../tests/crucible/test_build_inputs.py#L1067) | Report-only mode creates the expected JSON schema and absent parent in an owned destination, preserves fixture sentinels and keeps the classification status. |
+| [test_resolver_check_conflict_clis_preserve_owned_targets](../tests/crucible/test_build_inputs.py#L1089) | Copied direct and module CLIs agree under Unicode paths and a cp1252 environment. Strict UTF-8 decoding, exact diagnostic with native newline, existing sentinel bytes, absent parent and valid check controls are checked. |
 
 The proposed fifth interruption case was dropped: it would already pass against
 the old resolver and did not prove this new boundary. No new interruption,
 cancellation or process-tree control is claimed.
 
+<!-- BEGIN HISTORICAL: resolver-check-results · owner TESTING.md · do not synchronize -->
 **Builder results:** all **45 methods passed**, with **zero failures, errors or
 skips**, under each spelling of the same owned TEMP directory: long and Windows
 8.3. These are two runs of one suite, not 90 distinct tests. Each actual test
@@ -760,6 +774,7 @@ No canonical acceptance, coverage, baseline, combined hygiene, live-checkout
 generator equivalence or pytest run occurred. The canonical
 181 functions / 3013 assertions / 0 failures, 92.7% coverage and 26 modules
 remain inherited; unittest methods are not added to those figures.
+<!-- END HISTORICAL: resolver-check-results -->
 
 #### Remaining execution limits and review decision
 
@@ -805,7 +820,7 @@ both reviewed slices and authorized their
 
 Previously, raw argument membership ignored unsupported options; with valid
 inputs, `--help` or `--check` could reach default writing. The
-[main entrypoint](build_claim_matrix.py#L211) now parses immediately
+[main entrypoint](../tools/crucible/build_claim_matrix.py#L200) now parses immediately
 after UTF-8 stream setup and before its repository-root derivation, selection,
 floor checking, selected-source reads, rendering or writing. The parser disables
 long-option abbreviation. `RawDescriptionHelpFormatter` preserves the docstring's
@@ -820,9 +835,9 @@ indented Usage block. `main()` keeps its no-argument interface.
 | `-h` or `--help` alone | Help on stdout, empty stderr, `SystemExit(0)` | None. |
 | Unsupported option, positional or attached boolean value, without help | Diagnostic/usage on stderr, empty stdout, `SystemExit(2)` | None. |
 
-The existing [floor-first](build_claim_matrix.py#L243) and
-[stdout](build_claim_matrix.py#L257) dispatch order is retained.
-Default output still uses the same [direct write](build_claim_matrix.py#L261).
+The existing [floor-first](../tools/crucible/build_claim_matrix.py#L226) and
+[stdout](../tools/crucible/build_claim_matrix.py#L247) dispatch order is retained.
+Default output still uses the same [direct write](../tools/crucible/build_claim_matrix.py#L252).
 Reject `--check`, `--std`, `--flo`, `--stdout=value` and
 `--floor-only=value`, including invalid arguments mixed with a supported mode.
 
@@ -839,18 +854,18 @@ host confinement. No `--check` freshness mode is introduced.
 
 #### Compatibility and identified proof
 
-The hygiene wrapper's [floor call](check_public_hygiene.py#L281), baseline's
-[no-flag writer](sync_baseline.py#L406) and canonical
-[direct floor proof](../tests/test_docs_tooling.py#L277) retain their interfaces.
+The hygiene wrapper's [floor call](../tools/crucible/check_public_hygiene.py#L281), baseline's
+[no-flag writer](../tools/crucible/sync_baseline.py#L505) and canonical
+[direct floor proof](../tests/test_docs_tooling.py#L308) retain their interfaces.
 Unsupported arguments becoming errors is intentional. Untracked/external
-callers were not inventoried, and the baseline's fallback behavior is unchanged.
+callers were not inventoried. Matrix rebuild failure now refuses without an old-file or stdout-summary fallback; the fixture-level floor API remains available.
 
-Only `docs/build_claim_matrix.py` and `docs/test_build_inputs.py` change in
-Python: the parser import/main dispatch and four appended standalone methods.
-All 45 pre-existing method bodies, helpers and definition lines are retained;
-selector, reverse generator, resolver and kernel files are unchanged. The claim
-floor and rendering function bodies are unchanged. No generated file or
-canonical registration is changed.
+The original argument slice changed only `tools/crucible/build_claim_matrix.py`
+and `tests/crucible/test_build_inputs.py` in Python: parser/main dispatch and four
+appended standalone methods. Its 45 earlier methods and helpers were retained.
+Those preservation claims describe that slice; the later accounting candidate
+changes generator metadata handling and fixture preparation as recorded below.
+Canonical registration remains unchanged.
 
 The component is **Sigil Crucible**. Code identity
 `BUILD-03::build_claim_matrix.main` and the four test identities are recorded
@@ -858,28 +873,29 @@ with role, proof subject, multiple effects, required authority and observed
 enforcement at the existing
 [identity owner](SIGIL_CRUCIBLE.md#current-code-and-harness-identities).
 The [standalone table](SIGIL_CRUCIBLE.md#standalone-proof-identities-and-subjects)
-now reconciles all 49 methods by name. Existing rows and historical inventories
+reconciled 49 methods at the argument slice and now identifies 60 input methods.
+Existing identities and historical inventories
 are retained; affected current source anchors and hash bindings are refreshed.
 
 The four methods use the prefix `BUILD-03::test_build_inputs.BuildInputTests.`:
 
-1. [test_claim_help_exits_before_input_selection](test_build_inputs.py#L1044):
+1. [test_claim_help_exits_before_input_selection](../tests/crucible/test_build_inputs.py#L1134):
    a valid stdout control precedes both help spellings; exact exit 0, empty
    stderr, advertised modes/readable help and untouched output sentinels.
    The module path is bound to the owned fixture before calling the entrypoint.
    Selection, floor, render and writer tripwires remain uncalled.
-2. [test_claim_invalid_arguments_refuse_before_input_selection](test_build_inputs.py#L1068):
+2. [test_claim_invalid_arguments_refuse_before_input_selection](../tests/crucible/test_build_inputs.py#L1158):
    14 argument cases on valid and absent fixture roots. Usage cases pin exit 2,
    empty stdout and the exact final error line, including its program prefix;
    banner text cannot satisfy the comparison. Expectations distinguish unknown
    arguments from ignored explicit boolean values on Python 3.13.13. The two
    help/error combinations pin standard precedence; tripwires and sentinels remain.
-3. [test_claim_supported_modes_preserve_dispatch](test_build_inputs.py#L1113):
+3. [test_claim_supported_modes_preserve_dispatch](../tests/crucible/test_build_inputs.py#L1203):
    seven supported-mode combinations assert exact fixed matrix content,
    stdout's extra print newline, each verdict/exit and native file newlines.
    Only default mode changes its owned matrix; the reverse-map sentinel stays.
    The printed destination expectation uses its resolved path under short TEMP.
-4. [test_claim_argument_clis_preserve_owned_outputs](test_build_inputs.py#L1169):
+4. [test_claim_argument_clis_preserve_owned_outputs](../tests/crucible/test_build_inputs.py#L1291):
    copied direct/module CLIs under cp1252, Unicode help/diagnostics, indexed
    stdout controls, indexed/non-Git roots and existing/absent matrix targets.
    Both routes agree; parser exits preserve the target state. Usage failures
@@ -887,14 +903,16 @@ The four methods use the prefix `BUILD-03::test_build_inputs.BuildInputTests.`:
 
 **Design finding L2:** method 3 has self-contained expected fixture text. It
 does not read Git history or a private packet. Its frozen clock accounts for
-the [UTC-minute timestamp](build_claim_matrix.py#L167).
+the [UTC-minute timestamp](../tools/crucible/build_claim_matrix.py#L155).
 The separate packet-level compatibility run binds exact old/new generator
 hashes and compares seven supported modes on the same owned fixture.
-The existing [claim_main helper](test_build_inputs.py#L100) remains unchanged;
-new parser-exit and default-write tests capture their own expected effects.
+The [claim_main helper](../tests/crucible/test_build_inputs.py#L166) now prepares explicit
+registry, catalog and Pact fixtures for accounting. Parser-exit and default-write
+tests retain independently specified expected effects.
 
 #### Bounded execution evidence and limits
 
+<!-- BEGIN HISTORICAL: claim-argument-results · owner TESTING.md · do not synchronize -->
 Fresh correction execution with the existing Python 3.13.13 and selected
 PowerShell 7.6.5 recorded 49/49 passes under long and 8.3 TEMP spellings, with
 zero failures, errors or skips in each final run. These are two runs of one
@@ -930,6 +948,7 @@ No canonical acceptance, coverage,
 baseline, combined hygiene, live-root generator equivalence or pytest run was
 performed. Canonical 181 functions / 3013 assertions / 0 failures, 92.7% coverage
 and 26 modules remain inherited.
+<!-- END HISTORICAL: claim-argument-results -->
 
 Historical public wording, subprocess/resource bounds, concurrent replacement,
 output confinement/direct-write failure behavior, BUILD-02 cleanup and broader
@@ -940,6 +959,7 @@ SITE-01 and BUILD-05 retain their holds.
 
 #### Candidate source binding
 
+<!-- BEGIN HISTORICAL: claim-argument-binding · owner TESTING.md · do not synchronize -->
 The current anchors above bind to the reviewed working-source bytes preserved
 by this local checkpoint, whose parent is `5a401a2`. Unchanged caller anchors
 retain their matching source hashes.
@@ -947,11 +967,12 @@ Revalidate affected anchors after source changes.
 
 | Source | SHA-256 |
 | --- | --- |
-| `docs/build_claim_matrix.py` | `b435b6c56176599b8b06ce25970f10ada5a1418f5bfc99ede36b908b3c8c0ae5` |
-| `docs/test_build_inputs.py` | `c7e026920fd8303f30e7b22ebe9ec29009933885652a508f687cfe9c00f08b8c` |
-| `docs/check_public_hygiene.py` | `891fcf9af53f303c1b3a0741f94bdc8e82f31aadfc96f719303d746a6cdc2427` |
-| `docs/sync_baseline.py` | `4542598cc297d2a3ca89fc79f2a8c52fdbaf459d844f38d9a46677d9228f9f91` |
+| `tools/crucible/build_claim_matrix.py` | `b435b6c56176599b8b06ce25970f10ada5a1418f5bfc99ede36b908b3c8c0ae5` |
+| `tests/crucible/test_build_inputs.py` | `c7e026920fd8303f30e7b22ebe9ec29009933885652a508f687cfe9c00f08b8c` |
+| `tools/crucible/check_public_hygiene.py` | `891fcf9af53f303c1b3a0741f94bdc8e82f31aadfc96f719303d746a6cdc2427` |
+| `tools/crucible/sync_baseline.py` | `4542598cc297d2a3ca89fc79f2a8c52fdbaf459d844f38d9a46677d9228f9f91` |
 | `tests/test_docs_tooling.py` | `88b42d8761394e2938f7dce49fb19a6ba04e749c6c8fee24f398085050de919a` |
+<!-- END HISTORICAL: claim-argument-binding -->
 
 ### BUILD-03 Reverse-map Status Classification
 
@@ -966,9 +987,9 @@ and the development/proof edges stay in
 It changes no generator exit codes, kernel behavior, canonical registration,
 source paths or reported aggregate totals.
 
-The [collector](build_project_status.py#L181) previously treated every reverse
+The [collector](../tools/crucible/build_project_status.py#L232) previously treated every reverse
 exit 1 as freshness drift, although the generator also returns 1 for input/build
-failures. The [summary](build_project_status.py#L290) separately called every
+failures. The [summary](../tools/crucible/build_project_status.py#L347) separately called every
 non-current or absent reverse result "stale", including a RED gate.
 
 | Child result | Candidate classification |
@@ -978,11 +999,11 @@ non-current or absent reverse result "stale", including a RED gate.
 | Any other exit 1, or another nonzero exit | RED/failed, stale count 0 |
 
 The two accepted complete diagnostics from the unchanged
-[reverse-map CLI](build_pact_code_map.py#L234) are:
+[reverse-map CLI](../tools/crucible/build_pact_code_map.py#L234) are:
 
 ```text
 build_pact_code_map: docs/pact_code_map.md is missing
-build_pact_code_map: docs/pact_code_map.md is stale; run python docs/build_pact_code_map.py
+build_pact_code_map: docs/pact_code_map.md is stale; run python tools/crucible/build_pact_code_map.py
 ```
 
 Matching applies to the decoded strings supplied to the collector, not raw
@@ -1002,7 +1023,7 @@ stale counts are unchanged. The overall drift-light algorithm, duplicate-gate
 handling, child invocation, generator writes and Project Status CLI exit behavior
 are unchanged; unavailable wording does not add a new overall-light policy.
 
-**Standalone proof.** Run `python -B docs/test_project_status.py -v` from the
+**Standalone proof.** Run `python -B tests/crucible/test_project_status.py -v` from the
 repository root with the approved interpreter. Its nine unittest methods use
 synthetic child results and memory-only rendering, patch dispatch and put a
 tripwire at `subprocess.Popen`. They do not run a live gate or CLI, create
@@ -1011,6 +1032,7 @@ tool also loads `sync_baseline` and `run_coverage` and adjusts the import path;
 their main functions are not invoked. This is cooperative fixture discipline,
 not filesystem/network confinement or a subprocess-resource-bound fix.
 
+<!-- BEGIN HISTORICAL: status-classification-results · owner TESTING.md · do not synchronize -->
 Builder execution on Python 3.13.13: **9 passed, 0 failures/errors/skips**.
 The same suite against the retained pre-change caller produced **46 expected
 assertion failures across six methods**, with three methods passing and no
@@ -1026,12 +1048,16 @@ test identities and outcomes, no loaded `rss` modules, an import-refusal positiv
 control and zero outer child-dispatch calls. The nine-method suite is one suite
 tested against two source versions. Independent static review inspected these
 records without reproducing the runs; no tests were rerun for the checkpoint.
+<!-- END HISTORICAL: status-classification-results -->
 
 Known limits remain: exact diagnostic text is a temporary compatibility rule,
 not a structured child protocol. Producer wording changes must update this
 contract and its proof together; unexpected exit-1 output fails closed to RED.
 This does not authenticate child output, repair output read/write exceptions or
 partial writes (F2), or change reverse help/abbreviation behavior (F3).
+Historical provenance: the [status-caller checkpoint receipt](roadmap/ACCEPTANCE_HISTORY.md#2026-09-17-build-03-project-status-f1-local-checkpoint) records this inherited snapshot. The producing acceptance/coverage runs are not rebound here; their origin remains a disclosed provenance gap, not fresh proof.
+
+<!-- BEGIN HISTORICAL: status-classification-inherited-binding · owner TESTING.md · do not synchronize -->
 No live generator, canonical acceptance, input suite, coverage, baseline, pytest
 or full hygiene run occurred. Generated output was not refreshed. The inherited
 181 functions / 3013 assertions / 0 failures, 92.7% coverage and 26 modules were
@@ -1041,9 +1067,10 @@ Source binding for this contract and the linked identity supplement:
 
 | Source | SHA-256 |
 | --- | --- |
-| `docs/build_project_status.py` | `f978f18a5fef0603e09e2e52dd92cd482b8828dfc3a03627b48f8da59c14ce64` |
-| `docs/test_project_status.py` | `fbea25f4996223a23262398b15f9d08c5e1139ec4918ff43bf20b19f1d314877` |
-| `docs/build_pact_code_map.py` (unchanged producer) | `e0eabb2586ec669cc9a9accde92154e776f0ff9aa6012f8ddad6d7317961ec92` |
+| `tools/crucible/build_project_status.py` | `f978f18a5fef0603e09e2e52dd92cd482b8828dfc3a03627b48f8da59c14ce64` |
+| `tests/crucible/test_project_status.py` | `fbea25f4996223a23262398b15f9d08c5e1139ec4918ff43bf20b19f1d314877` |
+| `tools/crucible/build_pact_code_map.py` (unchanged producer) | `e0eabb2586ec669cc9a9accde92154e776f0ff9aa6012f8ddad6d7317961ec92` |
+<!-- END HISTORICAL: status-classification-inherited-binding -->
 
 ### BUILD-03 Reverse-map Output Preservation
 
@@ -1056,14 +1083,14 @@ DOCS-04 checkpoint without changing that boundary or the F1 caller. The F1
 record above retains its checkpoint-time producer hash and line anchor; current
 producer locations and bytes are bound below. F3 argument behavior is unchanged.
 
-[main](build_pact_code_map.py#L293) still builds the map before dispatch and
+[main](../tools/crucible/build_pact_code_map.py#L293) still builds the map before dispatch and
 keeps stdout precedence over check. Check-mode output existence/content reads
 now handle `OSError` and `UnicodeError` with `build_pact_code_map: {exc}` on
 stderr, empty stdout and return 1. Exact missing/stale messages, current output
 and their return codes are preserved. Source/Pact files are read as data;
 no kernel service is invoked by this generator.
 
-Default mode calls [_publish_text](build_pact_code_map.py#L236). It creates a
+Default mode calls [_publish_text](../tools/crucible/build_pact_code_map.py#L236). It creates a
 unique sibling using prefix `.pact_code_map.md.pact-code-map-`, writes UTF-8
 with the old platform newline translation, flushes and fsyncs, closes the stream,
 copies existing permission bits when a destination exists, then calls
@@ -1104,6 +1131,7 @@ a prefix before raising; a pre-write mock alone is not preservation evidence.
 The identity table records every method separately, without adding unittest
 counts or repeated executions to canonical totals.
 
+<!-- BEGIN HISTORICAL: reverse-output-results · owner TESTING.md · do not synchronize -->
 Builder evidence on Python 3.13.13: the same 60-method suite passed
 with zero failures, errors or skips under both long and Windows 8.3 TEMP
 spellings. All 49 earlier bodies, helpers and definition lines are unchanged.
@@ -1114,6 +1142,7 @@ in the packet. These are runs of one suite, not added canonical totals.
 The observer recorded each process's actual TEMP, six source hashes before/after,
 test names and no loaded kernel modules. Owned fixtures were empty afterward.
 No live checkout output was written.
+<!-- END HISTORICAL: reverse-output-results -->
 
 The new proof rows and shared effects/authority fields stay in
 [Sigil Crucible](SIGIL_CRUCIBLE.md#standalone-proof-identities-and-subjects).
@@ -1132,6 +1161,9 @@ inspects the retained temporary file before its owned fixture teardown.
 The unchanged F1 caller accepts only its exact freshness messages with empty
 stdout and exit 1; new operational diagnostics remain failures. F1 strings and
 producer/caller literals were compared statically. F1 source and its nine-method
+Dated F2 evidence follows; its wording and source hashes describe that earlier candidate.
+
+<!-- BEGIN HISTORICAL: reverse-output-inherited-binding · owner TESTING.md · do not synchronize -->
 suite were unchanged. The recorded F2 proof runs included no full gates, kernel
 acceptance, coverage, baseline, pytest, live-root generated-output refresh, push
 or checkpoint. The later local checkpoint reran no tests or generators.
@@ -1145,8 +1177,9 @@ Current F2 anchors and identities bind these working-file SHA-256 values:
 
 | Source | SHA-256 |
 | --- | --- |
-| `docs/build_pact_code_map.py` | `98555876be8c5360839500fea62e3bc484e746677282d0ed6edda4d31221a375` |
-| `docs/test_build_inputs.py` | `900bd7f81e6d6f244bde3ac939c820ba1ee1b151d69de4c68689ec1c4cda18cc` |
+| `tools/crucible/build_pact_code_map.py` | `98555876be8c5360839500fea62e3bc484e746677282d0ed6edda4d31221a375` |
+| `tests/crucible/test_build_inputs.py` | `900bd7f81e6d6f244bde3ac939c820ba1ee1b151d69de4c68689ec1c4cda18cc` |
+<!-- END HISTORICAL: reverse-output-inherited-binding -->
 
 
 ### BUILD-03 Command and Effect Inventory
@@ -1166,8 +1199,8 @@ Reconciliation uses `git ls-files -z -- '*.py'`, parses source without importing
 it to find `if __name__ == '__main__'` guards, then inspects each dispatch and its
 called helpers. At the documentation checkpoint: 62 tracked Python files,
 26 guarded entrypoints and 36 without such a guard. The generator checkpoint
-adds the unguarded `docs/build_input_scope.py` helper and guarded
-`docs/test_build_inputs.py` proof: 64 tracked Python files, 27 guarded entrypoints
+adds the unguarded `tools/crucible/build_input_scope.py` helper and guarded
+`tests/crucible/test_build_inputs.py` proof: 64 tracked Python files, 27 guarded entrypoints
 and 37 without such a guard. Before a new candidate is tracked, account for it
 as an explicit supplement to index discovery. Compare the table's source-path set
 against discovery, not just the count. Credit module-form aliases and focused
@@ -1196,18 +1229,19 @@ destination. A `--json` flag is not uniformly a file-output option.
 
 | Entrypoint | Invocation and modes | Effects, outputs and exit/cleanup limits |
 | --- | --- | --- |
-| `docs/build_claim_matrix.py` | `python -B docs/build_claim_matrix.py`; `--stdout`; `--floor-only`; `-h/--help` | Candidate: strict argument parsing precedes generator work. Help exits 0; usage errors exit 2, including unsupported `--check`, abbreviations and bare `--` on the recorded interpreter. Imports/stream setup still occur. Valid modes use Git-index selection and live source reads; default writes `docs/claim_matrix.md`. Floor-only precedes stdout; both avoid that write. UTF-8 streams. Operational success 0; input/missing-module/floor findings 1. No test execution or host confinement. |
-| `docs/build_pact_code_map.py` | `python -B docs/build_pact_code_map.py`; `--check`; `--stdout` | Git index selects source/Pact data; live reads and UTF-8 streams. Default publishes `docs/pact_code_map.md` through a sibling temp, flush/fsync, close, existing permission-bit copy and replacement. Check compares only; stdout precedes check. Current 0; handled input/output I/O or missing/stale check 1, with freshness strings unchanged. Cleanup may leave a reported temp; post-publication print failures do not roll back. Git children, no proof children; no output confinement or crash-durability claim. See [F2 contract](#build-03-reverse-map-output-preservation). Lower-level parsers retain their fixture-only API. |
-| `docs/build_project_status.py` | `python -B docs/build_project_status.py`; `--check`; `--stdout`; internal `--assume-gates-passed` | Default runs baseline/map children and writes `docs/PROJECT_STATUS.md`; check/stdout suppress that write, not the children. Assumed-green mode skips those children and reads existing docs, not fresh proof. Child failures can be rendered as RED/YELLOW rather than a nonzero generation exit. Reverse exit 1 is YELLOW only for empty stdout and one complete known freshness diagnostic in decoded output (optional single LF/CRLF); other nonzero results are RED. Magnitude distinguishes current/stale/failed/unavailable; see the [caller contract](#build-03-reverse-map-status-classification). Own freshness failure 1, caught build/link failure 2. No Git-cleanliness test. |
-| `docs/check_contact_surface.py` | `python -B docs/check_contact_surface.py` | Read-only Git enumeration and tracked-content checks; console output. Pass 0, findings 1; no proof children or intended file writes. |
-| `docs/check_public_hygiene.py` | `python -B docs/check_public_hygiene.py` | Runs baseline `--check --require-clean`, contact, claim floor, map check, assumed-green status check and resolver check, then name/callsign scans. Acceptance/coverage children create fixtures and owned coverage data. All steps run despite earlier failures; final aggregate 0/1. Own scans use the shared index selector and report input refusal. This wrapper is not read-only or a sandbox. |
-| `docs/resolve_pact_sections.py` | `python -B docs/resolve_pact_sections.py --check`; optional `--repo PATH`, `--pact PATH`, `--json PATH` | Reference and Pact inputs use validated Git-index membership with live working bytes; named untracked resolver candidates refuse. `--pact` selects a same-checkout subtree relative to `--repo`. `--check` plus `--json` refuses before scanning or report creation, exit 1; report-only mode creates parent directories and writes the requested report. Exit 1 also denotes input failure, with a distinct stderr prefix. Scan results: 0 clean, 2 phantom-only, 3 structure-only, 4 both; argparse usage also exits 2. No report-mode output-path confinement. |
-| `docs/sync_baseline.py` | `python -B docs/sync_baseline.py`; `--check`, `--no-cov`, `--no-claim`, `--require-clean`, `--json` | Preflights archives/runtime paths, then runs acceptance, Git module discovery, coverage and matrix handling. Default synchronizes `CURRENT_DOCS` and regenerates matrix; check suppresses those writes, not acceptance/coverage. No-cov skips only coverage; no-claim skips only matrix handling. Require-clean concerns parsed acceptance failures, not Git status. JSON prints. Archive replacement owns sibling temps; ordinary docs use direct writes, no multi-file transaction. Parsed acceptance can hide child failure and matrix regeneration can fall back to old output; those defects remain open. Check/orphans 1, specified preflight/proof failure 2. |
+| `tools/crucible/build_claim_matrix.py` | `python -B tools/crucible/build_claim_matrix.py`; `--stdout`; `--floor-only`; `-h/--help` | Strict parser precedes generator work: help 0, usage 2; imports/stream setup still occur. Valid modes reconcile the indexed canonical registry, reviewed requirement catalog, actual comment metadata, owner/Pact edges and standalone identities. Default writes human Pact mapping plus the versioned machine inventory to docs/claim_matrix.md. Floor-only precedes stdout; both avoid that write. Input/accounting/floor failure 1; success 0. No proof execution, semantic-fidelity guarantee or confinement. |
+| `tools/crucible/build_pact_code_map.py` | `python -B tools/crucible/build_pact_code_map.py`; `--check`; `--stdout` | Git index selects source/Pact data; live reads and UTF-8 streams. Default publishes `docs/pact_code_map.md` through a sibling temp, flush/fsync, close, existing permission-bit copy and replacement. Check compares only; stdout precedes check. Current 0; handled input/output I/O or missing/stale check 1, with freshness strings unchanged. Cleanup may leave a reported temp; post-publication print failures do not roll back. Git children, no proof children; no output confinement or crash-durability claim. See [F2 contract](#build-03-reverse-map-output-preservation). Lower-level parsers retain their fixture-only API. |
+| `tools/crucible/build_project_status.py` | `python -B tools/crucible/build_project_status.py`; `--check`; `--stdout`; internal `--assume-gates-passed` | Default runs baseline/map children and writes docs/PROJECT_STATUS.md; check/stdout suppress that write, not children. Both normal and assumed-green documentation routes validate machine accounting against current source bindings and registered-count agreement; missing, stale, malformed or explicitly failed accounting refuses before rendering/write with caught exit 2. Assumed-green remains an internal post-gate shortcut, not fresh execution. Other child failures can render RED/YELLOW. Reverse freshness classification and magnitude wording are unchanged; see the [caller contract](#build-03-reverse-map-status-classification). Own freshness failure 1; no Git-cleanliness guarantee. |
+| `tools/crucible/check_contact_surface.py` | `python -B tools/crucible/check_contact_surface.py` | Read-only Git enumeration and tracked-content checks; console output. Pass 0, findings 1; no proof children or intended file writes. |
+| `tools/crucible/check_public_hygiene.py` | `python -B tools/crucible/check_public_hygiene.py` | Runs baseline `--check --require-clean`, contact, claim floor, map check, assumed-green status check and resolver check, then name/callsign scans. Acceptance/coverage children create fixtures and owned coverage data. All steps run despite earlier failures; final aggregate 0/1. Own scans use the shared index selector and report input refusal. This wrapper is not read-only or a sandbox. |
+| `tools/crucible/resolve_pact_sections.py` | `python -B tools/crucible/resolve_pact_sections.py --check`; optional `--repo PATH`, `--pact PATH`, `--json PATH` | Reference and Pact inputs use validated Git-index membership with live working bytes; named untracked resolver candidates refuse. `--pact` selects a same-checkout subtree relative to `--repo`. `--check` plus `--json` refuses before scanning or report creation, exit 1; report-only mode creates parent directories and writes the requested report. Exit 1 also denotes input failure, with a distinct stderr prefix. Scan results: 0 clean, 2 phantom-only, 3 structure-only, 4 both; argparse usage also exits 2. No report-mode output-path confinement. |
+| `tools/crucible/sync_baseline.py` | `python -B tools/crucible/sync_baseline.py`; `--check`, `--no-cov`, `--no-claim`, `--require-clean`, `--json` | Ownership, runtime-path and static-inventory preflight precede acceptance, module discovery, coverage and matrix handling. Both modes reconcile identities, edges, source stability and measured registration count; no stale-matrix or stdout-summary fallback. Default regenerates matrix, then prepares all CURRENT_DOCS and refuses any orphan before their publication; check suppresses these writes, not proof execution. No-cov skips only coverage; no-claim skips matrix regeneration/comparison but still validates inventory and acceptance (Status refuses skipped reconciliation). TESTING and archives use owned atomic per-file writes; ordinary documents retain direct writes, with no cross-file transaction. Require-clean concerns parsed failures, not Git state; the inherited acceptance-child-status limitation remains. Accounting/stale/orphan failure 1; specified ownership/runtime/proof failures 2; JSON includes the validated record. |
 | `docs/test_run_coverage.py` | `python -B docs/test_run_coverage.py` | Separate unittest infrastructure proof; real owned temporary files/SQLite/link fixtures with mocked child dispatch. No live coverage/baseline pipeline. Unittest verdict; context-managed cleanup, with deliberate failure injection. Not canonical registration. |
-| `docs/test_sync_baseline.py` | `python -B docs/test_sync_baseline.py` | Separate unittest infrastructure proof; real temporary archive writes, patched root and orchestration/child boundaries. Does not run the live synchronizer CLI. Unittest verdict and owned fixture cleanup; not canonical registration. |
-| `docs/test_build_inputs.py` | `python -B docs/test_build_inputs.py`; optional explicitly selected `RSS_PROOF_POWERSHELL` environment variable | Candidate unittest infrastructure proof. Owns temporary source/Git fixtures, runs Git init/add/index commands there, invokes generator/resolver CLIs in copied fixtures and hygiene scan functions without the wrapper, and optionally a chosen PowerShell with synthetic Python children. Fixture base refuses Git-checkout ancestry and linked/reparse ancestry. Filesystem fixtures, output sentinels and failure injection; visible cleanup errors. No kernel registration or host configuration change. Selector Git discovery retains host configuration dependence. Shell selection, Windows platform/8.3 availability and symlink privileges can cause explicit skips; record each skip and TEMP spelling. |
+| `tests/crucible/test_sync_baseline.py` | `python -B tests/crucible/test_sync_baseline.py` | Standalone infrastructure suites: two retained archive methods plus ten mixed-current/accounting methods. Real owned temporary writes, patched roots and mocked children; ownership/fence/orphan refusal, history preservation, prepare-before-publication and matrix parity. No live synchronizer pipeline; unittest verdict, owned cleanup, no canonical registration. |
+| `tests/crucible/test_proof_inventory.py` | `python -B tests/crucible/test_proof_inventory.py -v` | Fourteen standalone methods on owned synthetic Git fixtures; exact identity/requirement loss detection, schema and source binding, supported discovery refusal, metadata-token distinctions, and a guarded import child with positive control. No proof-source or Kernel imports by the collector; no live registry execution. |
+| `tests/crucible/test_build_inputs.py` | `python -B tests/crucible/test_build_inputs.py`; optional explicitly selected `RSS_PROOF_POWERSHELL` environment variable | Candidate unittest infrastructure proof. Owns temporary source/Git fixtures, runs Git init/add/index commands there, invokes generator/resolver CLIs in copied fixtures and hygiene scan functions without the wrapper, and optionally a chosen PowerShell with synthetic Python children. Fixture base refuses Git-checkout ancestry and linked/reparse ancestry. Filesystem fixtures, output sentinels and failure injection; visible cleanup errors. No kernel registration or host configuration change. Selector Git discovery retains host configuration dependence. Shell selection, Windows platform/8.3 availability and symlink privileges can cause explicit skips; record each skip and TEMP spelling. |
 | `docs/test_proof_support.py` | `python -B docs/test_proof_support.py -v` | Standalone Crucible harness contract suite, separate from canonical counts. Captures console and patches counter/environment/urllib state; launches fresh Python children from the current checkout, including facade/kernel import checks and a child that refuses kernel imports while exercising the four tooling proofs. The two DOCS-04 cases additionally refuse the facade's reference-pack import and verify explicit demo object/alias identity plus ordered registration. Tooling proofs create/remove owned temporary files. Children have a 90-second timeout; timeout can terminate that owned child. This is not host or output confinement. Windows UTF-8 case skips off Windows; record skips. No live model service or host configuration change is required. |
-| `docs/test_project_status.py` | `python -B docs/test_project_status.py -v` | Standalone Crucible caller-classification/rendering proof: nine unittest methods with synthetic child results, patched dispatch and a subprocess tripwire. Imports tooling and adjusts its import path; memory/console/mock effects, no intended fixtures, live children or kernel imports. Does not invoke the generator CLI or canonical registration. Unittest verdict; no install required and no host confinement claimed. |
+| `tests/crucible/test_project_status.py` | `python -B tests/crucible/test_project_status.py -v` | Standalone caller and accounting proof: sixteen methods, synthetic child results, subprocess tripwire and owned temporary documentation/machine-record fixtures. Checks freshness classification, rendered agreement and invalid-accounting refusal on normal/documentation routes. Imports tooling, not kernel; no live generator children or canonical registration. Unittest verdict; no host confinement. |
 | `examples/demo_suite.py` | `python -B examples/demo_suite.py --offline`; alternate `--live-llm`, `--db PATH`, `--keep-db`, `--artifacts DIR`, `--artifact-prefix NAME` | CLI defaults **live** if neither mode is supplied; report helper defaults offline. Creates/updates SQLite and TRACE; artifact options write JSON/Markdown/TRACE outputs. Cleans only its own auto-created DB unless retained, never caller-supplied DB; close/cleanup errors can be swallowed. Live contacts configured model endpoint. Normal CLI exit is currently 0 for PASS **or ATTENTION**; inspect report predicates, not exit alone. |
 | `examples/demo_llm.py` | `python -B examples/demo_llm.py`; compatibility entrypoint, no supported flags | Calls demo `run(live_llm=True)` unconditionally; `--offline` is not parsed or forwarded. Same live network, DB and cleanup effects; no verdict-to-exit mapping. Prefer the canonical demo CLI for explicit mode selection. |
 | `run_coverage.py` | `python -B run_coverage.py`; `--html` | Runtime-path refusal precedes children/temp creation. Runs canonical coverage and report using the same interpreter/CWD; strips inherited `COVERAGE_*` redirection. Owns a unique temporary config/data/report directory. Default/failure cleans it; successful HTML retains it and prints paths. Preserves child failure; output/cleanup failures surface nonzero. Root `.coverage` is not refreshed. No filesystem/network sandbox for tests. |
@@ -1309,6 +1343,7 @@ measured baseline and closes no incident-impact or promotion question.
 
 ### BUILD-03 Independent Proof Support Execution
 
+<!-- BEGIN HISTORICAL: proof-support-execution · owner TESTING.md · do not synchronize -->
 Builder evidence from 2026-09-15, supplemented by pytest parity on 2026-09-16;
 the execution records remain builder evidence. Current review and checkpoint
 status are recorded with the [candidate and identities](SIGIL_CRUCIBLE.md#build-03-independent-proof-support-candidate);
@@ -1362,6 +1397,7 @@ No live-service integration, coverage, baseline, full hygiene, generator
 equivalence or input-suite rerun occurred. Existing coverage/module figures
 remain inherited. This is builder execution evidence, not independent acceptance
 or BUILD-03 closure.
+<!-- END HISTORICAL: proof-support-execution -->
 
 ### BUILD-05 Script-Evidence Findings
 
@@ -1441,8 +1477,14 @@ not that a particular historical receipt was already corrupted.
 The reviewed implementation requires one generated baseline region in the
 changelog and two in acceptance history. Only those bodies are rewritten and
 orphan-checked; authored text and marker lines are preserved byte-for-byte.
-Regions begin with `<!-- BEGIN GENERATED: baseline · owner sync_baseline.py · do not edit by hand -->`
-and end with `<!-- END GENERATED -->`. Both archives are mandatory and their
+The exact delimiters are:
+
+```text
+<!-- BEGIN GENERATED: baseline · owner sync_baseline.py · do not edit by hand -->
+<!-- END GENERATED -->
+```
+
+Both archives are mandatory and their
 complete marker layout is validated before acceptance, coverage, or generated
 document orchestration. Missing, undecodable, malformed, nested, unmatched,
 wrong-count, unknown-owner, and empty regions refuse with exit 2.
@@ -1456,7 +1498,7 @@ retain full-document line numbers while ignoring authored historical numbers.
 Focused infrastructure proof (temporary fixture files; child commands mocked):
 
 ```bash
-python -B docs/test_sync_baseline.py
+python -B tests/crucible/test_sync_baseline.py
 ```
 
 This standalone regression suite exercises two archives, newline/BOM/final-newline
@@ -1478,6 +1520,7 @@ normalize it as part of this pass.
 
 ## DOCS-04 Demo Reference Dependency Execution
 
+<!-- BEGIN HISTORICAL: demo-reference-execution · owner TESTING.md · do not synchronize -->
 **Builder evidence, 2026-09-17; independently reviewed and locally checkpointed.**
 Independent static review returned PASS with no findings, inspecting these
 records without reproducing execution. No proofs were rerun for the
@@ -1534,3 +1577,313 @@ Coverage 92.7% and 26 modules remain inherited. No coverage, baseline, combined
 hygiene, input/status standalone suite, live-root generator, live service,
 checkpoint, push or full-gate acceptance occurred. F1 stays checkpointed; F2/F3
 and BUILD-03/DOCS-04 closure remain separate decisions.
+<!-- END HISTORICAL: demo-reference-execution -->
+
+## DOCS-04 S3a Accounting and History Validation Design
+
+Design candidate dated 2026-09-21; not implemented or executed. Human policy
+disposition selects separate proof categories and explicit current/history
+ownership. The detailed [accounting contract](SIGIL_CRUCIBLE.md#docs-04-s3a-proof-accounting-and-evidence-ownership-design)
+owns identities, catalog, schema, consumer changes and boundaries. This section
+owns the proposed validation and TESTING ownership behavior.
+
+### Mixed current guidance and historical evidence
+
+Do not treat this guide as an archive whose entire outside-marker text is
+ignored. Keep the existing two archive policies unchanged. Add a separate
+mixed-current policy for TESTING with these classes:
+
+| Content class | Rewrite | Current-baseline comparison |
+| --- | --- | --- |
+| Generated current verdict | Only the declared generated body | Scan the prepared result |
+| Explicit historical evidence | Never | Exclude only the declared historical body |
+| Authored operational guidance outside regions | Never automatically | Scan; an unexplained stale measurement blocks |
+| Unknown/unclassified measurement | Never silently exempt | Report original file/line and require disposition |
+
+Reuse the existing exact marker pair for the generated verdict:
+
+```text
+<!-- BEGIN GENERATED: baseline · owner sync_baseline.py · do not edit by hand -->
+...
+<!-- END GENERATED -->
+```
+
+The marker strings above are documentation examples, not active ownership
+regions. Future active markers must be standalone HTML-comment lines outside
+Markdown code fences. Wrap only the fenced current-verdict example under
+"Current expected final line"; keep the runner instructions outside it.
+The parser must ignore marker examples inside fenced code and reject malformed
+active marker-like lines, including indented/inline forms.
+
+Propose the following historical grammar, with a reviewed, explicit ID set:
+
+```text
+<!-- BEGIN HISTORICAL: <region-id> · owner TESTING.md · do not synchronize -->
+...
+<!-- END HISTORICAL: <region-id> -->
+```
+
+Exactly one generated region and one of each configured historical region are
+required in TESTING. Reject missing, duplicate, unknown, crossed, nested,
+overlapping or empty regions, wrong owners, mismatched IDs, malformed active
+markers, absent files and invalid UTF-8 before proof commands, generators or
+document writes. Marker examples must not create regions or provide a way to
+hide active markers inside a newly opened unterminated fence: reject unterminated
+fences when validating this owned document.
+
+Historical IDs describe the evidence, not the number being exempted. The
+planned enclosure map below refers to the current pre-implementation sections;
+the edit plan must bind exact begin/end bytes and preserve each enclosed body.
+Markers and visible dated-record labels are inserted outside those bytes.
+The implementation packet records each region's exact original byte span and
+SHA-256 body hash. Inherited figures carry a traceable source-run or historical
+receipt pointer; if the producing run cannot be established, disclose that
+provenance gap explicitly rather than presenting a guessed pointer.
+
+| Historical ID | Evidence to enclose |
+| --- | --- |
+| `generator-boundary-results` | From "Review's 18-test run" through the recorded generator-boundary results; leave the preceding per-run recording instruction outside |
+| `input-selection-results` | Builder results and retained earlier attempts in the bounded remainder |
+| `input-selection-inherited-baseline` | Only the inherited, unremeasured baseline sentence; leave execution instructions outside |
+| `resolver-check-results` | Recorded candidate/control runs, checkpoint and inherited figures in the check-only contract |
+| `claim-argument-results` | Recorded runs and inherited aggregate figures; leave current execution limitations outside |
+| `claim-argument-binding` | The source table explicitly bound to parent `5a401a2` |
+| `status-classification-results` | Recorded candidate/old-source outcomes and review record |
+| `status-classification-inherited-binding` | Not-run/inherited statements and source table; leave the active classification limits outside |
+| `reverse-output-results` | F2 recorded candidate/old-source executions |
+| `reverse-output-inherited-binding` | Earlier-run limits, inherited baseline and F2 hash table; label it visibly as dated evidence |
+| `proof-support-execution` | The dated independent proof-support execution section body |
+| `demo-reference-execution` | The dated demo-reference execution section body |
+
+These are proposed placements, not active exemptions installed by this design.
+The ownership explanation in "Archive History and Generated Ownership" must
+then distinguish the archive rule from TESTING's outside-region scan rule.
+No numeric allowlist and no broad exemption for the entire guide.
+
+Use strict UTF-8 and untranslated-newline reads. Mask only historical bodies
+for orphan detection, preserving every line separator so diagnostics retain
+full-document line numbers. Rewrite only the generated body; scan that prepared
+body and every authored outside-region line. A matching stale phrase inside
+a historical record stays preserved; the same phrase in current guidance still
+blocks. Markers identify reviewed ownership, not authenticated historical truth.
+The existing numeric orphan detector remains a heuristic, not a complete
+understanding of every claim.
+
+### Prepare before publishing
+
+Validate mandatory ownership structures before acceptance, coverage or matrix
+commands. Acquire valid measured/accounting evidence, prepare all proposed
+CURRENT_DOCS bytes in memory, and reject ownership, accounting or orphan failures
+before publishing any of those document updates. Keep existing ordinary-document
+handlers and archive behavior except for this ordering improvement.
+
+After validation, publish TESTING and the two archives through the existing
+per-file owned writer; ordinary documents retain their current direct-write
+mechanism. The preparation barrier applies to both kinds of document. It is
+not a transaction across files: a later filesystem failure can leave earlier
+files published, and this slice does not add atomic writes to ordinary owners. Matrix regeneration and
+proof evidence have their own declared outputs; the document-planning guarantee
+must not be described as zero side effects for the whole process.
+
+The implementation must deliberately update minimal synchronizer fixtures to
+include valid TESTING regions. Keep the existing archive-policy assertions;
+do not accidentally turn all guides into archives. The affected fixture path
+is `tests/crucible/test_sync_baseline.py`. The existing coverage test's
+validation mock and its separate launcher expectation need explicit review,
+as declared in the accounting design.
+
+### Discriminating proof plan
+
+All new tests use owned synthetic inputs and named source identities. Keep
+canonical execution, static inventory, standalone methods and assertion totals
+separate in records.
+
+| Accounting case | Required evidence |
+| --- | --- |
+| Pact plus architecture fixture | Distinct valid counts and exact identity/requirement sets; mixed proof counted once in registration |
+| Removed tag or section | Passing original fixture, then one removal; expectation mismatch before rendering/writing |
+| Missing/extra/duplicate registry identity | Exact-set failure, including two aliases for the same function |
+| Unknown/unowned non-Pact requirement | Cause-specific refusal; no automatic architecture classification |
+| Nested proof and standalone method | Resolve registered nested imports; reject unclassified or missing/extra standalone members |
+| Fake source text and dynamic registry | Strings/out-of-function comments cannot satisfy edges; unsupported syntax is refused |
+| Equal counts with changed matrix identities/edges | Fail despite count equality; legacy/malformed machine record cannot become green |
+| Write/check parity and CLI boundary | Invalid accounting rejected in both modes; help/usage exits precede discovery and work |
+| Import independence | Fresh child forbids proof/Kernel/demo imports with a positive control proving the blocker is active |
+
+The expectation catalog must include the new inventory suite itself. Test
+metadata is reviewed data, not executable registration. Old CLI negative controls
+remain separate from new fixture mutations; old code lacking the new API is not
+a discriminating proof of every new accounting rule.
+
+| Ownership case | Required evidence |
+| --- | --- |
+| Identical recognizable phrase in generated/history bodies | Only current body changes; exact historical bytes survive |
+| Stale authored guidance outside markers | Fails at original line; no publication and no silent rewrite |
+| Same phrase across all three classes | Generated/current scanned; historical preserved and excluded only there |
+| Invalid structure or encoding | Each malformed case fails before all proof/generator/writer tripwires in both modes |
+| Marker examples / fences | Fenced examples do not count; malformed active markers and unterminated fences fail |
+| Orphan/accounting failure during preparation | No prepared CURRENT_DOCS file is published |
+| Byte preservation | LF, CRLF, mixed endings, BOM policy, absent final newline and Unicode are explicit and tested |
+| Idempotence and old owners | Write then check agrees; existing archive and ordinary handlers keep their specified behavior |
+| Owned publication failure | Inject pre-replace failure for TESTING/archive publication; original destination and unrelated sentinels survive; no such atomicity claim for ordinary direct-write owners |
+
+Accept and preserve an existing UTF-8 BOM exactly; do not add one to a file
+that lacks it. Reject invalid UTF-8 without repair. Run both positive controls
+and targeted mutation controls; record which failures are observed versus
+inferred. Do not relabel a setup error as the intended refusal.
+
+### Later validation and scope
+
+After independent design review, implement only the declared accounting,
+ownership and consumer changes. Bind the final tree, then run the selected
+standalone proofs and required integration checks. Preserve historical bodies
+and demonstrate that the current guide's unexplained claims still fail.
+
+Current public figures are not manually changed in this design. Before accepting
+a refreshed current baseline, run successful acceptance, coverage and matrix
+rebuild, then the authorized synchronizer write, followed by a clean synchronizer
+check. A stale pre-write document is not itself a reason to skip that write;
+invalid ownership, accounting or unexplained orphan findings still block it. Kernel module count covers the selected
+`src/rss` modules; existing coverage selects `rss` and `rss_demo`. Neither
+metric becomes a whole-project measure merely because tests move directories.
+
+Regenerate Project Status only after sync succeeds and bind the result to those
+measurements. The retained earlier status write/check logs do not describe the
+restored working-tree page. Full hygiene and independent review remain later
+gates; this design executes none. No lifecycle document, S3b move, integration
+proof extraction, checkpoint, push or Main operation is included.
+
+## DOCS-04 S3a Accounting and History Implementation Validation
+
+Candidate dated 2026-09-21, following the scoped independent design PASS.
+The [implementation owner](SIGIL_CRUCIBLE.md#docs-04-s3a-accounting-and-history-implementation-candidate)
+records identities, boundaries and the catalog. The preceding design is retained
+as its reviewed proposal; the mixed-current markers are now implemented.
+
+Current TESTING ownership differs from archive ownership. Only its generated
+verdict is automatically rewritten. Its twelve explicit historical bodies are
+preserved; authored guidance outside them remains visible to orphan checking.
+Fenced marker examples are inert, and unterminated fences or malformed active
+markers refuse. Strict UTF-8, BOM preservation and untranslated newlines apply.
+The packet binds exact historical byte spans and body hashes, including the
+single inserted separator newline outside the original historical bytes.
+
+The coverage fixture was already inconsistent with the launcher at base
+0dc3970: it expected Kernel-only scope while the launcher selected Kernel and
+demo. The retained before-source run reproduces that failure. The correction
+changes the fixture expectation; it does not alter the coverage launcher or
+infer fresh coverage from a fixture test.
+
+Proof accounting now distinguishes the canonical registry from Pact tags and
+standalone methods. The machine record in the claim matrix is required by
+synchronizer write/check and both Status routes. Legacy matrices without that
+record must be regenerated after the new catalog inputs are legitimately
+indexed. An untracked catalog is deliberately refused; this implementation
+does not stage it automatically. Earlier human-readable summaries are not a
+fallback. Metadata inventory is not execution or semantic acceptance.
+
+Bounded validation uses an owned copy with an independent Git index because
+the original checkout's pre-existing staged migration is preserved. Candidate
+source bytes are bound before and after each run. Generated files and coverage
+artifacts from that copy are evidence only: they do not refresh the public
+Roots outputs or establish a clean-checkout landing. The final packet records
+the actual run results and source hashes. Scoped independent static review
+subsequently returned PASS; it inspected those execution records without
+re-running them. Live indexed-input validation, regeneration and full hygiene
+remain the separate integration gate.
+
+The remaining two executable suites stay under docs in this slice. Their
+migration is the next design after S3a disposition; extracting the mixed
+adapter/harness proof follows separately. No integration-proof body is extracted,
+no runtime module moves, and no checkpoint or promotion is implied.
+
+### Candidate execution record
+
+Builder execution on the bound candidate recorded the following. Standalone
+methods remain separate from canonical registration and assertion totals.
+All aggregate, coverage, generator and synchronizer results below belong to
+the owned integration copy with its own index. They do not establish freshness
+of live Roots outputs or substitute for its live validation gate. Standalone
+fixture runs remain separate from that integration-copy execution.
+
+| Route | Recorded result |
+| --- | --- |
+| Inventory standalone | 14 methods passed |
+| Baseline standalone classes | 12 methods passed |
+| Status standalone | 16 methods passed after the explicit accounting-error refusal |
+| Input standalone | 60 methods passed; observed long Unicode and actual 8.3 TEMP routes each passed with no skips |
+| Coverage-launcher standalone | 11 methods passed after the fixture correction |
+| Proof-support standalone | 17 methods passed |
+| Owned-copy canonical aggregate | 182 functions / 3019 assertions / 0 failures |
+| Owned-copy coverage | 92.7%; tracked src/rss module count 25, with coverage scope rss plus rss_demo |
+| Owned-copy claim matrix | 182 registered, 181 Pact-tagged proofs and tags, 125 Pact sections, one architecture-only registered proof; seven standalone classes / 130 methods |
+| Owned-copy sync write then check | exit 0 on both; zero orphans and no stale targets after the write |
+| Owned-copy reverse-map write/check | exit 0 on both |
+| Owned-copy normal Status and post-gate documentation route | exit 0; equivalent page text; documentation-route write/check passed |
+
+The 60-method long/short pair uses observed runpy entrypoint children; each records
+its own TEMP value, method names and source hashes. Other direct/observed route
+details are retained separately in the packet. Repeated runs do not add methods.
+
+The before-source coverage suite failed nine subcases at the old scope
+expectation; the corrected suite passes. An early input run exposed a missing
+function name in a refusal diagnostic and a later passing attempt had source
+drift; both are retained and superseded by stable runs. Consumer preflight added
+explicit refusal of a non-null sync accounting_error. The actual producer's
+stderr already triggered incidental JSON-parse refusal; the correction enforces
+the payload field directly, including a fixture without that stderr. This was
+not a reproduced harmful publication by the actual producer.
+
+The initial catalog bootstrap and earlier copy records retain their own source
+hashes. The final integration binding and final observed runs identify the
+candidate bytes. Full hygiene was not run, and no live Roots matrix, baseline,
+coverage artifact or Project Status page was published. Historical-body hashes,
+protected artifacts, existing index state and unrelated work remain separate
+preservation checks. Independent static implementation review returned scoped
+PASS with four nonblocking documentation notes. The registered Status-rendering
+proof now uses a patched inventory fixture; its static assertion-site count
+remains 23. Live-source reconciliation for that path rests on the standalone suites.
+The input-suite preservation count covers test methods only: `fixture` and
+`claim_main` also changed, and `prepare_claim_inputs` was added. Requirement
+owners resolve by document and heading, so owner-prose changes alone need not
+invalidate accounting; the implementation owner records that limitation.
+These clarifications change no proof source or recorded execution result.
+
+## DOCS-04 S3a Live Indexed Integration Validation
+
+Live validation dated 2026-09-21 follows scoped independent static review of
+this accounting/history implementation. The earlier owned-copy results retain
+their original scope. These runs instead used index membership and live
+working-tree bytes in Roots, whose staged migration remains uncommitted.
+Only the three reviewed accounting inputs were added to the index; every
+pre-existing index entry was preserved. This does not establish a clean
+checkout or validate older staged blobs as the executed source.
+
+| Evidence | Live Roots observation |
+| --- | --- |
+| Canonical acceptance through sync | 182 functions / 3019 assertions / 0 failures |
+| Coverage through sync | 92.7%; coverage scope rss plus rss_demo; tracked src/rss module count 25 |
+| Validated inventory | 182 registered; 181 Pact-tagged proofs and tags; 125 Pact sections; one architecture-only proof |
+| Standalone inventory | Seven classes / 130 declared methods; not a new standalone execution or an addition to canonical totals |
+| Sync write and subsequent check | Both exit 0; zero orphans; check reports no stale targets |
+| Reverse-map write and check | Both exit 0; publication reproduces the existing reverse-map bytes |
+| Normal Project Status publication | Exit 0 after independently repeating sync and reverse checks; current page regenerated |
+
+The first live sync attempt measured clean acceptance and coverage and rebuilt
+the matrix, then refused current-document publication on an authored static
+assertion-site count phrased like a suite-total claim. The wording now names
+that static count explicitly. The failed record is retained; the successful
+retry and check supersede it. This observed ordering demonstrates the stated
+per-file publication boundary, not a transaction across matrix and documents.
+No validator, proof source or historical body was changed to obtain the pass.
+
+The live run records bind commands, source hashes before/after, output hashes,
+index state and protected-file hashes. All twelve TESTING historical bodies
+and archive marker bytes survived regeneration; archive receipts remain dated.
+The current Acceptance History command now uses the relocated generator path.
+Root coverage and retained claim-output artifacts remained unchanged.
+
+Full public hygiene is the final combined integration gate and its result is
+bound separately in the integration packet. Review of the resulting delta and
+human landing disposition remain separate from command success. The two-suite
+migration and later integration-proof redesign are outside this run.

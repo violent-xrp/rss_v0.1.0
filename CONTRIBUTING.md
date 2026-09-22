@@ -43,7 +43,7 @@ python tests/test_all.py
 ```
 Current expected final line:
 ```text
-RSS v0.1.0 - 181 test functions, 3013 assertions passed, 0 failed
+RSS v0.1.0 - 182 test functions, 3019 assertions passed, 0 failed
 ```
 
 If `pytest` is installed, parity check:
@@ -84,7 +84,7 @@ Every meaningful PR should say:
 - what changed in code
 - what changed in proof/tests
 - whether baseline counts changed
-- whether `python docs/sync_baseline.py --check --require-clean` passes
+- whether `python tools/crucible/sync_baseline.py --check --require-clean` passes
 - which docs are still owed sync
 
 ## Safety / honesty rule

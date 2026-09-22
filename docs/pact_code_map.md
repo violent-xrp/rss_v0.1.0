@@ -3,8 +3,8 @@
 _Auto-generated from `src/rss/**/*.py` and `pact/pact_section*.md`._
 
 This document maps code source references back to the Pact sections they cite.
-Regenerate with `python docs/build_pact_code_map.py`.
-Check freshness with `python docs/build_pact_code_map.py --check`.
+Regenerate with `python tools/crucible/build_pact_code_map.py`.
+Check freshness with `python tools/crucible/build_pact_code_map.py --check`.
 
 ## Code to Pact Mappings
 

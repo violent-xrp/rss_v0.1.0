@@ -17,7 +17,7 @@ pip install -r requirements.txt
 pip install -r requirements-dev.txt
 python tests/test_all.py
 python run_coverage.py
-python docs/sync_baseline.py --check --require-clean
+python tools/crucible/sync_baseline.py --check --require-clean
 ```
 
 **60 minutes: generate one deterministic artifact bundle.**

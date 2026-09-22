@@ -54,12 +54,12 @@ remains the owner of invocations and known side effects.
 | [docs/SUBSYSTEM_HANDLES.md](<../docs/SUBSYSTEM_HANDLES.md>) | `documentation` | project | provisional | Existing handle convention and authority distinctions. |
 | [docs/TESTING.md](<../docs/TESTING.md>) | `documentation` | project | provisional | Test/gate discipline, effects and this inventory's detail owner. |
 | [docs/VERSIONING.md](<../docs/VERSIONING.md>) | `workflow` | development method | provisional | Version and release discipline. |
-| [docs/build_claim_matrix.py](<../docs/build_claim_matrix.py>) | `tooling` | verification metadata | generator | Claim extraction, fidelity floor and generated claim-matrix output. |
-| [docs/build_input_scope.py](<../docs/build_input_scope.py>) | `tooling` | development inputs | shared helper | Non-CLI index input selector; supported callers and limits remain in TESTING. |
-| [docs/build_pact_code_map.py](<../docs/build_pact_code_map.py>) | `tooling` | source + Pact metadata | generator | Reverse-map parsing, freshness checks and output. |
-| [docs/build_project_status.py](<../docs/build_project_status.py>) | `tooling` | project evidence | orchestrator + generator | Runs gates in selected modes and produces a derived status view. |
-| [docs/check_contact_surface.py](<../docs/check_contact_surface.py>) | `tooling` | public documentation | scan | Tracked contact/license-header consistency checks. |
-| [docs/check_public_hygiene.py](<../docs/check_public_hygiene.py>) | `tooling` | project acceptance | orchestrator + scan | Dispatches gates including acceptance/coverage paths, then public scans. |
+| [tools/crucible/build_claim_matrix.py](<../tools/crucible/build_claim_matrix.py>) | `tooling` | verification metadata | generator | Claim extraction, fidelity floor and generated claim-matrix output. |
+| [tools/crucible/build_input_scope.py](<../tools/crucible/build_input_scope.py>) | `tooling` | development inputs | shared helper | Non-CLI index input selector; supported callers and limits remain in TESTING. |
+| [tools/crucible/build_pact_code_map.py](<../tools/crucible/build_pact_code_map.py>) | `tooling` | source + Pact metadata | generator | Reverse-map parsing, freshness checks and output. |
+| [tools/crucible/build_project_status.py](<../tools/crucible/build_project_status.py>) | `tooling` | project evidence | orchestrator + generator | Runs gates in selected modes and produces a derived status view. |
+| [tools/crucible/check_contact_surface.py](<../tools/crucible/check_contact_surface.py>) | `tooling` | public documentation | scan | Tracked contact/license-header consistency checks. |
+| [tools/crucible/check_public_hygiene.py](<../tools/crucible/check_public_hygiene.py>) | `tooling` | project acceptance | orchestrator + scan | Dispatches gates including acceptance/coverage paths, then public scans. |
 | [docs/claim_matrix.md](<../docs/claim_matrix.md>) | `generated` | project evidence | derived | Derived claim/proof metadata. Maintain through its existing generator. |
 | [docs/demo/DEMO_HANDOFF.md](<../docs/demo/DEMO_HANDOFF.md>) | `documentation` | project | provisional | Demonstration artifact interpretation; separately owned work. |
 | [docs/index.html](<../docs/index.html>) | `generated` | website | surface only | Path/accounting label only; no SITE content review, changes or publication. |
@@ -71,14 +71,14 @@ remains the owner of invocations and known side effects.
 | [docs/proposals/V0_1_1_AMENDMENT_PLAN.md](<../docs/proposals/V0_1_1_AMENDMENT_PLAN.md>) | `documentation` | design | proposal | Preserved proposal/navigation; existence is not implementation evidence. |
 | [docs/proposals/archive/PROPOSALS_ARCHIVE_INDEX.md](<../docs/proposals/archive/PROPOSALS_ARCHIVE_INDEX.md>) | `documentation` | design | historical | Preserved proposal/navigation; existence is not implementation evidence. |
 | [docs/proposals/archive/REPO_STRUCTURE_PROPOSAL_R1_SUPERSEDED.md](<../docs/proposals/archive/REPO_STRUCTURE_PROPOSAL_R1_SUPERSEDED.md>) | `documentation` | design | historical | Preserved proposal/navigation; existence is not implementation evidence. |
-| [docs/resolve_pact_sections.py](<../docs/resolve_pact_sections.py>) | `tooling` | references + Pact | input exception | Index/self reference inputs and walked headings; optional JSON output needs separate effect treatment. |
+| [tools/crucible/resolve_pact_sections.py](<../tools/crucible/resolve_pact_sections.py>) | `tooling` | references + Pact | input exception | Index/self reference inputs and walked headings; optional JSON output needs separate effect treatment. |
 | [docs/roadmap/ACCEPTANCE_HISTORY.md](<../docs/roadmap/ACCEPTANCE_HISTORY.md>) | `documentation` | project | provisional | Historical proof receipts; all existing bytes preserved. |
 | [docs/roadmap/COVERAGE_TRACKER.md](<../docs/roadmap/COVERAGE_TRACKER.md>) | `documentation` | project | provisional | Coverage evidence/targets; existing dirty work preserved. |
 | [docs/roadmap/PHASE_LEDGER.md](<../docs/roadmap/PHASE_LEDGER.md>) | `documentation` | project | provisional | Historical phase record; not a current queue. |
-| [docs/sync_baseline.py](<../docs/sync_baseline.py>) | `tooling` | project evidence | orchestrator + generator | Acceptance/coverage orchestration, result parsing and document synchronization. |
-| [docs/test_build_inputs.py](<../docs/test_build_inputs.py>) | `test` | tooling | standalone infrastructure | Selector/generator and selected shell fixtures outside canonical registration. |
+| [tools/crucible/sync_baseline.py](<../tools/crucible/sync_baseline.py>) | `tooling` | project evidence | orchestrator + generator | Acceptance/coverage orchestration, result parsing and document synchronization. |
+| [tests/crucible/test_build_inputs.py](<../tests/crucible/test_build_inputs.py>) | `test` | tooling | standalone infrastructure | Selector/generator and selected shell fixtures outside canonical registration. |
 | [docs/test_run_coverage.py](<../docs/test_run_coverage.py>) | `test` | tooling | standalone infrastructure | Coverage ownership/failure fixtures with production child dispatch patched. |
-| [docs/test_sync_baseline.py](<../docs/test_sync_baseline.py>) | `test` | tooling | standalone infrastructure | Baseline archive-preservation and synchronization fixtures. |
+| [tests/crucible/test_sync_baseline.py](<../tests/crucible/test_sync_baseline.py>) | `test` | tooling | standalone infrastructure | Baseline archive-preservation and synchronization fixtures. |
 | [examples/demo_llm.py](<../examples/demo_llm.py>) | `example` | kernel + model service | compatibility entrypoint | Live demo adapter; mode forwarding stays with the existing demo owner. |
 | [examples/demo_suite.py](<../examples/demo_suite.py>) | `example` | kernel + operator | mixed | Demonstration, embedded verification, data/TRACE lifecycle and artifacts coexist. |
 | [pact/LICENSE_pact.md](<../pact/LICENSE_pact.md>) | `repository` | licensing | preserve | License/distribution material; classification only. |

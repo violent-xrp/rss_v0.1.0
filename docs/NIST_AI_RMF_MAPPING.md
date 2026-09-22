@@ -91,7 +91,7 @@ Current RSS evidence:
 
 - `tests/test_all.py` is the canonical acceptance runner.
 - `run_coverage.py` reproduces statement coverage.
-- `docs/sync_baseline.py` keeps public proof numbers synchronized and fails closed when coverage proof is missing unless explicitly skipped.
+- `tools/crucible/sync_baseline.py` keeps public proof numbers synchronized and fails closed when coverage proof is missing unless explicitly skipped.
 - `docs/claim_matrix.md` maps Pact claims to tests.
 - `docs/pact_code_map.md` maps code references back to Pact sections.
 - TRACE events are hash-chained and can be verified cold from SQLite.

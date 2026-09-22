@@ -164,10 +164,9 @@ standard library and did not import project modules or execute proof bodies.
 Function subjects and boundary interpretations remain provisional; direct source
 relationships are distinguished from proposed placement.
 
-The current facade, demo-import and loader anchors below use the
-[DOCS-04 implementation source hashes](#demo-dependency-implementation-source-binding).
-Unchanged proof_support and tooling-import anchors retain their
-[earlier source binding](#candidate-source-binding).
+The affected current facade, demo-import, tooling and loader anchors below use
+the [accounting candidate source hashes](#accounting-candidate-source-bindings).
+Earlier implementation tables retain their dated source/run bindings.
 The combined-hygiene child-command anchor was revalidated for the 2026-09-15
 input-selection candidate; its child-command list is unchanged. The claim-selector
 anchor now uses the [argument-candidate source binding](#standalone-proof-identities-and-subjects).
@@ -317,17 +316,17 @@ This does not exclude dynamic or external consumers.
 - [Coverage orchestration](../run_coverage.py#L66) runs the combined canonical
   suite with `--source=rss`. That is package line coverage under combined
   acceptance, not proof that only kernel-subject tests contributed.
-- [Module counting](sync_baseline.py#L351) counts tracked non-marker Python
+- [Module counting](../tools/crucible/sync_baseline.py#L351) counts tracked non-marker Python
   modules below `src/rss`. The static inventory matches the inherited 26-module
   scope; the baseline tool was not executed.
 - `reference_pack.py`, the audit CLI portions and the incidental Cycle example
   are within that package scope. The reusable audit verifier is also called by
   the runtime, so it must not be treated as wholly non-kernel merely because its
   file includes a CLI.
-- [Coverage display labels](sync_baseline.py#L133) include reference_pack, drift
+- [Coverage display labels](../tools/crucible/sync_baseline.py#L133) include reference_pack, drift
   and verify. Keep counting rules and public numbers unchanged pending an
   explicit reporting decision.
-- [Verdict parsing](sync_baseline.py#L106) consumes the canonical final line.
+- [Verdict parsing](../tools/crucible/sync_baseline.py#L106) consumes the canonical final line.
   Standalone `docs/test_*.py` suites use different reporting units; do not add
   their unittest counts to the custom runner's assertion total.
 
@@ -342,13 +341,13 @@ membership and package-file counts above do not remeasure execution or coverage.
 | [Runtime.verify_pre_emission_boot_chain](../src/rss/core/runtime.py#L618) | rss.audit.verify.verify_trace_file | Runtime-to-shared-verifier dependency. It refines the baseline whole-file operator label. |
 | [canonical registry imports](../tests/test_all.py#L66) | test_docs_tooling | Four tooling proofs participate in aggregate acceptance. |
 | [tooling proof module](../tests/test_docs_tooling.py#L36) | proof_support plus explicit standard-library imports | The direct tooling-to-test_support import and its kernel/reference import reach have been removed. The shared aggregate still runs both tooling and kernel proofs. |
-| [claim selector](../docs/build_claim_matrix.py#L225) | tests/test_*.py at two path components | Nested test folders would drop their claim inputs under the current predicate. |
+| [claim selector](../tools/crucible/build_claim_matrix.py#L212) | Explicit canonical registry and reviewed requirement catalog | Recursive tracked proof discovery reconciles registered identities and separately inventories standalone methods; a nested path needs an explicit import and catalog identity. |
 | [demo source-reading proof](../tests/test_adversarial_scenarios.py#L1118) | three fixed demo_llm.py candidates | Move planning must preserve or deliberately reconcile this source-text check. |
 | [pytest path shim](../tests/conftest.py#L41), [direct-run path shim](../tests/test_support.py#L47) | sibling src directory | Pytest and direct invocation have distinct setup paths. Keep both in any future import migration. |
-| [CLI source loader](../tests/test_cli.py#L38), [tool source loaders](../tests/test_docs_tooling.py#L39) | src/main.py and named docs/*.py paths | importlib loads by filesystem path; module import searches alone are incomplete. |
-| [coverage launcher](../run_coverage.py#L66), [baseline orchestration](../docs/sync_baseline.py#L335) | tests/test_all.py / run_coverage.py | Both command paths and final-line semantics are compatibility surfaces. |
-| [combined hygiene children](../docs/check_public_hygiene.py#L273) | baseline, contact surface, claim, reverse map, status, resolver | A helper classification does not make the combined wrapper a read-only fixture check. |
-| [reverse-map scope](../docs/build_pact_code_map.py#L131), [module scope](../docs/sync_baseline.py#L353) | src/rss and Pact/source patterns | A move can change both traceability and reported scope without changing behavior. |
+| [CLI source loader](../tests/test_cli.py#L38), [tool source loaders](../tests/test_docs_tooling.py#L39) | src/main.py and named tools/crucible/*.py paths | importlib loads by filesystem path; module import searches alone are incomplete. |
+| [coverage launcher](../run_coverage.py#L66), [baseline orchestration](../tools/crucible/sync_baseline.py#L335) | tests/test_all.py / run_coverage.py | Both command paths and final-line semantics are compatibility surfaces. |
+| [combined hygiene children](../tools/crucible/check_public_hygiene.py#L273) | baseline, contact surface, claim, reverse map, status, resolver | A helper classification does not make the combined wrapper a read-only fixture check. |
+| [reverse-map scope](../tools/crucible/build_pact_code_map.py#L131), [module scope](../tools/crucible/sync_baseline.py#L353) | src/rss and Pact/source patterns | A move can change both traceability and reported scope without changing behavior. |
 | [TESTING](TESTING.md), [BUILD_DISCIPLINE](BUILD_DISCIPLINE.md), [receipts](roadmap/ACCEPTANCE_HISTORY.md) | documented commands, links and historical paths | Current routes need reconciliation; historical receipt bytes remain preserved, not mass-renamed. |
 
 The edges above justify targeted decisions, not a full reorganization. No
@@ -652,32 +651,32 @@ with TESTING; earlier map observations remain bound to their recorded date.
 
 | Identity / source | Role | Proof subject | Effects | Required authority | Observed enforcement |
 | --- | --- | --- | --- | --- | --- |
-| [build_input_scope.tracked_inputs](build_input_scope.py#L90), including its path/candidate helpers | tooling | not applicable | memory, file-read, child-process; reads metadata and Git index through Git | Scoped permission to inspect the checkout and invoke Git | Root/index/path checks constrain selected inputs; they do not authenticate the caller or confine the process. |
-| [build_input_scope._relative_input](build_input_scope.py#L62) | tooling | not applicable | memory | Execution within an approved scan | Rejects malformed index/candidate path shapes; it does not authenticate content. |
-| [build_input_scope._require_indexed_candidates](build_input_scope.py#L71) | tooling | not applicable | memory, file-read; metadata only | Approved candidate-path inspection within the validated checkout | Non-following metadata checks refuse existing untracked fixed candidates; relies on the caller's validated root. |
-| [build_input_scope.configure_utf8_output](build_input_scope.py#L20) | tooling | not applicable | process-state, console | Permission to configure the invoking CLI's streams | Reconfigures available streams; no runtime authority check. |
-| [build_claim_matrix.main](build_claim_matrix.py#L211) | tooling | not applicable | memory, file-read, child-process, process-state, console; file-write in default mode | Approved checkout inspection and Git invocation; approval for default output writes | Argument parsing exits before generator selection/render/write on help or usage errors; existing input checks remain. No caller authentication or host confinement. |
-| [build_pact_code_map.main](build_pact_code_map.py#L293) | tooling | not applicable | memory, file-read, process-state, child-process via Git, console; default file-write/replace and failure cleanup | Approved checkout scan/Git execution; output-directory write permission for publication | Selector checks plus handled output metadata/read/publication errors; F1 freshness messages preserved. No caller authentication or output confinement. |
-| [build_pact_code_map._publish_text](build_pact_code_map.py#L236) | tooling | not applicable | file-write, metadata-read/write, flush/fsync, replace, owned-temp cleanup | Approved destination and sibling-temp writes | Replace is publication point; primary failure preserved if cleanup also fails. Existing permission bits only; no ACL, symlink-identity, concurrency or crash-durability guarantee. |
-| [resolve_pact_sections.sweep](resolve_pact_sections.py#L281), with [tracked_files](resolve_pact_sections.py#L163), [_pact_paths](resolve_pact_sections.py#L170) and [resolve_pact_sections.pact_identifiers](resolve_pact_sections.py#L203) | tooling | not applicable | memory, file-read, child-process | Scoped permission to scan the approved checkout | Shared selector and same-checkout Pact checks; no source authentication or host containment. |
-| [resolve_pact_sections.main](resolve_pact_sections.py#L364), including [resolve_pact_sections.parse_args](resolve_pact_sections.py#L354) and [write_json](resolve_pact_sections.py#L336) | tooling | not applicable | memory, file-read, child-process, process-state, console; file-write when a JSON path is supplied without check mode | Scan authority plus approval for any requested report write | Check plus JSON refuses before scanning or report creation; report-only writes remain available without output-path confinement. |
-| [check_public_hygiene.public_candidate_files](check_public_hygiene.py#L154), [provenance_name_hygiene_scan](check_public_hygiene.py#L168) and [callsign_leak_scan](check_public_hygiene.py#L233) | tooling | not applicable | memory, file-read, child-process, console | Scoped permission to inspect public inputs | Shared selector and existing filters; scan functions do not authenticate the operator. The separate wrapper [main](check_public_hygiene.py#L269) launches further gates; its effects stay in TESTING. |
-| [test_build_inputs.proof_source](test_build_inputs.py#L29) | harness | not applicable | memory | Fixture construction within approved proof scope | Returns synthetic strings; this helper does not import or execute them. |
-| [test_build_inputs.BuildInputTests](test_build_inputs.py#L36) fixture and invocation helpers | harness | not applicable | memory, file-read, file-write, child-process, process-state, console, as detailed below | Approved temporary fixtures and selected child commands; no kernel T-0 operation required by this suite | Fixture ancestry checks, output sentinels and the hygiene wrapper tripwire constrain cooperating test paths; no host sandbox or caller authentication. |
+| [build_input_scope.tracked_inputs](../tools/crucible/build_input_scope.py#L90), including its path/candidate helpers | tooling | not applicable | memory, file-read, child-process; reads metadata and Git index through Git | Scoped permission to inspect the checkout and invoke Git | Root/index/path checks constrain selected inputs; they do not authenticate the caller or confine the process. |
+| [build_input_scope._relative_input](../tools/crucible/build_input_scope.py#L62) | tooling | not applicable | memory | Execution within an approved scan | Rejects malformed index/candidate path shapes; it does not authenticate content. |
+| [build_input_scope._require_indexed_candidates](../tools/crucible/build_input_scope.py#L71) | tooling | not applicable | memory, file-read; metadata only | Approved candidate-path inspection within the validated checkout | Non-following metadata checks refuse existing untracked fixed candidates; relies on the caller's validated root. |
+| [build_input_scope.configure_utf8_output](../tools/crucible/build_input_scope.py#L20) | tooling | not applicable | process-state, console | Permission to configure the invoking CLI's streams | Reconfigures available streams; no runtime authority check. |
+| [build_claim_matrix.main](../tools/crucible/build_claim_matrix.py#L200) | tooling | not applicable | memory, file-read, child-process, process-state, console; file-write in default mode | Approved checkout inspection and Git invocation; approval for default output writes | Argument parsing exits before generator selection/render/write on help or usage errors; existing input checks remain. No caller authentication or host confinement. |
+| [build_pact_code_map.main](../tools/crucible/build_pact_code_map.py#L293) | tooling | not applicable | memory, file-read, process-state, child-process via Git, console; default file-write/replace and failure cleanup | Approved checkout scan/Git execution; output-directory write permission for publication | Selector checks plus handled output metadata/read/publication errors; F1 freshness messages preserved. No caller authentication or output confinement. |
+| [build_pact_code_map._publish_text](../tools/crucible/build_pact_code_map.py#L236) | tooling | not applicable | file-write, metadata-read/write, flush/fsync, replace, owned-temp cleanup | Approved destination and sibling-temp writes | Replace is publication point; primary failure preserved if cleanup also fails. Existing permission bits only; no ACL, symlink-identity, concurrency or crash-durability guarantee. |
+| [resolve_pact_sections.sweep](../tools/crucible/resolve_pact_sections.py#L281), with [tracked_files](../tools/crucible/resolve_pact_sections.py#L163), [_pact_paths](../tools/crucible/resolve_pact_sections.py#L170) and [resolve_pact_sections.pact_identifiers](../tools/crucible/resolve_pact_sections.py#L203) | tooling | not applicable | memory, file-read, child-process | Scoped permission to scan the approved checkout | Shared selector and same-checkout Pact checks; no source authentication or host containment. |
+| [resolve_pact_sections.main](../tools/crucible/resolve_pact_sections.py#L364), including [resolve_pact_sections.parse_args](../tools/crucible/resolve_pact_sections.py#L354) and [write_json](../tools/crucible/resolve_pact_sections.py#L336) | tooling | not applicable | memory, file-read, child-process, process-state, console; file-write when a JSON path is supplied without check mode | Scan authority plus approval for any requested report write | Check plus JSON refuses before scanning or report creation; report-only writes remain available without output-path confinement. |
+| [check_public_hygiene.public_candidate_files](../tools/crucible/check_public_hygiene.py#L154), [provenance_name_hygiene_scan](../tools/crucible/check_public_hygiene.py#L168) and [callsign_leak_scan](../tools/crucible/check_public_hygiene.py#L233) | tooling | not applicable | memory, file-read, child-process, console | Scoped permission to inspect public inputs | Shared selector and existing filters; scan functions do not authenticate the operator. The separate wrapper [main](../tools/crucible/check_public_hygiene.py#L269) launches further gates; its effects stay in TESTING. |
+| [test_build_inputs.proof_source](../tests/crucible/test_build_inputs.py#L63) | harness | not applicable | memory | Fixture construction within approved proof scope | Returns synthetic strings; this helper does not import or execute them. |
+| [test_build_inputs.BuildInputTests](../tests/crucible/test_build_inputs.py#L78) fixture and invocation helpers | harness | not applicable | memory, file-read, file-write, child-process, process-state, console, as detailed below | Approved temporary fixtures and selected child commands; no kernel T-0 operation required by this suite | Fixture ancestry checks, output sentinels and the hygiene wrapper tripwire constrain cooperating test paths; no host sandbox or caller authentication. |
 | test_build_inputs.BuildInputTests test methods in the table below | test | tooling, refined per method below | Shared fixture effects plus each row's additions | Same bounded fixture/child authority; selected shell proof additionally requires an explicit executable | Assertions and refusal controls are evidence for named cases, not permission checks or universal isolation. |
 
-The resolver's [_pact_paths](resolve_pact_sections.py#L170) directly depends on
-the private [build_input_scope._plain_path](build_input_scope.py#L27) helper,
+The resolver's [_pact_paths](../tools/crucible/resolve_pact_sections.py#L170) directly depends on
+the private [build_input_scope._plain_path](../tools/crucible/build_input_scope.py#L27) helper,
 imported through both the direct and package import routes. Its
-[call](resolve_pact_sections.py#L184) checks each Pact-directory component.
+[call](../tools/crucible/resolve_pact_sections.py#L184) checks each Pact-directory component.
 Preserve this dependency when moving or changing either module.
 
-The class's [fixture](test_build_inputs.py#L38), [git](test_build_inputs.py#L78) and
-[write](test_build_inputs.py#L85) helpers own temporary source, Git-index and sentinel
-setup and cleanup. [selected](test_build_inputs.py#L93) and [preserved_outputs](test_build_inputs.py#L96)
-inspect those fixtures. [claim_main](test_build_inputs.py#L100), [reverse_main](test_build_inputs.py#L109),
-[resolver_main](test_build_inputs.py#L508) and [hygiene_scan](test_build_inputs.py#L517) patch invocation
-context and capture streams. [consumers](test_build_inputs.py#L526) returns the resolver/hygiene
+The class's [fixture](../tests/crucible/test_build_inputs.py#L80), [git](../tests/crucible/test_build_inputs.py#L122) and
+[write](../tests/crucible/test_build_inputs.py#L129) helpers own temporary source, Git-index and sentinel
+setup and cleanup. [selected](../tests/crucible/test_build_inputs.py#L137) and [preserved_outputs](../tests/crucible/test_build_inputs.py#L140)
+inspect those fixtures. [claim_main](../tests/crucible/test_build_inputs.py#L166), [reverse_main](../tests/crucible/test_build_inputs.py#L177),
+[resolver_main](../tests/crucible/test_build_inputs.py#L596) and [hygiene_scan](../tests/crucible/test_build_inputs.py#L605) patch invocation
+context and capture streams. [consumers](../tests/crucible/test_build_inputs.py#L614) returns the resolver/hygiene
 call routes. Helper identities use the same
 `BUILD-03::test_build_inputs.BuildInputTests.` prefix as the test methods.
 
@@ -703,66 +702,66 @@ evidence.
 
 | Method identity suffix / current source | Origin | Tooling proof subject | Additional effects |
 | --- | --- | --- | --- |
-| [test_membership_uses_index_but_reads_live_working_bytes](test_build_inputs.py#L117) | retained | selector + claim generator: index membership and dirty bytes | child-process, process-state, console |
-| [test_fixture_refuses_a_temp_base_inside_a_checkout](test_build_inputs.py#L138) | retained | fixture guard: reject a checkout as TEMP base | child-process, process-state |
-| [test_staged_deletion_excludes_a_still_present_file](test_build_inputs.py#L147) | retained | selector + claim generator: staged deletion | child-process, process-state, console |
-| [test_unstaged_missing_file_refuses_before_generator_output](test_build_inputs.py#L157) | retained | selector + generators: missing input before output | child-process, process-state, console |
-| [test_nested_root_and_non_git_have_no_walk_fallback](test_build_inputs.py#L174) | retained | selector + generators: root refusal without fallback | child-process, process-state, console |
-| [test_windows_short_root_selects_the_same_inputs_and_keeps_supplied_spelling](test_build_inputs.py#L191) | retained | selector: Windows long/8.3 root spelling | child-process |
-| [test_different_reported_drive_spelling_is_still_refused](test_build_inputs.py#L219) | retained | selector: mocked drive mismatch refusal | child-process, process-state |
-| [test_long_path_conversion_failure_remains_closed](test_build_inputs.py#L231) | retained | selector: conversion error propagation | child-process, process-state |
-| [test_git_redirection_is_removed_and_fsmonitor_disabled](test_build_inputs.py#L239) | retained | selector: Git environment and fsmonitor arguments | child-process, process-state |
-| [test_nonregular_or_unmerged_index_entries_refuse](test_build_inputs.py#L269) | retained | selector: index mode and stage refusal | child-process, process-state |
-| [test_malformed_index_paths_refuse_before_target_checks](test_build_inputs.py#L283) | retained | selector: malformed path refusal | child-process, process-state |
-| [test_invalid_utf8_index_path_refuses_with_decode_cause](test_build_inputs.py#L297) | retained | selector: UTF-8 decode cause | child-process, process-state |
-| [test_directory_at_selected_file_path_refuses_as_nonregular](test_build_inputs.py#L308) | retained | selector: selected directory refusal | child-process |
-| [test_file_and_ancestor_links_or_reparse_points_refuse](test_build_inputs.py#L317) | retained | selector: mocked link/reparse metadata | child-process, process-state |
-| [test_real_symlink_refuses_without_reading_or_changing_target](test_build_inputs.py#L335) | retained | selector: real symlink and target preservation | child-process |
-| [test_reverse_map_uses_tracked_live_source_and_pact_only](test_build_inputs.py#L355) | retained | reverse generator: source and Pact membership | child-process |
-| [test_reverse_missing_selected_family_refuses_before_write](test_build_inputs.py#L375) | retained | reverse generator: missing input family | child-process, process-state, console |
-| [test_claim_floor_reads_tracked_mutation_before_output](test_build_inputs.py#L383) | retained | claim generator: fidelity floor on dirty proof | child-process, process-state, console |
-| [test_claim_floor_precedence_and_excluded_runner_paths](test_build_inputs.py#L391) | retained | claim generator: floor precedence and exclusions | child-process, process-state, console |
-| [test_reverse_stdout_precedes_stale_check_without_writing](test_build_inputs.py#L400) | retained | reverse generator: stdout/check precedence | child-process, process-state, console |
-| [test_explicit_parser_helpers_keep_the_non_git_fixture_api](test_build_inputs.py#L409) | retained | generator helpers: explicit non-Git parser API | none beyond shared effects |
-| [test_live_fixture_clis_override_cp1252_and_preserve_failure_outputs](test_build_inputs.py#L419) | retained | copied generator CLIs: UTF-8 and refused-output preservation | child-process, process-state, console |
-| [test_selected_powershell_preserves_unicode_and_native_status](test_build_inputs.py#L461) | retained | selected shell: Unicode, native status and child environment restore | child-process, process-state, console |
-| [test_resolver_index_membership_uses_dirty_pact_and_ignores_untracked_headings](test_build_inputs.py#L530) | added | resolver: live bytes and tracked heading membership | child-process |
-| [test_hygiene_keeps_private_exclusions_and_reads_tracked_dirty_unicode_files](test_build_inputs.py#L558) | added | hygiene: scan exclusions and live membership | child-process, process-state, console |
-| [test_hygiene_callsign_scope_and_loader_filename_allowance_remain_distinct](test_build_inputs.py#L579) | added | hygiene: content scope versus filename allowance | child-process, process-state, console |
-| [test_named_untracked_candidates_refuse_before_any_scan_content_read](test_build_inputs.py#L601) | added | resolver + hygiene: fixed candidates before content reads | child-process, process-state |
-| [test_selector_candidates_require_index_membership_even_when_filter_excludes_them](test_build_inputs.py#L624) | added | selector: candidate membership independent of filter | child-process |
-| [test_candidate_parent_and_leaf_reparse_checks_do_not_follow_links](test_build_inputs.py#L635) | added | resolver + hygiene: fixed-candidate metadata refusal | child-process, process-state |
-| [test_consumers_refuse_missing_selected_files_with_the_missing_filename](test_build_inputs.py#L663) | added | resolver + hygiene: missing-file cause and CLI failure | child-process, process-state, console |
-| [test_consumer_roots_refuse_nested_non_git_and_reparse_ancestors](test_build_inputs.py#L689) | added | resolver + hygiene: invalid root and ancestor refusal | child-process, process-state |
-| [test_consumers_pin_invalid_index_record_failures_before_reads](test_build_inputs.py#L721) | added | resolver + hygiene: invalid index before reads | child-process, process-state |
-| [test_consumers_refuse_directory_at_selected_path](test_build_inputs.py#L747) | added | resolver + hygiene: selected directory refusal | child-process, process-state |
-| [test_resolver_explicit_pact_is_relative_to_repo_and_uses_only_tracked_markdown](test_build_inputs.py#L759) | added | resolver: explicit in-checkout Pact subtree | child-process, process-state |
-| [test_resolver_external_and_root_pact_options_refuse_before_reads](test_build_inputs.py#L773) | added | resolver: external/root Pact refusal | child-process, process-state |
-| [test_resolver_missing_empty_and_untracked_only_pact_selection_refuse](test_build_inputs.py#L790) | added | resolver: missing or empty selected Pact | child-process |
-| [test_resolver_pact_directory_reparse_refuses_even_without_indexed_descendants](test_build_inputs.py#L809) | added | resolver: Pact-directory metadata before membership | child-process, process-state |
-| [test_resolver_classifications_and_text_decoding_keep_existing_semantics](test_build_inputs.py#L825) | added | resolver: classifications, cp1252 and binary decoding | child-process |
-| [test_consumers_accept_long_and_short_roots_without_changing_returned_spelling](test_build_inputs.py#L844) | added | resolver + hygiene: Windows long/8.3 root spelling | child-process, process-state |
-| [test_resolver_fixture_cli_refusal_classification_and_utf8](test_build_inputs.py#L870) | added | copied resolver CLI: direct/package routes, refusals and UTF-8 | child-process, process-state, console |
-| [test_resolver_preserves_platform_markdown_filename_case_semantics](test_build_inputs.py#L911) | added | resolver: platform Markdown filename matching | child-process |
-| [test_resolver_check_rejects_json_before_scan_or_write](test_build_inputs.py#L924) | check-only candidate | resolver: option-conflict precedence before scan or writer | child-process, process-state, console |
-| [test_resolver_check_preserves_verdicts_without_report_effects](test_build_inputs.py#L948) | check-only candidate | resolver: check/default verdicts and input-refusal preservation | child-process, process-state, console |
-| [test_resolver_json_report_mode_remains_explicit](test_build_inputs.py#L978) | check-only candidate | resolver: explicit report schema, parent creation and status | child-process, process-state, console |
-| [test_resolver_check_conflict_clis_preserve_owned_targets](test_build_inputs.py#L1000) | check-only candidate | copied resolver CLIs: conflict refusal, UTF-8 and target preservation | child-process, process-state, console |
-| [test_claim_help_exits_before_input_selection](test_build_inputs.py#L1044) | argument candidate | claim generator: help exits before selection, floor, rendering or writing | child-process, process-state, console |
-| [test_claim_invalid_arguments_refuse_before_input_selection](test_build_inputs.py#L1068) | argument candidate | claim generator: strict usage refusal, invalid-root precedence and help/error ordering | child-process, process-state, console |
-| [test_claim_supported_modes_preserve_dispatch](test_build_inputs.py#L1113) | argument candidate | claim generator: fixed expected matrix, verdicts, precedence and resolved destination | child-process, process-state, console |
-| [test_claim_argument_clis_preserve_owned_outputs](test_build_inputs.py#L1169) | argument candidate | copied claim CLIs: UTF-8 help/refusals, non-Git inputs and existing/absent targets | child-process, console |
-| [test_reverse_output_freshness_and_stdout_controls](test_build_inputs.py#L1229) | reverse-output candidate | reverse output: output freshness and stdout controls | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
-| [test_reverse_output_read_failures_are_operational_errors](test_build_inputs.py#L1264) | reverse-output candidate | reverse output: output read failures are operational errors | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
-| [test_reverse_publication_preserves_legacy_bytes_and_existing_mode](test_build_inputs.py#L1309) | reverse-output candidate | reverse output: publication preserves legacy bytes and existing mode | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
-| [test_reverse_partial_write_preserves_existing_or_absent_output](test_build_inputs.py#L1342) | reverse-output candidate | reverse output: partial write preserves existing or absent output | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
-| [test_reverse_prepublication_stream_and_replace_failures_preserve_output](test_build_inputs.py#L1397) | reverse-output candidate | reverse output: prepublication stream and replace failures preserve output | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
-| [test_reverse_mode_failures_preserve_output_and_missing_output_skips_chmod](test_build_inputs.py#L1463) | reverse-output candidate | reverse output: mode failures preserve output and missing output skips chmod | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
-| [test_reverse_temp_creation_and_fdopen_failures_release_owned_resources](test_build_inputs.py#L1508) | reverse-output candidate | reverse output: temp creation and fdopen failures release owned resources | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
-| [test_reverse_unlink_failure_keeps_primary_error_and_names_retained_temp](test_build_inputs.py#L1555) | reverse-output candidate | reverse output: unlink failure keeps primary error and names retained temp | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
-| [test_reverse_close_failure_does_not_mask_partial_write_error](test_build_inputs.py#L1605) | reverse-output candidate | reverse output: close failure does not mask partial write error | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
-| [test_reverse_raw_fd_close_failure_does_not_mask_fdopen_error](test_build_inputs.py#L1665) | reverse-output candidate | reverse output: raw fd close failure does not mask fdopen error | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
-| [test_reverse_publication_uses_closed_sibling_then_stops_cleanup](test_build_inputs.py#L1710) | reverse-output candidate | reverse output: publication uses closed sibling then stops cleanup | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
+| [test_membership_uses_index_but_reads_live_working_bytes](../tests/crucible/test_build_inputs.py#L185) | retained | selector + claim generator: index membership and dirty bytes | child-process, process-state, console |
+| [test_fixture_refuses_a_temp_base_inside_a_checkout](../tests/crucible/test_build_inputs.py#L211) | retained | fixture guard: reject a checkout as TEMP base | child-process, process-state |
+| [test_staged_deletion_excludes_a_still_present_file](../tests/crucible/test_build_inputs.py#L220) | retained | selector + claim generator: staged deletion | child-process, process-state, console |
+| [test_unstaged_missing_file_refuses_before_generator_output](../tests/crucible/test_build_inputs.py#L230) | retained | selector + generators: missing input before output | child-process, process-state, console |
+| [test_nested_root_and_non_git_have_no_walk_fallback](../tests/crucible/test_build_inputs.py#L247) | retained | selector + generators: root refusal without fallback | child-process, process-state, console |
+| [test_windows_short_root_selects_the_same_inputs_and_keeps_supplied_spelling](../tests/crucible/test_build_inputs.py#L264) | retained | selector: Windows long/8.3 root spelling | child-process |
+| [test_different_reported_drive_spelling_is_still_refused](../tests/crucible/test_build_inputs.py#L292) | retained | selector: mocked drive mismatch refusal | child-process, process-state |
+| [test_long_path_conversion_failure_remains_closed](../tests/crucible/test_build_inputs.py#L304) | retained | selector: conversion error propagation | child-process, process-state |
+| [test_git_redirection_is_removed_and_fsmonitor_disabled](../tests/crucible/test_build_inputs.py#L312) | retained | selector: Git environment and fsmonitor arguments | child-process, process-state |
+| [test_nonregular_or_unmerged_index_entries_refuse](../tests/crucible/test_build_inputs.py#L342) | retained | selector: index mode and stage refusal | child-process, process-state |
+| [test_malformed_index_paths_refuse_before_target_checks](../tests/crucible/test_build_inputs.py#L356) | retained | selector: malformed path refusal | child-process, process-state |
+| [test_invalid_utf8_index_path_refuses_with_decode_cause](../tests/crucible/test_build_inputs.py#L370) | retained | selector: UTF-8 decode cause | child-process, process-state |
+| [test_directory_at_selected_file_path_refuses_as_nonregular](../tests/crucible/test_build_inputs.py#L381) | retained | selector: selected directory refusal | child-process |
+| [test_file_and_ancestor_links_or_reparse_points_refuse](../tests/crucible/test_build_inputs.py#L390) | retained | selector: mocked link/reparse metadata | child-process, process-state |
+| [test_real_symlink_refuses_without_reading_or_changing_target](../tests/crucible/test_build_inputs.py#L408) | retained | selector: real symlink and target preservation | child-process |
+| [test_reverse_map_uses_tracked_live_source_and_pact_only](../tests/crucible/test_build_inputs.py#L428) | retained | reverse generator: source and Pact membership | child-process |
+| [test_reverse_missing_selected_family_refuses_before_write](../tests/crucible/test_build_inputs.py#L448) | retained | reverse generator: missing input family | child-process, process-state, console |
+| [test_claim_floor_reads_tracked_mutation_before_output](../tests/crucible/test_build_inputs.py#L456) | retained | claim generator: fidelity floor on dirty proof | child-process, process-state, console |
+| [test_claim_floor_precedence_and_excluded_runner_paths](../tests/crucible/test_build_inputs.py#L466) | retained | claim generator: floor precedence and exclusions | child-process, process-state, console |
+| [test_reverse_stdout_precedes_stale_check_without_writing](../tests/crucible/test_build_inputs.py#L486) | retained | reverse generator: stdout/check precedence | child-process, process-state, console |
+| [test_explicit_parser_helpers_keep_the_non_git_fixture_api](../tests/crucible/test_build_inputs.py#L495) | retained | generator helpers: explicit non-Git parser API | none beyond shared effects |
+| [test_live_fixture_clis_override_cp1252_and_preserve_failure_outputs](../tests/crucible/test_build_inputs.py#L505) | retained | copied generator CLIs: UTF-8 and refused-output preservation | child-process, process-state, console |
+| [test_selected_powershell_preserves_unicode_and_native_status](../tests/crucible/test_build_inputs.py#L549) | retained | selected shell: Unicode, native status and child environment restore | child-process, process-state, console |
+| [test_resolver_index_membership_uses_dirty_pact_and_ignores_untracked_headings](../tests/crucible/test_build_inputs.py#L618) | added | resolver: live bytes and tracked heading membership | child-process |
+| [test_hygiene_keeps_private_exclusions_and_reads_tracked_dirty_unicode_files](../tests/crucible/test_build_inputs.py#L646) | added | hygiene: scan exclusions and live membership | child-process, process-state, console |
+| [test_hygiene_callsign_scope_and_loader_filename_allowance_remain_distinct](../tests/crucible/test_build_inputs.py#L667) | added | hygiene: content scope versus filename allowance | child-process, process-state, console |
+| [test_named_untracked_candidates_refuse_before_any_scan_content_read](../tests/crucible/test_build_inputs.py#L689) | added | resolver + hygiene: fixed candidates before content reads | child-process, process-state |
+| [test_selector_candidates_require_index_membership_even_when_filter_excludes_them](../tests/crucible/test_build_inputs.py#L712) | added | selector: candidate membership independent of filter | child-process |
+| [test_candidate_parent_and_leaf_reparse_checks_do_not_follow_links](../tests/crucible/test_build_inputs.py#L723) | added | resolver + hygiene: fixed-candidate metadata refusal | child-process, process-state |
+| [test_consumers_refuse_missing_selected_files_with_the_missing_filename](../tests/crucible/test_build_inputs.py#L751) | added | resolver + hygiene: missing-file cause and CLI failure | child-process, process-state, console |
+| [test_consumer_roots_refuse_nested_non_git_and_reparse_ancestors](../tests/crucible/test_build_inputs.py#L777) | added | resolver + hygiene: invalid root and ancestor refusal | child-process, process-state |
+| [test_consumers_pin_invalid_index_record_failures_before_reads](../tests/crucible/test_build_inputs.py#L809) | added | resolver + hygiene: invalid index before reads | child-process, process-state |
+| [test_consumers_refuse_directory_at_selected_path](../tests/crucible/test_build_inputs.py#L835) | added | resolver + hygiene: selected directory refusal | child-process, process-state |
+| [test_resolver_explicit_pact_is_relative_to_repo_and_uses_only_tracked_markdown](../tests/crucible/test_build_inputs.py#L847) | added | resolver: explicit in-checkout Pact subtree | child-process, process-state |
+| [test_resolver_external_and_root_pact_options_refuse_before_reads](../tests/crucible/test_build_inputs.py#L861) | added | resolver: external/root Pact refusal | child-process, process-state |
+| [test_resolver_missing_empty_and_untracked_only_pact_selection_refuse](../tests/crucible/test_build_inputs.py#L878) | added | resolver: missing or empty selected Pact | child-process |
+| [test_resolver_pact_directory_reparse_refuses_even_without_indexed_descendants](../tests/crucible/test_build_inputs.py#L897) | added | resolver: Pact-directory metadata before membership | child-process, process-state |
+| [test_resolver_classifications_and_text_decoding_keep_existing_semantics](../tests/crucible/test_build_inputs.py#L913) | added | resolver: classifications, cp1252 and binary decoding | child-process |
+| [test_consumers_accept_long_and_short_roots_without_changing_returned_spelling](../tests/crucible/test_build_inputs.py#L932) | added | resolver + hygiene: Windows long/8.3 root spelling | child-process, process-state |
+| [test_resolver_fixture_cli_refusal_classification_and_utf8](../tests/crucible/test_build_inputs.py#L958) | added | copied resolver CLI: direct/package routes, refusals and UTF-8 | child-process, process-state, console |
+| [test_resolver_preserves_platform_markdown_filename_case_semantics](../tests/crucible/test_build_inputs.py#L1000) | added | resolver: platform Markdown filename matching | child-process |
+| [test_resolver_check_rejects_json_before_scan_or_write](../tests/crucible/test_build_inputs.py#L1013) | check-only candidate | resolver: option-conflict precedence before scan or writer | child-process, process-state, console |
+| [test_resolver_check_preserves_verdicts_without_report_effects](../tests/crucible/test_build_inputs.py#L1037) | check-only candidate | resolver: check/default verdicts and input-refusal preservation | child-process, process-state, console |
+| [test_resolver_json_report_mode_remains_explicit](../tests/crucible/test_build_inputs.py#L1067) | check-only candidate | resolver: explicit report schema, parent creation and status | child-process, process-state, console |
+| [test_resolver_check_conflict_clis_preserve_owned_targets](../tests/crucible/test_build_inputs.py#L1089) | check-only candidate | copied resolver CLIs: conflict refusal, UTF-8 and target preservation | child-process, process-state, console |
+| [test_claim_help_exits_before_input_selection](../tests/crucible/test_build_inputs.py#L1134) | argument candidate | claim generator: help exits before selection, floor, rendering or writing | child-process, process-state, console |
+| [test_claim_invalid_arguments_refuse_before_input_selection](../tests/crucible/test_build_inputs.py#L1158) | argument candidate | claim generator: strict usage refusal, invalid-root precedence and help/error ordering | child-process, process-state, console |
+| [test_claim_supported_modes_preserve_dispatch](../tests/crucible/test_build_inputs.py#L1203) | argument candidate | claim generator: fixed expected matrix, verdicts, precedence and resolved destination | child-process, process-state, console |
+| [test_claim_argument_clis_preserve_owned_outputs](../tests/crucible/test_build_inputs.py#L1291) | argument candidate | copied claim CLIs: UTF-8 help/refusals, non-Git inputs and existing/absent targets | child-process, console |
+| [test_reverse_output_freshness_and_stdout_controls](../tests/crucible/test_build_inputs.py#L1353) | reverse-output candidate | reverse output: output freshness and stdout controls | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
+| [test_reverse_output_read_failures_are_operational_errors](../tests/crucible/test_build_inputs.py#L1388) | reverse-output candidate | reverse output: output read failures are operational errors | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
+| [test_reverse_publication_preserves_legacy_bytes_and_existing_mode](../tests/crucible/test_build_inputs.py#L1433) | reverse-output candidate | reverse output: publication preserves legacy bytes and existing mode | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
+| [test_reverse_partial_write_preserves_existing_or_absent_output](../tests/crucible/test_build_inputs.py#L1466) | reverse-output candidate | reverse output: partial write preserves existing or absent output | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
+| [test_reverse_prepublication_stream_and_replace_failures_preserve_output](../tests/crucible/test_build_inputs.py#L1521) | reverse-output candidate | reverse output: prepublication stream and replace failures preserve output | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
+| [test_reverse_mode_failures_preserve_output_and_missing_output_skips_chmod](../tests/crucible/test_build_inputs.py#L1587) | reverse-output candidate | reverse output: mode failures preserve output and missing output skips chmod | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
+| [test_reverse_temp_creation_and_fdopen_failures_release_owned_resources](../tests/crucible/test_build_inputs.py#L1632) | reverse-output candidate | reverse output: temp creation and fdopen failures release owned resources | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
+| [test_reverse_unlink_failure_keeps_primary_error_and_names_retained_temp](../tests/crucible/test_build_inputs.py#L1679) | reverse-output candidate | reverse output: unlink failure keeps primary error and names retained temp | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
+| [test_reverse_close_failure_does_not_mask_partial_write_error](../tests/crucible/test_build_inputs.py#L1729) | reverse-output candidate | reverse output: close failure does not mask partial write error | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
+| [test_reverse_raw_fd_close_failure_does_not_mask_fdopen_error](../tests/crucible/test_build_inputs.py#L1789) | reverse-output candidate | reverse output: raw fd close failure does not mask fdopen error | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
+| [test_reverse_publication_uses_closed_sibling_then_stops_cleanup](../tests/crucible/test_build_inputs.py#L1834) | reverse-output candidate | reverse output: publication uses closed sibling then stops cleanup | child-process, process-state, console; file-read, file-write (owned publication/mode/cleanup) |
 
 </details>
 
@@ -774,12 +773,12 @@ Current source-line anchors bind these working-file bytes (SHA-256):
 
 | Source | SHA-256 |
 | --- | --- |
-| [test_build_inputs.py](test_build_inputs.py) | `900bd7f81e6d6f244bde3ac939c820ba1ee1b151d69de4c68689ec1c4cda18cc` |
-| [build_pact_code_map.py](build_pact_code_map.py) | `98555876be8c5360839500fea62e3bc484e746677282d0ed6edda4d31221a375` |
-| [build_claim_matrix.py](build_claim_matrix.py) | `b435b6c56176599b8b06ce25970f10ada5a1418f5bfc99ede36b908b3c8c0ae5` |
-| [build_input_scope.py](build_input_scope.py) | `529922e288e32e54bf9ca35129694e0f78cb7cac426a6bd066920a6b8bcd81a7` |
-| [resolve_pact_sections.py](resolve_pact_sections.py) | `0e63eab1725e3b517520d899d1a644bb4815c9f5ace97362be9dddfbe30c31af` |
-| [check_public_hygiene.py](check_public_hygiene.py) | `891fcf9af53f303c1b3a0741f94bdc8e82f31aadfc96f719303d746a6cdc2427` |
+| [test_build_inputs.py](../tests/crucible/test_build_inputs.py) | `bffa90953cc72da6ad385319ce03a6696def0be2dde13a0761647b18074cd1a4` |
+| [build_pact_code_map.py](../tools/crucible/build_pact_code_map.py) | `c28b8d7641c44d8577c764cb499d6dd37c3ac9cd1adb73c7c9b2341b92f355aa` |
+| [build_claim_matrix.py](../tools/crucible/build_claim_matrix.py) | `af74019f203967db1ca130829a13bc5e6acfa1ab41d244f0ec4047393517dc2b` |
+| [build_input_scope.py](../tools/crucible/build_input_scope.py) | `529922e288e32e54bf9ca35129694e0f78cb7cac426a6bd066920a6b8bcd81a7` |
+| [resolve_pact_sections.py](../tools/crucible/resolve_pact_sections.py) | `551ab3c811be6853baac4fe2fa089d42fffee1e752e90f6cf1067ac444570d45` |
+| [check_public_hygiene.py](../tools/crucible/check_public_hygiene.py) | `3e6c5a92682e27070bf48087bbf22ceffb3ee680bf7276863a8bd82b86288455` |
 
 The [argument execution record](TESTING.md#build-03-claim-matrix-argument-contract)
 records fresh correction runs of the same 49 methods and 30 expected old-generator
@@ -798,7 +797,7 @@ holds the earlier 41-test builder runs. The later
 [check-only execution record](TESTING.md#build-03-resolver-check-only-contract)
 reports the 45-test runs, the retained initial newline-assertion failure and the
 old-resolver regression controls. These unittest methods remain outside the
-181-function canonical registry; repeated TEMP runs do not add distinct tests
+canonical registry; repeated TEMP runs do not add distinct tests
 or canonical assertions. The check-only implementation changes two tooling
 Python files; registry, CLAIM tags, public counts, paths and dated inventory
 remain unchanged.
@@ -940,7 +939,7 @@ HTTP attempts, restoration, exit status and these exact output fragments:
 - `0 assertions passed, 0 failed, 1 ERRORS`
 
 These are verdict-format consumers alongside
-[sync_baseline.parse_acceptance](sync_baseline.py#L334). Retain the dated
+[sync_baseline.parse_acceptance](../tools/crucible/sync_baseline.py#L334). Retain the dated
 registration appendix and its earlier kernel-only subject label as historical
 mapping; this paragraph is the explicit mixed-subject correction. The new
 standalone suite must add boundary evidence for option A and leave this existing
@@ -1011,7 +1010,7 @@ operator/demo calls, reference data counted in package measurements, and
 [path-coupled consumers](#dependency-and-path-consumers). Do not move a shared
 runtime verifier wholesale or split proof totals to make labels look cleaner.
 The standalone input harness also directly calls
-[build_input_scope._plain_path](test_build_inputs.py#L43), in addition to the
+[build_input_scope._plain_path](../tests/crucible/test_build_inputs.py#L43), in addition to the
 resolver dependency recorded above; include both callers in any later helper move.
 
 Python source anchors in this design bind to unchanged source at revision
@@ -1193,15 +1192,16 @@ tables remain intact. No file move, new component, runtime authority or
 canonical-count change is implied.
 
 Every qualified symbol below has documentary prefix `BUILD-03::`; paths and line
-anchors are bound to the three public source hashes in the linked contract.
-Revalidate after changes. Role, proof subject, effects, required authority and
+anchors now follow the accounting candidate's current source bindings below;
+the three earlier public hashes in the linked contract retain their dated F1
+binding. Revalidate current anchors after changes. Role, proof subject, effects, required authority and
 observed enforcement remain separate; production units have no proof subject.
 
 | Identity / source | Role | Proof subject | Effects | Required authority | Observed enforcement |
 | --- | --- | --- | --- | --- | --- |
-| [build_project_status.collect_pact_code_map_gate](build_project_status.py#L181) | tooling | not applicable | memory, child-process, console capture; child reads source/Pact as data via Git | Permission to invoke the reverse check on the checkout | Exit 0 retained; exact complete decoded stderr plus empty stdout distinguishes known exit-1 freshness from failure. No authentication, timeout or process confinement added. |
-| [build_project_status.drift_magnitude_line](build_project_status.py#L290) | tooling | not applicable | memory to string | Approved caller execution; no T-0 requirement identified | Explicit current/stale/failed wording; absent or unknown reverse gate says unavailable. No authority check; does not change overall-light policy. |
-| [test_project_status.ProjectStatusTests](test_project_status.py#L24), [setUp](test_project_status.py#L25), [collect](test_project_status.py#L32) | harness | not applicable | memory, process-state (temporary mocks) | Approved standalone proof execution | Dispatch is mocked and its command asserted; Popen tripwire restored by unittest cleanup. No live child intended; no host confinement. |
+| [build_project_status.collect_pact_code_map_gate](../tools/crucible/build_project_status.py#L232) | tooling | not applicable | memory, child-process, console capture; child reads source/Pact as data via Git | Permission to invoke the reverse check on the checkout | Exit 0 retained; exact complete decoded stderr plus empty stdout distinguishes known exit-1 freshness from failure. No authentication, timeout or process confinement added. |
+| [build_project_status.drift_magnitude_line](../tools/crucible/build_project_status.py#L347) | tooling | not applicable | memory to string | Approved caller execution; no T-0 requirement identified | Explicit current/stale/failed wording; absent or unknown reverse gate says unavailable. No authority check; does not change overall-light policy. |
+| [test_project_status.ProjectStatusTests](../tests/crucible/test_project_status.py#L135), [setUp](../tests/crucible/test_project_status.py#L136), [collect](../tests/crucible/test_project_status.py#L143) | harness | not applicable | memory, process-state (temporary mocks) | Approved standalone proof execution | Dispatch is mocked and its command asserted; Popen tripwire restored by unittest cleanup. No live child intended; no host confinement. |
 
 The module-level `MISSING`, `STALE` and `INPUT_FAILURE` fixture strings
 have identities `BUILD-03::test_project_status.MISSING`,
@@ -1219,15 +1219,15 @@ attributed to a mocked child result.
 
 | Identity / current source | Proof subject |
 | --- | --- |
-| [test_project_status.ProjectStatusTests.test_success_preserves_current_contract](test_project_status.py#L41) | Existing exit-zero classification and command arguments |
-| [test_project_status.ProjectStatusTests.test_exact_freshness_diagnostics_are_stale](test_project_status.py#L49) | Both exact freshness messages and allowed endings |
-| [test_project_status.ProjectStatusTests.test_other_exit_one_failures_are_failed](test_project_status.py#L57) | Input/operational failure and empty diagnostic classification |
-| [test_project_status.ProjectStatusTests.test_noisy_freshness_diagnostics_fail_closed](test_project_status.py#L65) | Whole-stderr discrimination against noise and whitespace |
-| [test_project_status.ProjectStatusTests.test_any_stdout_makes_freshness_ambiguous](test_project_status.py#L80) | Literal empty-stdout requirement and wrong-stream refusal |
-| [test_project_status.ProjectStatusTests.test_other_nonzero_exits_never_mean_stale](test_project_status.py#L91) | Exit code precedence over freshness wording |
-| [test_project_status.ProjectStatusTests.test_magnitude_distinguishes_all_known_states](test_project_status.py#L100) | Current/stale/failed summary with baseline count preserved |
-| [test_project_status.ProjectStatusTests.test_absent_or_unknown_reverse_state_is_unavailable](test_project_status.py#L112) | Unavailable summary for missing or unknown reverse status |
-| [test_project_status.ProjectStatusTests.test_collected_gate_agrees_with_page_status_table_and_magnitude](test_project_status.py#L122) | Collector-to-page agreement: light, table and magnitude |
+| [test_project_status.ProjectStatusTests.test_success_preserves_current_contract](../tests/crucible/test_project_status.py#L152) | Existing exit-zero classification and command arguments |
+| [test_project_status.ProjectStatusTests.test_exact_freshness_diagnostics_are_stale](../tests/crucible/test_project_status.py#L160) | Both exact freshness messages and allowed endings |
+| [test_project_status.ProjectStatusTests.test_other_exit_one_failures_are_failed](../tests/crucible/test_project_status.py#L168) | Input/operational failure and empty diagnostic classification |
+| [test_project_status.ProjectStatusTests.test_noisy_freshness_diagnostics_fail_closed](../tests/crucible/test_project_status.py#L176) | Whole-stderr discrimination against noise and whitespace |
+| [test_project_status.ProjectStatusTests.test_any_stdout_makes_freshness_ambiguous](../tests/crucible/test_project_status.py#L191) | Literal empty-stdout requirement and wrong-stream refusal |
+| [test_project_status.ProjectStatusTests.test_other_nonzero_exits_never_mean_stale](../tests/crucible/test_project_status.py#L202) | Exit code precedence over freshness wording |
+| [test_project_status.ProjectStatusTests.test_magnitude_distinguishes_all_known_states](../tests/crucible/test_project_status.py#L211) | Current/stale/failed summary with baseline count preserved |
+| [test_project_status.ProjectStatusTests.test_absent_or_unknown_reverse_state_is_unavailable](../tests/crucible/test_project_status.py#L223) | Unavailable summary for missing or unknown reverse status |
+| [test_project_status.ProjectStatusTests.test_collected_gate_agrees_with_page_status_table_and_magnitude](../tests/crucible/test_project_status.py#L233) | Collector-to-page agreement: light, table and magnitude |
 
 
 **RSS Architecture edge clarification.** The reverse generator remains Crucible
@@ -1240,8 +1240,9 @@ edges, including page rendering. Its tooling imports transitively load
 `sync_baseline` and `run_coverage`, without calling their entrypoints.
 This labels responsibilities for later separation; it does not perform
 reorganization or complete DOCS-04. The existing canonical rendering proof
-remains registered and byte-unchanged; these nine unittest methods add no
-canonical functions or assertion totals.
+remains registered. It was byte-unchanged at the F1 checkpoint; the accounting
+candidate later adapts its reporting fixtures and expands this standalone suite.
+These standalone methods add no canonical functions or assertion totals.
 
 
 ## DOCS-04 Demo Reference Dependency Design
@@ -1501,10 +1502,11 @@ physical reorganization and broader separation remain outside this candidate.
 
 ### Demo dependency implementation source binding
 
-These candidate hashes bind the refreshed current-map anchors and this
-implementation supplement. The earlier design, inventory, registration appendix
-and first proof-support evidence retain their dated hashes and line anchors.
-Revalidate current anchors after future source changes.
+These hashes are retained evidence of the dated demo-dependency implementation,
+including its pre-S2 paths. They no longer bind current map anchors. The
+[accounting candidate binding](#accounting-candidate-source-bindings) supplies
+current source hashes; earlier design, inventory, registration appendix and
+proof-support records keep their original bindings.
 
 | Source | SHA-256 |
 | --- | --- |
@@ -1799,7 +1801,7 @@ claim evidence must follow the actual selected component/source boundaries.
 
 If commands, paths, registry representation or verdict formatting change,
 reconcile all affected consumers, including tests/test_all.py, run_coverage.py,
-docs/build_claim_matrix.py and docs/sync_baseline.py, plus their callers and
+tools/crucible/build_claim_matrix.py and tools/crucible/sync_baseline.py, plus their callers and
 documentation. A compatibility shim is optional when justified; retaining one
 must not recreate the dependency being removed. Continue using the existing
 commands until a concrete migration replaces them and its callers together.
@@ -1829,3 +1831,454 @@ changes; it does not bypass the existing review sequence. No code or test is
 changed by this amendment. No new repository, Pact amendment, Main integration,
 push or release is selected here. BUILD-03 and DOCS-04 remain open; SITE-01 and
 BUILD-05 retain their holds.
+
+## DOCS-04 S3a Proof Accounting and Evidence Ownership Design
+
+Design candidate dated 2026-09-21, after human disposition of the S3a N2 policy
+choices. The scheduling and ownership direction is approved; this technical
+design awaits independent review before implementation. The uncommitted S3a
+layout remains a candidate. This section records no new execution, acceptance,
+checkpoint or promotion.
+
+Role: documentation and design. Component scope: Sigil Crucible, with proof
+subjects spanning Sigil Kernel, Operator/demo and their integration. Canonical
+technical owner: this section; execution and documentation-ownership checks:
+[Testing design](TESTING.md#docs-04-s3a-accounting-and-history-validation-design).
+Task references: DOCS-04 and the still-open BUILD-03. RSS Architecture remains
+the shared view; task references confer neither runtime authority nor acceptance.
+
+### Approved policy and retained boundaries
+
+Registered acceptance functions, Pact-tagged proofs, non-Pact architecture
+proofs, standalone unittest methods, assertions and coverage are different
+measurements. Reconcile identities and requirements before comparing counts.
+Do not invent a Pact claim to make two totals equal. A necessary proof change
+may change totals when its requirement and behavior are reviewed explicitly.
+
+Current generated measurements may be refreshed from successful runs. Dated
+execution results, reviewed source bindings and receipts retain their original
+meaning and bytes unless a separately identified correction is authorized.
+The approved historical attribution repairs change reviewer/controller labels
+only; they do not re-date, re-measure or alter any review verdict.
+
+The next separation design, after S3a disposition, is limited to the two
+standalone suites still under `docs/`. Redesign of the mixed adapter/harness
+integration proof follows separately. No such move or proof extraction is part
+of this correction. Kernel, Operator/demo and Crucible separation remains the
+goal; preserving an old aggregate number is not a substitute for it.
+
+### One execution registry and an explicit expectation catalog
+
+`tests/test_all.py::TESTS` remains the sole canonical execution registry.
+Propose a non-executable `tests/proof_requirements.json` expectation catalog,
+schema version 1. It does not select, order, import or execute proofs. Its
+purpose is to distinguish a deliberately non-Pact proof from an accidentally
+removed Pact tag; source discovery alone cannot establish that distinction.
+
+The complete catalog would contain:
+
+| Field | Required content |
+| --- | --- |
+| `schema_version` | Integer 1; unsupported versions fail |
+| `requirements` | Named non-Pact requirements with kind, component scope, canonical owner link and bounded statement |
+| `registered` | Every expected canonical source identity, its exact Pact tag groups and non-Pact requirement IDs |
+| `standalone_suites` | Every supported standalone class identity, exact method-name set and requirement ownership |
+
+A source identity is repository-relative POSIX path plus qualified symbol,
+for example `tests/test_core_runtime.py::test_llm` or
+`tests/crucible/test_project_status.py::ProjectStatusTests.test_other_exit_one_failures_are_failed`.
+A move requires an explicit identity migration; a bare function name is
+insufficient. Preserve ordered registry membership separately from unordered
+expectation comparisons.
+
+Each `registered` entry has `pact_claims` (a list of lists of canonical section
+names, one inner list per actual CLAIM tag) and `requirements` (a list of named
+non-Pact IDs). Compare exact multisets of tag groups, normalizing section order
+within a tag but never dropping duplicates. Reject duplicate JSON keys,
+duplicate identities, duplicate tags/sections and unknown fields rather than
+silently overwriting or ignoring them. Every registered proof needs at least
+one actual Pact claim or explicitly owned non-Pact requirement.
+
+The no-demo proof receives the comment
+`# REQUIREMENT: DOCS-04::kernel-without-demo-imports` and the matching catalog
+entry. Its bounded requirement is that the Kernel bootstrap and the inspected
+rss-module walk do not hard-import `rss_demo`, owned by the
+[S2 boundary](TESTING.md#2026-09-18-docs-04-s2-demo-extraction-boundary).
+Its body need not change. This ID is an architecture requirement, not a Pact
+section. `test_llm` retains its real Pact tag and mixed integration subject;
+nothing in this catalog redesign extracts its body.
+
+The catalog bootstrap must bind every initial expected edge to the inspected
+source and existing requirement owner. Deliberate retirement stays with the existing proof-migration
+contract: record the removed identity, requirement disposition, reason and
+replacement (if any) in the migration record, then review the catalog deletion.
+Retired entries are not live registrations or current coverage. No bulk inference that all untagged
+proofs are architecture proofs, no invented requirement owner, and no automatic
+rewrite of expectations to match the code. A change to both code and catalog
+can still weaken a requirement; human review of that authored change remains
+necessary. Standalone suite ownership must resolve to existing documented
+contracts, and unresolved ownership stops catalog completion.
+
+Implementation-review precision: requirement owners are validated by tracked
+document and heading, not by hashing the owner's prose. Whole-owner hashes
+would introduce a matrix/baseline refresh cycle. Rewording an owner section
+while retaining its heading therefore need not cause an accounting failure;
+semantic changes require review and corresponding catalog changes where needed.
+
+### Static discovery and exact reconciliation
+
+Propose `tools/crucible/proof_inventory.py`, using tracked-input selection and
+stdlib AST, token and JSON parsing only. No proof, Kernel or demo imports and
+no proof execution. Its planned interfaces are `collect_inventory(repo_root)`,
+`read_matrix_inventory(markdown)` and
+`compare_matrix_inventory(record, live_inventory)`. Violations retain source
+identities and diagnostic locations; callers fail before rendering or writing.
+
+Support the actual current registry form: one literal `TESTS = [...]` whose
+entries resolve through explicit imports, including aliases, from the runner's
+`tests/` import root. Resolve nested module paths to tracked files. Reject
+duplicate definitions, unresolved/shadowed names, multiple registry assignments,
+dynamic append/extension, and unsupported expressions. Unsupported syntax is a
+diagnostic, never a best-effort inventory.
+
+Inspect tracked `test_*.py` files recursively under `tests/`, plus eligible
+standalone proof files under `docs/`. Nested location does not register a
+proof automatically. Top-level test functions must resolve to canonical
+registration or an explicitly supported standalone classification. For this
+slice, the supported standalone form is a direct `unittest.TestCase` subclass
+and its direct `test_*` methods. Unsupported inheritance or dynamic discovery
+is refused rather than silently counted. Inspect actual comment tokens within
+the owning AST function for CLAIM/REQUIREMENT metadata; strings and comments
+outside that function do not establish a proof edge.
+
+Mandatory invariants:
+
+- Resolved canonical identities equal the catalog's registered identities,
+  with no duplicates; the registry alone determines execution order.
+- Discovered standalone classes and methods equal the catalog's standalone
+  inventory. No eligible proof remains unclassified.
+- Each canonical proof's observed Pact tag groups and REQUIREMENT IDs equal
+  its reviewed expectations, including missing or extra edges.
+- Every section resolves to the Pact; every non-Pact requirement resolves to
+  a definition and owner. Preserve the existing registered-proof non-vacuity
+  floor; do not claim a new standalone assertion-floor policy.
+- Mixed subjects may have both kinds of requirement. Count the proof once in
+  registered totals and retain both edges; overlapping category counts are
+  not automatically additive.
+
+At the 2026-09-21 design snapshot, the static starting point was 182 distinct registered identities, 181
+Pact-tagged registered proofs with 181 tags, and one proposed architecture-only
+classification. Five standalone suites declare 99 methods: proof support 17,
+coverage launcher 11, input boundaries 60, status caller 9 and baseline archive
+2. These are inspected inventories, not runs. The retained 182-function,
+3019-assertion record is earlier execution evidence, not a new measurement by
+this design. Re-inventory and execute the relevant final sources before
+publishing current values.
+
+### One generated traceability artifact and its consumers
+
+Keep `docs/claim_matrix.md` as the sole generated traceability artifact.
+Render its human tables and one machine-readable JSON record from the same
+validated inventory. Delimit exactly one record with
+`<!-- BEGIN PROOF INVENTORY: 1 -->` and
+`<!-- END PROOF INVENTORY: 1 -->`. Missing, duplicate, malformed or unsupported
+records fail validation; legacy output without it is explicitly stale.
+
+The record contains schema version, ordered canonical identities, per-proof
+Pact/requirement edges, standalone class/method identities, source and catalog
+hash bindings, and separately named counts: registered functions, Pact-tagged
+registered proofs, Pact tags, non-Pact-tagged registered proofs, mixed proofs,
+architecture-only proofs, standalone suites and standalone methods. Count
+definitions must accompany the schema; "non-Pact-tagged" means carrying a
+REQUIREMENT annotation and may overlap the Pact-tagged set.
+
+Keep the existing sections/claims/tests summary for its Pact view, but define
+"tests" there as Pact-tagged registered proofs and provide the separate
+registered/standalone summary. Machine readers use the versioned record, not
+three prose numbers. Help/usage parsing still precedes selection;
+`--floor-only` validates complete accounting without rendering or writing;
+`--stdout` renders; default mode writes only a valid result. No exit taxonomy
+change is proposed for the existing generator modes.
+
+The synchronizer compares matrix identities, requirement edges and bindings
+to a fresh static inventory, then compares canonical registry size to the
+freshly executed acceptance function count. It no longer requires Pact tags
+to equal registered functions. Invalid inventory must fail in both write and
+check modes; an old matrix or failed rebuild cannot serve as a successful
+fallback. Static identity reconciliation plus an execution count does not
+prove runtime qualified-name collection; report those evidence types separately.
+
+Project Status must consume the same schema for normal and docs-only routes.
+No missing or invalid record may silently become a green snapshot. Preserve
+its separately reviewed reverse-map F1 classification and diagnostic strings.
+Baseline, status and canonical tooling fixture consumers belong in the change,
+not just the matrix generator.
+
+### Responsibility and future change footprint
+
+| Proposed/affected unit | Role and component | Proof subject | Effects | Required authority | Observed enforcement / design obligation |
+| --- | --- | --- | --- | --- | --- |
+| Expectation catalog | Authored requirement metadata; Crucible | None; specifies expected proof edges | Read as data | Repository read; reviewed write to change expectations | Proposed schema and exact-set validation; not authenticated policy |
+| `proof_inventory` | Static analysis; Crucible | None | Tracked file reads, Git child selection, memory | Repository read and child execution | Existing selector plus proposed parser; no sandbox claim |
+| Claim generator | Generated traceability; Crucible | None | Above reads, console, default matrix write | Operator/repository write for default | Validate before output; existing CLI boundary retained |
+| Synchronizer | Measurement and document publication; Crucible | None | Child proofs, file reads/writes, console | Operator authority for the explicit execution plan | Ownership/accounting preflight and planned-publication checks |
+| Status generator | Reporting; Crucible | None | Child checks or bound docs reads, generated page write | Operator authority for selected mode | Reject invalid accounting; retain F1 caller contract |
+| Accounting/ownership tests | Standalone proof; Crucible | Identity loss, boundary ordering, selective publication | Owned fixtures, mocked failures, bounded child controls | Harness fixture authority | Positive controls and cause-specific assertions; no canonical count addition |
+
+Planned implementation paths, subject to this design's review:
+
+- New `tests/proof_requirements.json`, `tools/crucible/proof_inventory.py` and
+  `tests/crucible/test_proof_inventory.py`.
+- `tools/crucible/build_claim_matrix.py`, `sync_baseline.py` and
+  `build_project_status.py`.
+- One metadata comment in `tests/test_demo_reference_pack.py`; no behavior edit.
+- Fixtures/expectations in `tests/crucible/test_build_inputs.py`,
+  `test_sync_baseline.py`, `test_project_status.py` and
+  `tests/test_docs_tooling.py`, as required by the changed consumers.
+- The existing `docs/test_run_coverage.py` fixture expects only `--source=rss`
+  while the current launcher selects `rss,rss_demo`. Correct that fixture
+  expectation and prove the actual existing launcher contract; do not move the
+  suite or change coverage scope in this slice. At base `0dc3970` this suite
+  has a known failing assertion against the launcher, predating this design;
+  this is established statically, not a newly executed failure.
+- Existing documentation owners: CLAIM_DISCIPLINE, this map and TESTING, plus
+  narrowly required routing/identity links and ROADMAP/handoff bookkeeping.
+  Generated matrix/current-baseline/status surfaces are rewritten only in the
+  later validated execution stage, never by editing numbers manually.
+
+Input fixtures currently lack a registry/catalog and deliberately exclude
+nested tests. Replace those fixture assumptions explicitly. Preserve each
+existing refusal's original cause and positive control: a missing catalog
+must not make an unrelated input-refusal test pass accidentally. New accounting
+test methods need exact identities, ownership and catalog membership themselves.
+
+### Review and execution sequence
+
+The approved scheduling/attribution settlement accompanies this design.
+Independent review first assesses accounting, ownership, parser refusal and
+the declared consumer footprint. After that review and any required corrections,
+the authorized bounded implementation can proceed to fixture proofs and
+negative controls, followed by a separate implementation review.
+
+Before baseline publication, rebind the exact final source, staged/unstaged
+state and retained evidence. Validate ownership structure and inventory before
+proof dispatch. Run clean acceptance, coverage and matrix regeneration only
+under the approved execution plan with owned output/TEMP locations and the
+protected root artifacts preserved. Require current checked documents and
+zero unexplained orphan/accounting mismatches before regenerating Project
+Status; a failed sync does not authorize overwriting the restored page.
+Then run the full hygiene gate and bind results for independent review.
+
+This is not authority to checkpoint, land, push, promote Main, release, begin
+S3b, or change lifecycle documents. SITE-01 and BUILD-05 remain on hold.
+
+### Design source binding
+
+Static source inspected for this design on 2026-09-21 at committed base
+`0dc3970d0bf6c0c82ba9a504f3a5ba33d04648ce` with uncommitted S3a changes.
+These hashes bind this design's source facts, not a future implementation or
+fresh execution. Historical tables elsewhere retain their own bindings.
+
+| Source | SHA-256 |
+| --- | --- |
+| [tests/test_all.py](../tests/test_all.py) | `7dfbba67d554d3e09b969ab2101b5d15c4289994db5bd3a212dba5ed503d380a` |
+| [tests/test_demo_reference_pack.py](../tests/test_demo_reference_pack.py) | `a54c92c67cc466da93f4bc45639dfa47a851c97e4c02058b2bda9bf4d553b7bc` |
+| [tools/crucible/build_claim_matrix.py](../tools/crucible/build_claim_matrix.py) | `165dbd38d4ecfba5abb33a691bcded89de0b616a36892aeb81e035d4c6f1c33f` |
+| [tools/crucible/sync_baseline.py](../tools/crucible/sync_baseline.py) | `58528aa625d7a19ecf35a00a447ff354d9f85398852d22e5f818781835507521` |
+| [tools/crucible/build_project_status.py](../tools/crucible/build_project_status.py) | `f1b3213a3a3d3bbe033975b339d7814766c78d9bbe60905e56f6882c878ef6ab` |
+| [tests/crucible/test_build_inputs.py](../tests/crucible/test_build_inputs.py) | `9a020e9a6b7e6dba4de54c54eeb95508e585c791fe6a418b1b8e5ae6ba884364` |
+| [tests/crucible/test_sync_baseline.py](../tests/crucible/test_sync_baseline.py) | `3dac0739f60f9246d1611e6ad6b49e84543d311bbd941bc26c17553fb46adb63` |
+| [docs/test_run_coverage.py](../docs/test_run_coverage.py) | `42fb60a8c2ac276b4874252a6c05626b0db65b040a0c976a51f01b4c6b1f892f` |
+| [run_coverage.py](../run_coverage.py) | `9a98af33a4594fa0b6fdbe1041dcdadd99cc89c235c0e3b3587c5edfca24c769` |
+
+## DOCS-04 S3a Accounting and History Implementation Candidate
+
+Implementation candidate dated 2026-09-21, after the scoped independent PASS on
+the preceding design. The design's known coverage-fixture failure is recorded;
+the fixture now expects the existing Kernel-plus-demo coverage scope. The
+remaining review notes are disposed by exact historical-body bindings, explicit
+inherited-evidence provenance limits, retirement through the existing migration
+contract, and restoration of the omitted historical attribution adverb.
+
+The implementation received scoped independent static PASS on 2026-09-21.
+The reviewer reproduced source, inventory, ownership and packet consistency;
+execution outcomes remain builder records, not independently re-executed runs.
+Four nonblocking documentation notes are clarified here and in the validation
+record. This documentation follow-up does not change the reviewed source bytes
+or establish the pending live indexed-input and full-hygiene integration gate.
+
+The catalog at [tests/proof_requirements.json](../tests/proof_requirements.json)
+records reviewed expectations. [tests/test_all.py](../tests/test_all.py) remains
+the sole execution registry. The one newly annotated registered proof is the
+Kernel-without-demo import requirement; its body and registry position do not
+change. No Pact tag is invented for it. The catalog preserves the existing
+mixed-subject adapter proof; extracting it belongs to the later integration
+design, after the two-suite migration design.
+
+The current static inventory separates registered functions, Pact-tagged
+registered proofs, Pact tags, unique referenced sections, proofs with non-Pact
+requirement tags, overlapping metadata categories, architecture-only proofs,
+standalone classes and standalone methods. A mixed metadata category means
+both kinds of tag are present; it is not a count of every semantically mixed
+proof. Standalone counts describe declared methods, including standard unittest
+skip-decorated methods; run outcomes and skips must be reported separately.
+
+Actual COMMENT tokens inside the owning supported top-level function supply
+metadata. Fixture strings cannot satisfy an edge. Exact normalized tag groups
+are compared; repeated tags or sections are rejected rather than deduplicated.
+Unsupported registry mutation, inheritance-based or dynamic standalone discovery,
+unresolved identities, missing requirements and unknown fields refuse. The
+static assertion-site floor does not prove an assertion is reached or meaningful.
+
+The versioned machine record binds registry, catalog, proof and Pact source
+bytes. Mutable owner documents are checked for their referenced heading but
+are not whole-file hash-bound: doing so would make a baseline refresh stale
+its own matrix. Owner prose can change beneath a still-valid heading without
+invalidating the record; semantic changes require review and corresponding
+catalog changes where needed. Requirement definitions themselves remain in the
+compared record. This is a cooperative tracked-input contract, not snapshot locking,
+authentication or confinement. Untracked catalog inputs are refused.
+
+Claim generation, synchronizer write/check and both Status routes use the same
+record. Counts alone cannot hide a changed identity, edge, order or source hash.
+A failed regeneration cannot fall back to an old matrix or a parsed summary
+line. Status refuses invalid accounting before rendering or writing a page;
+the reverse-map freshness classifier and magnitude renderer remain unchanged.
+
+TESTING has its own mixed-current ownership policy: one generated verdict,
+twelve named historical regions, and scanned authored guidance outside them.
+All document plans are prepared and checked for unexplained orphans before
+publication. TESTING and the two existing archives use owned atomic per-file
+publication; ordinary document writers retain their existing behavior. This is
+not a transaction across files. See the
+[implementation and validation record](TESTING.md#docs-04-s3a-accounting-and-history-implementation-validation)
+for evidence scope and remaining gates.
+
+### Current accounting responsibility identities
+
+Source identity is path plus qualified symbol; task references and requirement
+IDs remain separate fields. This table updates the affected responsibilities;
+dated earlier maps and receipts remain evidence of their own revisions.
+
+| Source identity | Task refs | Role / component | Proof subject | Effects | Required authority / observed enforcement |
+| --- | --- | --- | --- | --- | --- |
+| [tools/crucible/proof_inventory.py::collect_inventory](../tools/crucible/proof_inventory.py#L346) | DOCS-04 | Static inventory / Crucible | — | tracked-file reads; Git child; memory | checkout read and Git execution; validated selection, AST/comment parsing and exact catalog reconciliation |
+| [tools/crucible/proof_inventory.py::read_matrix_inventory](../tools/crucible/proof_inventory.py#L490) | DOCS-04 | Generated-record parser / Crucible | — | memory | caller-supplied text; strict schema and version |
+| [tools/crucible/proof_inventory.py::compare_matrix_inventory](../tools/crucible/proof_inventory.py#L509) | DOCS-04 | Record reconciliation / Crucible | — | memory | validated records; full identity/edge/binding equality |
+| [tools/crucible/build_claim_matrix.py::main](../tools/crucible/build_claim_matrix.py#L200) | DOCS-04 | Generator / Crucible | — | Git child; file reads; stream setup; default-mode matrix write | operator checkout access; parser before selection, reconciled inventory before publication |
+| [tools/crucible/sync_baseline.py::testing_regions](../tools/crucible/sync_baseline.py#L247) | DOCS-04 | Ownership parser / Crucible | — | memory | strict marker, fence and configured-region validation |
+| [tools/crucible/sync_baseline.py::prepare_sync_one](../tools/crucible/sync_baseline.py#L731) | DOCS-04 | Document preparation / Crucible | — | file reads; memory | operator checkout read; owned-region rewriting and original-line orphan diagnostics |
+| [tools/crucible/sync_baseline.py::publish_prepared](../tools/crucible/sync_baseline.py#L784) | DOCS-04 | Document publication / Crucible | — | file write; owned temporary/replacement for region-owned documents | operator write; validated plan, per-file atomic publication only |
+| [tools/crucible/sync_baseline.py::main](../tools/crucible/sync_baseline.py#L807) | DOCS-04 | Orchestration / Crucible | — | child processes; file reads/writes; console | operator execution/write; ownership and inventory preflight, accounting parity, prepare-all-before-publish |
+| [tools/crucible/build_project_status.py::ProjectSnapshot.from_sync_payload](../tools/crucible/build_project_status.py#L104) | DOCS-04 | Status snapshot / Crucible | — | memory | validates the supplied record and measured-count agreement; the outer collector performs current inventory selection; no zero fallback |
+| [tools/crucible/build_project_status.py::snapshot_from_synced_docs](../tools/crucible/build_project_status.py#L276) | DOCS-04 | Status document route / Crucible | — | file reads; current inventory selection | validated current matrix, bindings and acceptance-count agreement |
+| [tests/test_docs_tooling.py::_fixture_proof_inventory](../tests/test_docs_tooling.py#L120) | DOCS-04 | Fixture helper / Crucible | report rendering | memory | explicit synthetic records; fixture hashes are not live provenance |
+
+
+### Added standalone proof identities
+
+These methods enter the standalone catalog only, with no canonical registration
+or assertion-total addition. Existing source identities remain explicit in the
+catalog; six input-suite method bodies and one canonical rendering proof receive
+fixture adaptations for the new accounting contract. The coverage fixture's
+expected source argument changes; its launcher remains untouched.
+
+Specifically, the registered
+`tests/test_docs_tooling.py::test_project_status_generator_renders_bounded_public_status_view`
+now patches `tool.current_inventory` with a fixture record. Its 23 assertion
+sites remain, but this path now proves rendering against supplied accounting;
+live-source reconciliation is covered by standalone suites outside canonical
+registration. The registry is unchanged; this registered proof body is not.
+
+In the input suite, six test methods changed and 54 remain AST-identical.
+Separately, `fixture` and `claim_main` changed, and `prepare_claim_inputs` was
+added. The 54-method preservation statement does not cover helpers. The current
+standalone inventory is seven classes and 130 methods; the five-suite,
+99-method starting inventory above remains the dated design snapshot.
+
+| Source identity | Task refs | Role / component | Proof subject | Effects / authority / observed enforcement |
+| --- | --- | --- | --- | --- |
+| [tests/crucible/test_proof_inventory.py::ProofInventoryTests.test_categories_and_machine_record_roundtrip](../tests/crucible/test_proof_inventory.py#L95) | DOCS-04 | test / Crucible | static identities, requirements and machine records | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_proof_inventory.py::ProofInventoryTests.test_removed_tag_and_section_cannot_change_expectations](../tests/crucible/test_proof_inventory.py#L107) | DOCS-04 | test / Crucible | static identities, requirements and machine records | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_proof_inventory.py::ProofInventoryTests.test_registry_alias_duplicates_and_missing_members_fail](../tests/crucible/test_proof_inventory.py#L122) | DOCS-04 | test / Crucible | static identities, requirements and machine records | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_proof_inventory.py::ProofInventoryTests.test_catalog_identity_omission_and_schema_duplicates_fail](../tests/crucible/test_proof_inventory.py#L140) | DOCS-04 | test / Crucible | static identities, requirements and machine records | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_proof_inventory.py::ProofInventoryTests.test_requirement_owner_and_pact_resolution_fail_closed](../tests/crucible/test_proof_inventory.py#L159) | DOCS-04 | test / Crucible | static identities, requirements and machine records | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_proof_inventory.py::ProofInventoryTests.test_mixed_proof_keeps_both_edges_without_double_registration](../tests/crucible/test_proof_inventory.py#L177) | DOCS-04 | test / Crucible | static identities, requirements and machine records | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_proof_inventory.py::ProofInventoryTests.test_nested_unicode_source_uses_explicit_registry_import](../tests/crucible/test_proof_inventory.py#L188) | DOCS-04 | test / Crucible | static identities, requirements and machine records | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_proof_inventory.py::ProofInventoryTests.test_fake_metadata_and_nested_comments_do_not_satisfy_edges](../tests/crucible/test_proof_inventory.py#L205) | DOCS-04 | test / Crucible | static identities, requirements and machine records | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_proof_inventory.py::ProofInventoryTests.test_standalone_inventory_omissions_and_unsupported_bases_fail](../tests/crucible/test_proof_inventory.py#L222) | DOCS-04 | test / Crucible | static identities, requirements and machine records | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_proof_inventory.py::ProofInventoryTests.test_equal_counts_do_not_hide_changed_edges_bindings_or_order](../tests/crucible/test_proof_inventory.py#L239) | DOCS-04 | test / Crucible | static identities, requirements and machine records | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_proof_inventory.py::ProofInventoryTests.test_standard_unittest_skip_metadata_preserves_declared_inventory](../tests/crucible/test_proof_inventory.py#L252) | DOCS-04 | test / Crucible | static identities, requirements and machine records | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_proof_inventory.py::ProofInventoryTests.test_machine_records_reject_legacy_malformed_and_forged_totals](../tests/crucible/test_proof_inventory.py#L265) | DOCS-04 | test / Crucible | static identities, requirements and machine records | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_proof_inventory.py::ProofInventoryTests.test_duplicate_sections_tags_and_untracked_catalog_refuse](../tests/crucible/test_proof_inventory.py#L277) | DOCS-04 | test / Crucible | static identities, requirements and machine records | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_proof_inventory.py::ProofInventoryTests.test_inventory_import_has_no_proof_or_kernel_dependencies](../tests/crucible/test_proof_inventory.py#L293) | DOCS-04 | test / Crucible | static identities, requirements and machine records | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_sync_baseline.py::MixedCurrentBaselineTests.test_mixed_current_rewrites_only_generated_and_preserves_history_bytes](../tests/crucible/test_sync_baseline.py#L463) | DOCS-04, BUILD-04 | test / Crucible | mixed-current ownership and accounting parity | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_sync_baseline.py::MixedCurrentBaselineTests.test_guidance_orphans_keep_full_document_lines_and_block_single_write](../tests/crucible/test_sync_baseline.py#L492) | DOCS-04, BUILD-04 | test / Crucible | mixed-current ownership and accounting parity | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_sync_baseline.py::MixedCurrentBaselineTests.test_testing_marker_grammar_and_fenced_examples](../tests/crucible/test_sync_baseline.py#L542) | DOCS-04, BUILD-04 | test / Crucible | mixed-current ownership and accounting parity | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_sync_baseline.py::MixedCurrentBaselineTests.test_invalid_testing_preflight_blocks_all_effects](../tests/crucible/test_sync_baseline.py#L551) | DOCS-04, BUILD-04 | test / Crucible | mixed-current ownership and accounting parity | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_sync_baseline.py::MixedCurrentBaselineTests.test_preparation_orphan_blocks_all_current_document_publication](../tests/crucible/test_sync_baseline.py#L573) | DOCS-04, BUILD-04 | test / Crucible | mixed-current ownership and accounting parity | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_sync_baseline.py::MixedCurrentBaselineTests.test_accounting_compares_identity_and_execution_in_both_modes](../tests/crucible/test_sync_baseline.py#L595) | DOCS-04, BUILD-04 | test / Crucible | mixed-current ownership and accounting parity | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_sync_baseline.py::MixedCurrentBaselineTests.test_static_inventory_failure_precedes_proof_dispatch](../tests/crucible/test_sync_baseline.py#L627) | DOCS-04, BUILD-04 | test / Crucible | mixed-current ownership and accounting parity | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_sync_baseline.py::MixedCurrentBaselineTests.test_failed_matrix_rebuild_never_uses_old_file_or_stdout_summary](../tests/crucible/test_sync_baseline.py#L643) | DOCS-04, BUILD-04 | test / Crucible | mixed-current ownership and accounting parity | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_sync_baseline.py::MixedCurrentBaselineTests.test_generated_region_orphans_are_not_exempt](../tests/crucible/test_sync_baseline.py#L677) | DOCS-04, BUILD-04 | test / Crucible | mixed-current ownership and accounting parity | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_sync_baseline.py::MixedCurrentBaselineTests.test_testing_owned_write_failures_preserve_original_bytes](../tests/crucible/test_sync_baseline.py#L691) | DOCS-04, BUILD-04 | test / Crucible | mixed-current ownership and accounting parity | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_project_status.py::ProjectStatusTests.test_sync_payload_requires_valid_machine_inventory](../tests/crucible/test_project_status.py#L273) | DOCS-04, BUILD-03 | test / Crucible | status accounting and refusal | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_project_status.py::ProjectStatusTests.test_sync_gate_refuses_absent_payload_and_changed_identities](../tests/crucible/test_project_status.py#L309) | DOCS-04, BUILD-03 | test / Crucible | status accounting and refusal | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_project_status.py::ProjectStatusTests.test_docs_only_route_validates_inventory_and_separate_counts](../tests/crucible/test_project_status.py#L339) | DOCS-04, BUILD-03 | test / Crucible | status accounting and refusal | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_project_status.py::ProjectStatusTests.test_docs_only_route_rejects_missing_malformed_or_stale_inventory](../tests/crucible/test_project_status.py#L358) | DOCS-04, BUILD-03 | test / Crucible | status accounting and refusal | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_project_status.py::ProjectStatusTests.test_count_disagreement_refuses_normal_and_docs_only_snapshots](../tests/crucible/test_project_status.py#L381) | DOCS-04, BUILD-03 | test / Crucible | status accounting and refusal | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_project_status.py::ProjectStatusTests.test_invalid_accounting_stops_default_and_check_before_render_or_write](../tests/crucible/test_project_status.py#L395) | DOCS-04, BUILD-03 | test / Crucible | status accounting and refusal | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+| [tests/crucible/test_project_status.py::ProjectStatusTests.test_normal_and_docs_only_summaries_agree_without_combining_totals](../tests/crucible/test_project_status.py#L422) | DOCS-04, BUILD-03 | test / Crucible | status accounting and refusal | owned fixture reads/writes and process-local patches; inventory fixtures invoke Git and a guarded import child; sync/status children are mocked. Requires harness execution and owned TEMP access; assertions and tripwires enforce only the stated fixture contract. |
+
+
+The new inventory module is Kernel-free and reads proof sources as data. Its
+import-refusal child includes a positive control. The standalone classes are
+counted separately even when two share one file. Deliberate retirements remain
+migration decisions with reasons and requirement disposition, not unexplained
+catalog deletions. Source bindings and execution records for this candidate
+are supplied with the scoped review packet.
+
+### Accounting candidate source bindings
+
+These hashes bind the current identities and anchors in the affected tables.
+Earlier explicitly dated design/run tables keep their original bindings.
+The tracked Kernel module count covers src/rss only; coverage still measures
+rss and rss_demo. Moving the demo module therefore changes the former without
+excluding demo code from coverage.
+
+| Source | SHA-256 |
+| --- | --- |
+| [tools/crucible/proof_inventory.py](../tools/crucible/proof_inventory.py) | `fd264f0628660268c61650e0b80466097370b89802cc7f67ce38a0387ad6f352` |
+| [tests/proof_requirements.json](../tests/proof_requirements.json) | `9cb69085e885da2648f6b5de315dd5f9d602b919fd48b2b1f07227e3598aac04` |
+| [tests/crucible/test_proof_inventory.py](../tests/crucible/test_proof_inventory.py) | `71813a062b053fa1c8a5a34b094a5411bd2f8912975682283434c6932bb9ab72` |
+| [tools/crucible/build_claim_matrix.py](../tools/crucible/build_claim_matrix.py) | `af74019f203967db1ca130829a13bc5e6acfa1ab41d244f0ec4047393517dc2b` |
+| [tools/crucible/sync_baseline.py](../tools/crucible/sync_baseline.py) | `1a69ee45971a873a3751ba417a6d6552c2e7ee9c007fc967d83aae3d1c4c6959` |
+| [tools/crucible/build_project_status.py](../tools/crucible/build_project_status.py) | `f7117a7726521475eb78c627c51396e5c69996dd0b749f36707b9cc0257129be` |
+| [tests/test_demo_reference_pack.py](../tests/test_demo_reference_pack.py) | `277ee43c5042378db7381b1ec083ac38ccdacfaf9fb6fd6301b0ced6d9281229` |
+| [tests/crucible/test_build_inputs.py](../tests/crucible/test_build_inputs.py) | `bffa90953cc72da6ad385319ce03a6696def0be2dde13a0761647b18074cd1a4` |
+| [tests/crucible/test_sync_baseline.py](../tests/crucible/test_sync_baseline.py) | `9e1dbb8e331acfdb0d51dfde453b5ecad4daeda5ddd5d9a1244e141beb0e2b18` |
+| [tests/crucible/test_project_status.py](../tests/crucible/test_project_status.py) | `5cb921e62ad437ada815cd541140be23d67fb3dab83203e4965d2a4466b8c250` |
+| [tests/test_docs_tooling.py](../tests/test_docs_tooling.py) | `ec3820c5e138b006595b28c83ff0114ed9caf3982f2c564ba1230d47ca53cf30` |
+| [docs/test_run_coverage.py](../docs/test_run_coverage.py) | `f35bee303a6f3406c25dd287cf49dda67165c5786ffd3041b5104c97c6c63bc9` |
+| [tests/test_all.py](../tests/test_all.py) | `7dfbba67d554d3e09b969ab2101b5d15c4289994db5bd3a212dba5ed503d380a` |
+| [run_coverage.py](../run_coverage.py) | `9a98af33a4594fa0b6fdbe1041dcdadd99cc89c235c0e3b3587c5edfca24c769` |
+| [tests/test_support.py](../tests/test_support.py) | `8f6a0c0af224867c2d8c263c34eb71f0c70c79d1791aef7882e7f5315d1a3dbf` |
+| [tests/proof_support.py](../tests/proof_support.py) | `172f1385976000074aeae0501d7d8c23a54290862418728cb2c4defc72f54a36` |
+| [docs/test_proof_support.py](../docs/test_proof_support.py) | `98c63aaee5ff39b6f800f5db997b45531093f0ddbc3f89321be6638cbf07209f` |
+| [src/rss_demo/reference_pack.py](../src/rss_demo/reference_pack.py) | `8c9d31188480773852af9d0d1a6495c473c71f09e4c271fc8bf1dcd569e876b7` |
+
+## DOCS-04 S3a Live Integration Evidence
+
+After the scoped independent static implementation PASS, the reviewed accounting
+inputs were explicitly indexed and the live Roots measurement/publication route
+was exercised. The [live validation record](TESTING.md#docs-04-s3a-live-indexed-integration-validation)
+separates these executions from the retained owned-copy runs and standalone
+inventory. Current outputs were regenerated without changing proof or tooling
+source bytes. Existing staged entries and all historical bodies were preserved.
+
+The live-input step and combined hygiene gate passed, and the integration
+delta received scoped independent static PASS. The [S3a local checkpoint
+receipt](roadmap/ACCEPTANCE_HISTORY.md#2026-09-22-docs-04-s3a-crucible-tooling-and-accounting-local-checkpoint) records disposition.
+DOCS-04 remains open; the two-suite migration design comes next, followed
+separately by integration-proof redesign. The implementation's heading-only
+owner limitation remains. No later implementation is implied.

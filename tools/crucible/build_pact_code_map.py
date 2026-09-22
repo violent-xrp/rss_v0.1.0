@@ -6,9 +6,9 @@ claim_matrix maps Pact sections to tests, while pact_code_map maps code source
 references back to Pact sections.
 
 Usage:
-    python docs/build_pact_code_map.py
-    python docs/build_pact_code_map.py --stdout
-    python docs/build_pact_code_map.py --check
+    python tools/crucible/build_pact_code_map.py
+    python tools/crucible/build_pact_code_map.py --stdout
+    python tools/crucible/build_pact_code_map.py --check
 """
 from __future__ import annotations
 
@@ -22,9 +22,10 @@ from collections import defaultdict
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
-from build_input_scope import InputScopeError, configure_utf8_output, tracked_inputs
+REPO_ROOT = SCRIPT_DIR.parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+from tools.crucible.build_input_scope import InputScopeError, configure_utf8_output, tracked_inputs
 
 
 SECTION_SIGN = "\N{SECTION SIGN}"
@@ -131,8 +132,8 @@ def render_markdown(
         "_Auto-generated from `src/rss/**/*.py` and `pact/pact_section*.md`._",
         "",
         "This document maps code source references back to the Pact sections they cite.",
-        "Regenerate with `python docs/build_pact_code_map.py`.",
-        "Check freshness with `python docs/build_pact_code_map.py --check`.",
+        "Regenerate with `python tools/crucible/build_pact_code_map.py`.",
+        "Check freshness with `python tools/crucible/build_pact_code_map.py --check`.",
         "",
         "## Code to Pact Mappings",
         "",
@@ -297,7 +298,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="Fail if docs/pact_code_map.md is stale.")
     args = parser.parse_args(argv)
 
-    repo_root = Path(__file__).resolve().parent.parent
+    repo_root = Path(__file__).resolve().parents[2]
     out_path = repo_root / "docs" / "pact_code_map.md"
 
     try:
@@ -322,7 +323,7 @@ def main(argv: list[str] | None = None) -> int:
         if current != markdown:
             print(
                 "build_pact_code_map: docs/pact_code_map.md is stale; "
-                "run python docs/build_pact_code_map.py",
+                "run python tools/crucible/build_pact_code_map.py",
                 file=sys.stderr,
             )
             return 1

@@ -6,10 +6,10 @@ current proof snapshot and deterministic doc-drift checks from existing
 project tooling.
 
 Usage:
-    python docs/build_project_status.py
-    python docs/build_project_status.py --stdout
-    python docs/build_project_status.py --check
-    python docs/build_project_status.py --check --assume-gates-passed
+    python tools/crucible/build_project_status.py
+    python tools/crucible/build_project_status.py --stdout
+    python tools/crucible/build_project_status.py --check
+    python tools/crucible/build_project_status.py --check --assume-gates-passed
 """
 from __future__ import annotations
 
@@ -24,12 +24,12 @@ from typing import Any
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-REPO_ROOT = SCRIPT_DIR.parent
+REPO_ROOT = SCRIPT_DIR.parents[1]
 
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
-import sync_baseline  # noqa: E402
+from tools.crucible import proof_inventory, sync_baseline  # noqa: E402
 
 
 STATUS_OK = "GREEN"
@@ -69,6 +69,7 @@ class ProjectSnapshot:
     claim_sections: int | None
     claim_tags: int | None
     claim_tests: int | None
+    proof_inventory: dict[str, Any] | None = None
 
     @property
     def proof_triplet(self) -> str:
@@ -85,23 +86,76 @@ class ProjectSnapshot:
         if self.claim_sections is None or self.claim_tags is None or self.claim_tests is None:
             return "unavailable"
         return (
-            f"{self.claim_tags} claims / {self.claim_tests} tests / "
+            f"{self.claim_tags} Pact tags / {self.claim_tests} Pact-tagged registered proofs / "
             f"{self.claim_sections} Pact sections"
         )
 
+    @property
+    def accounting_summary(self) -> dict[str, int]:
+        summary = validated_inventory(self.proof_inventory)["summary"]
+        observed = (self.test_functions, self.claim_sections, self.claim_tags, self.claim_tests)
+        expected = (summary["registered_functions"], summary["pact_sections"],
+                    summary["pact_tags"], summary["pact_tagged_registered_proofs"])
+        if observed != expected:
+            raise RuntimeError("snapshot proof counts do not match its inventory")
+        return summary
+
     @classmethod
-    def from_sync_payload(cls, payload: dict[str, Any]) -> "ProjectSnapshot":
-        baseline = payload.get("baseline") or {}
+    def from_sync_payload(
+        cls, payload: dict[str, Any], *, live_inventory: dict[str, Any] | None = None,
+    ) -> "ProjectSnapshot":
+        if payload.get("accounting_error") is not None:
+            raise RuntimeError("sync_baseline reported a proof accounting error")
+        if payload.get("claim_matrix_skipped"):
+            raise RuntimeError("sync_baseline skipped claim matrix reconciliation")
+        record = validated_inventory(payload.get("proof_inventory"), live_inventory)
+        baseline = payload.get("baseline")
+        if not isinstance(baseline, dict):
+            raise RuntimeError("sync_baseline payload has no valid baseline")
+        for name in ("test_functions", "assertions", "failures", "source_modules"):
+            value = baseline.get(name)
+            if type(value) is not int or value < 0:
+                raise RuntimeError(f"sync_baseline baseline has invalid {name}")
+        summary = record["summary"]
+        if baseline["test_functions"] != summary["registered_functions"]:
+            raise RuntimeError("acceptance function count does not match proof inventory")
         return cls(
-            test_functions=int(baseline.get("test_functions") or 0),
-            assertions=int(baseline.get("assertions") or 0),
-            failures=int(baseline.get("failures") or 0),
-            source_modules=int(baseline.get("source_modules") or 0),
+            test_functions=baseline["test_functions"],
+            assertions=baseline["assertions"],
+            failures=baseline["failures"],
+            source_modules=baseline["source_modules"],
             coverage_percent=baseline.get("coverage_percent"),
-            claim_sections=baseline.get("claim_sections"),
-            claim_tags=baseline.get("claim_tags"),
-            claim_tests=baseline.get("claim_tests"),
+            claim_sections=summary["pact_sections"],
+            claim_tags=summary["pact_tags"],
+            claim_tests=summary["pact_tagged_registered_proofs"],
+            proof_inventory=record,
         )
+
+
+def validated_inventory(
+    record: Any, live_inventory: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Validate the shared machine record, optionally against fresh source facts."""
+    if not isinstance(record, dict):
+        raise RuntimeError("missing or invalid proof inventory record")
+    try:
+        validated = proof_inventory.read_matrix_inventory(
+            proof_inventory.render_inventory_block(record)
+        )
+        if live_inventory is not None:
+            differences = proof_inventory.compare_matrix_inventory(validated, live_inventory)
+            if differences:
+                raise RuntimeError("proof inventory differs from current sources: " + "; ".join(differences))
+    except (proof_inventory.InventoryError, TypeError, ValueError) as exc:
+        raise RuntimeError(f"invalid proof inventory: {exc}") from exc
+    return validated
+
+
+def current_inventory(repo_root: Path) -> dict[str, Any]:
+    try:
+        return proof_inventory.collect_inventory(repo_root)
+    except (proof_inventory.InventoryError, OSError, UnicodeError) as exc:
+        raise RuntimeError(f"could not reconcile current proof inventory: {exc}") from exc
 
 
 @dataclass(frozen=True)
@@ -135,10 +189,10 @@ def extract_json_payload(text: str) -> dict[str, Any] | None:
     return None
 
 
-def collect_sync_baseline_gate() -> tuple[ProjectSnapshot, GateResult]:
+def collect_sync_baseline_gate(repo_root: Path = REPO_ROOT) -> tuple[ProjectSnapshot, GateResult]:
     result = run_command([
         sys.executable,
-        "docs/sync_baseline.py",
+        "tools/crucible/sync_baseline.py",
         "--check",
         "--require-clean",
         "--json",
@@ -146,14 +200,11 @@ def collect_sync_baseline_gate() -> tuple[ProjectSnapshot, GateResult]:
     output = f"{result.stdout}\n{result.stderr}"
     payload = extract_json_payload(output)
     if payload is None:
-        snapshot = ProjectSnapshot(0, 0, 1, 0, None, None, None, None)
-        return snapshot, GateResult(
-            name="Baseline sync",
-            status=STATUS_FAILED,
-            detail=f"could not parse sync_baseline JSON payload (exit {result.returncode})",
+        raise RuntimeError(
+            f"could not parse sync_baseline JSON payload (exit {result.returncode})"
         )
-
     snapshot = ProjectSnapshot.from_sync_payload(payload)
+    validated_inventory(snapshot.proof_inventory, current_inventory(repo_root))
     changed = [
         item.get("file", "unknown")
         for item in payload.get("results", [])
@@ -181,7 +232,7 @@ def collect_sync_baseline_gate() -> tuple[ProjectSnapshot, GateResult]:
 def collect_pact_code_map_gate() -> GateResult:
     result = run_command([
         sys.executable,
-        "docs/build_pact_code_map.py",
+        "tools/crucible/build_pact_code_map.py",
         "--check",
     ])
     output = f"{result.stdout}\n{result.stderr}".strip()
@@ -197,7 +248,7 @@ def collect_pact_code_map_gate() -> GateResult:
     freshness_messages = (
         "build_pact_code_map: docs/pact_code_map.md is missing",
         "build_pact_code_map: docs/pact_code_map.md is stale; "
-        "run python docs/build_pact_code_map.py",
+        "run python tools/crucible/build_pact_code_map.py",
     )
     freshness_diagnostics = {
         message + ending
@@ -224,17 +275,22 @@ def collect_pact_code_map_gate() -> GateResult:
 
 def snapshot_from_synced_docs(repo_root: Path) -> ProjectSnapshot:
     """Read proof numbers from synced public docs after hygiene gates have passed."""
-    roadmap_text = (repo_root / "ROADMAP.md").read_text(encoding="utf-8", errors="replace")
-    truth_text = (repo_root / "TRUTH_REGISTER.md").read_text(encoding="utf-8", errors="replace")
+    roadmap_text = (repo_root / "ROADMAP.md").read_text(encoding="utf-8")
+    truth_text = (repo_root / "TRUTH_REGISTER.md").read_text(encoding="utf-8")
     claim_text = (
         repo_root / "docs" / "claim_matrix.md"
-    ).read_text(encoding="utf-8", errors="replace")
+    ).read_text(encoding="utf-8")
     public_text = "\n".join([roadmap_text, truth_text])
 
     acceptance = DOC_ACCEPTANCE_RE.search(public_text)
     coverage = DOC_COVERAGE_RE.search(public_text)
     modules = DOC_MODULES_RE.search(public_text)
-    claim_match = sync_baseline.CLAIM_FILE_RE.search(claim_text)
+    try:
+        record = proof_inventory.read_matrix_inventory(claim_text)
+    except proof_inventory.InventoryError as exc:
+        raise RuntimeError(f"invalid synced claim matrix inventory: {exc}") from exc
+    record = validated_inventory(record, current_inventory(repo_root))
+    summary = record["summary"]
 
     missing = []
     if not acceptance:
@@ -243,23 +299,24 @@ def snapshot_from_synced_docs(repo_root: Path) -> ProjectSnapshot:
         missing.append("coverage percent")
     if not modules:
         missing.append("source module count")
-    if not claim_match:
-        missing.append("claim matrix counts")
     if missing:
         raise RuntimeError(
             "could not build assumed-green project status from synced docs: "
             + ", ".join(missing)
         )
 
+    if int(acceptance.group(1)) != summary["registered_functions"]:
+        raise RuntimeError("synced acceptance count does not match proof inventory")
     return ProjectSnapshot(
         test_functions=int(acceptance.group(1)),
         assertions=int(acceptance.group(2)),
         failures=int(acceptance.group(3)),
         source_modules=int(modules.group(1)),
         coverage_percent=float(coverage.group(1)),
-        claim_sections=int(claim_match.group(1)),
-        claim_tags=int(claim_match.group(2)),
-        claim_tests=int(claim_match.group(3)),
+        claim_sections=summary["pact_sections"],
+        claim_tags=summary["pact_tags"],
+        claim_tests=summary["pact_tagged_registered_proofs"],
+        proof_inventory=record,
     )
 
 
@@ -344,11 +401,12 @@ def render_doc_index() -> list[str]:
 
 
 def render_markdown(snapshot: ProjectSnapshot, gates: list[GateResult]) -> str:
+    summary = snapshot.accounting_summary
     drift_light = classify_drift_light(gates)
     lines: list[str] = [
         "# Rose Sigils / RSS Project Status",
         "",
-        "_Generated by `python docs/build_project_status.py`. Do not edit by hand._",
+        "_Generated by `python tools/crucible/build_project_status.py`. Do not edit by hand._",
         "",
         "This file is a public status view, not a new source of truth. It links to the",
         "canonical proof and alignment surfaces rather than replacing them.",
@@ -361,7 +419,16 @@ def render_markdown(snapshot: ProjectSnapshot, gates: list[GateResult]) -> str:
         f"| Acceptance runner | {snapshot.proof_triplet} |",
         f"| Statement coverage | {snapshot.coverage_text} |",
         f"| Claim traceability | {snapshot.claim_text} |",
+        f"| Registered acceptance functions | {summary['registered_functions']} |",
+        f"| Pact-tagged registered proofs | {summary['pact_tagged_registered_proofs']} |",
+        f"| Non-Pact requirement-tagged registered proofs | {summary['non_pact_tagged_registered_proofs']} |",
+        f"| Mixed Pact/non-Pact registered proofs | {summary['mixed_proofs']} |",
+        f"| Architecture-only registered proofs | {summary['architecture_only_proofs']} |",
+        f"| Standalone suites / methods | {summary['standalone_suites']} / {summary['standalone_methods']} |",
         f"| Tracked source modules | {snapshot.source_modules} |",
+        "",
+        "Proof categories overlap: mixed proofs occur in both tagged categories.",
+        "Standalone methods are a separate static inventory, not added acceptance executions.",
         "",
         "## Deterministic Drift Light",
         "",
@@ -415,8 +482,8 @@ def render_markdown(snapshot: ProjectSnapshot, gates: list[GateResult]) -> str:
         "## Regeneration",
         "",
         "```powershell",
-        "python docs/build_project_status.py",
-        "python docs/build_project_status.py --check",
+        "python tools/crucible/build_project_status.py",
+        "python tools/crucible/build_project_status.py --check",
         "```",
         "",
     ])
@@ -449,7 +516,7 @@ def build(repo_root: Path, *, assume_gates_passed: bool = False) -> str:
     if assume_gates_passed:
         snapshot, gates = collect_assumed_green_gates(repo_root)
     else:
-        snapshot, sync_gate = collect_sync_baseline_gate()
+        snapshot, sync_gate = collect_sync_baseline_gate(repo_root)
         pact_gate = collect_pact_code_map_gate()
         gates = [sync_gate, pact_gate]
     markdown = render_markdown(snapshot, gates)
@@ -470,7 +537,7 @@ def main(argv: list[str] | None = None) -> int:
         "--assume-gates-passed",
         action="store_true",
         help=(
-            "Do not rerun expensive proof gates. Use only inside docs/check_public_hygiene.py "
+            "Do not rerun expensive proof gates. Use only inside tools/crucible/check_public_hygiene.py "
             "after baseline sync and reverse Pact-code map gates have already passed."
         ),
     )
@@ -479,7 +546,7 @@ def main(argv: list[str] | None = None) -> int:
     out_path = REPO_ROOT / "docs" / "PROJECT_STATUS.md"
     try:
         markdown = build(REPO_ROOT, assume_gates_passed=args.assume_gates_passed)
-    except RuntimeError as exc:
+    except (RuntimeError, OSError, UnicodeError) as exc:
         print(f"build_project_status: {exc}", file=sys.stderr)
         return 2
 
@@ -506,7 +573,7 @@ def main(argv: list[str] | None = None) -> int:
         if current != markdown:
             print(
                 "build_project_status: docs/PROJECT_STATUS.md is stale; "
-                "run python docs/build_project_status.py",
+                "run python tools/crucible/build_project_status.py",
                 file=sys.stderr,
             )
             return 1

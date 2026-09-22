@@ -6,7 +6,7 @@ tracked public files no longer carry stale personal/provider addresses and that
 code/test headers use the canonical RSS commercial-license contact line.
 
 Usage:
-    python docs/check_contact_surface.py
+    python tools/crucible/check_contact_surface.py
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 EXPECTED_EMAIL = "christain@rosesigilsystems.com"
 EXPECTED_HEADER = (
     '# Contact: christain@rosesigilsystems.com  '

@@ -95,9 +95,9 @@ Build ambitiously. Describe conservatively. Prove aggressively.
 
 - Public proof numbers must remain aligned with the four count-producing proof
   surfaces:
-  `tests/test_all.py`, `run_coverage.py`, `docs/build_claim_matrix.py`, and
-  `docs/sync_baseline.py`.
-- Run `docs/check_public_hygiene.py` for the combined public gate when preparing
+  `tests/test_all.py`, `run_coverage.py`, `tools/crucible/build_claim_matrix.py`, and
+  `tools/crucible/sync_baseline.py`.
+- Run `tools/crucible/check_public_hygiene.py` for the combined public gate when preparing
   a reviewed candidate.
 - Label aspirational behavior explicitly. Future hardening is not current
   proof.
@@ -153,7 +153,7 @@ and tests can create temporary files and caches. See
 ```powershell
 uv run python tests/test_all.py
 uv run python run_coverage.py
-uv run python docs/check_public_hygiene.py
+uv run python tools/crucible/check_public_hygiene.py
 ```
 
 The claim-matrix and baseline scripts can write tracked files. Run their writing

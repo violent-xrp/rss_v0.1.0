@@ -1,26 +1,26 @@
 #!/usr/bin/env python
 """build_claim_matrix.py — generate docs/claim_matrix.md from split tests.
 
-Selects tracked test modules, finds every `# CLAIM: §x.y.z — description` tag, and
-builds a markdown document mapping Pact sections to the test functions that
-prove them. The output is a grep-friendly, human-readable traceability
-matrix — the Phase G deliverable.
+Reconciles the canonical registry and reviewed requirement catalog using actual
+CLAIM and REQUIREMENT comment tokens. The human view maps Pact sections to
+registered proof identities; a versioned record also inventories standalone
+suites and non-Pact requirements without combining their counts.
 
 Usage:
     python build_claim_matrix.py                 # writes docs/claim_matrix.md
     python build_claim_matrix.py --stdout        # prints to stdout
     python build_claim_matrix.py --floor-only    # verify the fidelity floor only
 
-Fidelity floor (KL-17 hardening): the matrix and the count invariant prove claim
-PRESENCE, not claim TRUTH. This tool additionally enforces a mechanical floor —
-every CLAIM must cite at least one Pact section, and every test function must
-contain at least one real assertion call — so a vacuous test cannot be counted
-as proof. Semantic fidelity (does the test body actually prove the cited
-clause?) remains a REVIEW responsibility; no gate can verify it.
+Fidelity floor (KL-17 hardening): exact identity and requirement-edge checks
+establish metadata presence, not claim truth. Registered proofs must contain
+an assertion site; standalone method inventory is separate from execution.
+Semantic fidelity remains a review responsibility. No gate verifies it.
 """
 from __future__ import annotations
 import argparse
 import ast
+import io
+import tokenize
 import re
 import sys
 from collections import defaultdict
@@ -28,9 +28,13 @@ from datetime import datetime, UTC
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
-from build_input_scope import InputScopeError, configure_utf8_output, tracked_inputs
+REPO_ROOT = SCRIPT_DIR.parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+from tools.crucible.build_input_scope import InputScopeError, configure_utf8_output, tracked_inputs
+from tools.crucible.proof_inventory import (
+    InventoryError, collect_inventory, render_inventory_block,
+)
 
 
 CLAIM_RE = re.compile(r"^\s*#\s*CLAIM:\s*(.+?)\s*$")
@@ -74,6 +78,11 @@ def verify_floor(test_files: list[Path]) -> list[str]:
         src = test_file.read_text(encoding="utf-8")
         rel = test_file.name
 
+        try:
+            tree = ast.parse(src)
+        except SyntaxError as exc:
+            violations.append(f"{rel}: unparseable test module: {exc}")
+            continue
         for test_name, body, secs, _desc in extract_claims(src):
             if not secs:
                 violations.append(
@@ -84,11 +93,6 @@ def verify_floor(test_files: list[Path]) -> list[str]:
                     f"{rel}: CLAIM not attributable to a test function: {body[:80]}"
                 )
 
-        try:
-            tree = ast.parse(src)
-        except SyntaxError as exc:
-            violations.append(f"{rel}: unparseable test module: {exc}")
-            continue
         for node in tree.body:
             if isinstance(node, ast.FunctionDef) and node.name.startswith("test_"):
                 if not _function_has_assertion(node):
@@ -101,40 +105,24 @@ def verify_floor(test_files: list[Path]) -> list[str]:
 
 def extract_claims(src: str) -> list[tuple[str, str, list[str], str]]:
     """Extract (test_name, raw_claim_line, [sections], description) tuples."""
-    lines = src.splitlines()
-    # Build a map of line number -> test function name for every test
-    # definition, so a CLAIM line can be associated with the enclosing test.
-    test_starts: list[tuple[int, str]] = []
-    for m in TEST_DEF_RE.finditer(src):
-        line_no = src[:m.start()].count("\n") + 1
-        test_starts.append((line_no, m.group(1)))
-
-    def enclosing_test(claim_line_no: int) -> str:
-        # Latest test whose def line precedes claim line
-        current = None
-        for line_no, name in test_starts:
-            if line_no < claim_line_no:
-                current = name
-            else:
-                break
-        return current or "(unknown)"
-
+    tree = ast.parse(src)
+    functions = [node for node in tree.body
+                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                 and node.name.startswith("test_")]
     results: list[tuple[str, str, list[str], str]] = []
-    for i, line in enumerate(lines, start=1):
-        m = CLAIM_RE.match(line)
-        if not m:
+    for token in tokenize.generate_tokens(io.StringIO(src).readline):
+        if token.type != tokenize.COMMENT:
             continue
-        body = m.group(1)
-        secs = SECTION_REF_RE.findall(body)
-        # Description is everything after the first em-dash or hyphen-dash
-        # that follows the section references.
-        em_dash_idx = body.find("—")
-        if em_dash_idx >= 0:
-            desc = body[em_dash_idx + 1:].strip()
-        else:
-            desc = body
-        test_name = enclosing_test(i)
-        results.append((test_name, body, secs, desc))
+        match = CLAIM_RE.match(token.string)
+        if not match:
+            continue
+        owners = [node for node in functions
+                  if node.lineno <= token.start[0] <= node.end_lineno]
+        name = owners[0].name if len(owners) == 1 else "(unknown)"
+        body = match.group(1)
+        sections = SECTION_REF_RE.findall(body)
+        description = body.split("\u2014", 1)[1].strip() if "\u2014" in body else body
+        results.append((name, body, sections, description))
     return results
 
 
@@ -167,24 +155,25 @@ def render_markdown(matrix: dict, total_tests: int, total_claims: int) -> str:
     now = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
     lines.append("# RSS Claim Traceability Matrix")
     lines.append("")
-    lines.append(f"_Auto-generated from split `tests/test_*.py` modules on {now}_")
+    lines.append(f"_Auto-generated from the canonical proof registry and reviewed requirements on {now}_")
     lines.append("")
     lines.append(
         "This document maps Pact sections to the test functions that prove them. "
         "Each entry cites a `# CLAIM:` tag in the test source. Regenerate with "
-        "`python build_claim_matrix.py`."
+        "`python tools/crucible/build_claim_matrix.py`."
     )
     lines.append("")
     lines.append(
-        "**Boundary:** the gate enforces claim presence, one-claim-per-test "
-        "counts, and a non-vacuity floor (every claim cites a Pact section; "
-        "every test contains a real assertion). It does not — and cannot — "
+        "**Boundary:** the gate reconciles registered identities and expected "
+        "Pact/non-Pact requirement edges, with a non-vacuity floor for registered "
+        "proofs. Standalone methods are inventoried separately. It does not — and cannot — "
         "verify that a test body semantically proves the clause it cites. "
         "Claim fidelity is a review responsibility."
     )
     lines.append("")
     lines.append(f"**Coverage:** {len(matrix)} distinct Pact sections referenced across "
                  f"{total_claims} claim tags on {total_tests} test functions.")
+    lines.append("Here, test functions means Pact-tagged registered proofs, not all registered proofs.")
     lines.append("")
     lines.append("---")
     lines.append("")
@@ -199,10 +188,10 @@ def render_markdown(matrix: dict, total_tests: int, total_claims: int) -> str:
     lines.append("---")
     lines.append("")
     lines.append(
-        "**Protocol:** when a new test is added, its `# CLAIM:` tag should "
-        "cite the Pact section(s) it proves and a one-line description. Every "
-        "non-trivial Pact clause should have at least one claim tag pointing "
-        "at it; gaps visible in this matrix become the next testing work."
+        "**Protocol:** reconcile each registered proof with the reviewed "
+        "requirement catalog. Use an actual `# CLAIM:` tag for a Pact clause, "
+        "or `# REQUIREMENT:` for an owned non-Pact requirement. Neither "
+        "counts nor metadata prove semantic fidelity."
     )
     lines.append("")
     return "\n".join(lines)
@@ -211,29 +200,23 @@ def render_markdown(matrix: dict, total_tests: int, total_claims: int) -> str:
 def main() -> int:
     configure_utf8_output()
     parser = argparse.ArgumentParser(
+        prog="build_claim_matrix.py",
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
         allow_abbrev=False,
     )
     parser.add_argument("--stdout", action="store_true", help="print the matrix instead of writing it")
     parser.add_argument("--floor-only", action="store_true", help="verify the fidelity floor without rendering")
     args = parser.parse_args()
-    repo_root = Path(__file__).resolve().parent.parent
-    tests_dir = repo_root / "tests"
+    repo_root = Path(__file__).resolve().parents[2]
     try:
-        test_files = tracked_inputs(
-            repo_root,
-            lambda p: len(p.parts) == 2 and p.parts[0] == "tests"
-            and p.match("test_*.py")
-            and p.name not in {"test_all.py", "test_support.py"},
-        )
-    except InputScopeError as exc:
-        print(f"[claim-matrix] {exc}", file=sys.stderr)
+        inventory = collect_inventory(repo_root, selector=tracked_inputs)
+    except (InputScopeError, InventoryError, OSError, UnicodeError) as exc:
+        print(f"[claim-matrix] ACCOUNTING FAILED: {exc}", file=sys.stderr)
         return 1
-    if not test_files:
-        print(f"no split test modules found under {tests_dir}", file=sys.stderr)
-        return 1
-
-    # KL-17 fidelity floor — runs on every build and via --floor-only.
+    test_files = sorted({
+        repo_root / entry["identity"].split("::", 1)[0]
+        for entry in inventory["registered"]
+    })
     floor_violations = verify_floor(test_files)
     if floor_violations:
         print("[claim-matrix] FIDELITY FLOOR FAILED:", file=sys.stderr)
@@ -245,14 +228,21 @@ def main() -> int:
         return 0
 
     claims = []
-    total_tests = 0
-    for test_file in test_files:
-        src = test_file.read_text(encoding="utf-8")
-        claims.extend(extract_claims(src))
-        total_tests += len(TEST_DEF_RE.findall(src))
-
+    for entry in inventory["registered"]:
+        for sections, description in zip(entry["pact_claims"], entry["claim_descriptions"]):
+            claims.append((entry["identity"], "", sections, description))
     matrix = build_matrix(claims)
-    md = render_markdown(matrix, total_tests, len(claims))
+    summary = inventory["summary"]
+    total_tests = summary["pact_tagged_registered_proofs"]
+    md = render_markdown(matrix, total_tests, summary["pact_tags"])
+    md += "\n**Proof inventory:** " + (
+        f'{summary["registered_functions"]} registered functions; '
+        f'{summary["architecture_only_proofs"]} architecture-only; '
+        f'{summary["mixed_proofs"]} mixed; '
+        f'{summary["standalone_suites"]} standalone suites / '
+        f'{summary["standalone_methods"]} standalone methods.\n\n'
+    )
+    md += render_inventory_block(inventory) + "\n"
 
     if args.stdout:
         print(md)

@@ -15,7 +15,7 @@ This wrapper keeps the routine public-surface check in one command:
 8. Workflow-callsign leak scan (scoped markdown) with its own allowlist.
 
 Usage:
-    python docs/check_public_hygiene.py
+    python tools/crucible/check_public_hygiene.py
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ else:
     from build_input_scope import InputScopeError, tracked_inputs
 
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 PUBLIC_AGENT_ENTRYPOINT_FILES = (
     "AGENTS.md",
@@ -270,32 +270,32 @@ def main() -> int:
     steps = [
         (
             "Baseline sync gate",
-            [sys.executable, "docs/sync_baseline.py", "--check", "--require-clean"],
+            [sys.executable, "tools/crucible/sync_baseline.py", "--check", "--require-clean"],
         ),
         (
             "Contact surface gate",
-            [sys.executable, "docs/check_contact_surface.py"],
+            [sys.executable, "tools/crucible/check_contact_surface.py"],
         ),
         (
             "Claim fidelity floor gate",
-            [sys.executable, "docs/build_claim_matrix.py", "--floor-only"],
+            [sys.executable, "tools/crucible/build_claim_matrix.py", "--floor-only"],
         ),
         (
             "Reverse Pact-code map gate",
-            [sys.executable, "docs/build_pact_code_map.py", "--check"],
+            [sys.executable, "tools/crucible/build_pact_code_map.py", "--check"],
         ),
         (
             "Project Status gate",
             [
                 sys.executable,
-                "docs/build_project_status.py",
+                "tools/crucible/build_project_status.py",
                 "--check",
                 "--assume-gates-passed",
             ],
         ),
         (
             "Tracked Pact-section resolver gate",
-            [sys.executable, "docs/resolve_pact_sections.py", "--check"],
+            [sys.executable, "tools/crucible/resolve_pact_sections.py", "--check"],
         ),
     ]
 

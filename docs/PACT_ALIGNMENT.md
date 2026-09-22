@@ -54,9 +54,9 @@ Most-restrictive outcome:
 - REDLINE and forbidden-source paths are excluded from advisory views rather than filtered after model output.
 
 Drift discipline:
-- TRACE, cold verification, TRUTH_REGISTER, CLAIM_DISCIPLINE, `docs/claim_matrix.md`, `docs/pact_code_map.md`, and `docs/sync_baseline.py` provide the current evidence discipline.
+- TRACE, cold verification, TRUTH_REGISTER, CLAIM_DISCIPLINE, `docs/claim_matrix.md`, `docs/pact_code_map.md`, and `tools/crucible/sync_baseline.py` provide the current evidence discipline.
 - The runner-truth rule keeps public counts tied to the acceptance harness instead of manual doc claims.
-- `docs/sync_baseline.py` now treats missing/unparseable coverage as a failed proof by default; `--no-cov` is an explicit local opt-out, not a release-gate success path.
+- `tools/crucible/sync_baseline.py` now treats missing/unparseable coverage as a failed proof by default; `--no-cov` is an explicit local opt-out, not a release-gate success path.
 
 Domain agnosticism:
 - The kernel is not construction-specific.
@@ -247,7 +247,7 @@ Amendment/evolution gaps:
 - CLOSED for Sections 1-7: `rss.audit.pact_canon_export` provides a guarded canon-to-file path with dry-run default, explicit section targeting, stale-base refusal, atomic writes, soft T-0 write gating, and post-export drift compatibility. Section 0 export remains a protected lock-out path because any file write must pair with Genesis re-anchor plus boot, tamper, and recovery verification.
 
 Pact embedding / reverse traceability gaps:
-- CLOSED for generated reverse traceability: `docs/build_pact_code_map.py` now generates `docs/pact_code_map.md` from source references back to Pact sections, including unmatched code references, Pact sections without source refs, and modules without Pact refs.
+- CLOSED for generated reverse traceability: `tools/crucible/build_pact_code_map.py` now generates `docs/pact_code_map.md` from source references back to Pact sections, including unmatched code references, Pact sections without source refs, and modules without Pact refs.
 - Section 0 integrity is mechanically checked; full-Pact integrity across Sections 1-7 is not yet treated as the same boot/request-time invariant.
 - Amendment pre-seal integrity should eventually verify the whole Pact surface, not only the root Genesis artifact, before new law is sealed.
 - Public hygiene now checks reverse-map freshness locally; a future pre-commit or CI gate should run the same baseline sync, claim-matrix, and Pact-reference checks before review rather than after publication.

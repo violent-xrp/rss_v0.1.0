@@ -1,0 +1,708 @@
+# ==============================================================================
+# RSS v0.1.0 Kernel Runtime
+# Module: Baseline Synchronizer Infrastructure Proofs
+# Copyright (c) 2025-2026 Christain Robert Rose
+#
+# DUAL-LICENSE NOTICE:
+# This software is released under a Dual-License model.
+#
+# 1. GNU Affero General Public License v3.0 (AGPLv3)
+#    You may use, distribute, and modify this code under the terms of the AGPLv3.
+#    If you convey this software, or a work based on it, the combined work must
+#    be licensed as a whole under the AGPLv3 with source made available.
+#    Network use counts: if you run a modified version on a server and let users
+#    interact with it remotely, you must offer those users the complete
+#    corresponding source under the AGPLv3.
+#
+# 2. Commercial / Contractor License Exception
+#    If you wish to use this software in a closed-source, proprietary, or
+#    commercial environment (including SaaS or network-accessible deployments)
+#    without adhering to the AGPLv3 open-source requirements, you must obtain
+#    a separate Contractor License from the author.
+#
+# Contact: christain@rosesigilsystems.com  (Subject: "RSS Commercial License")
+#
+# This notice is a summary; the binding terms are LICENSE/AGPLv3.md and,
+# where executed, a signed commercial agreement.
+# ==============================================================================
+"""Isolated build-tool regression proof; not a kernel/Pact acceptance claim."""
+from pathlib import Path as _S3aPath
+import sys as _S3aSys
+_S3A_ROOT = _S3aPath(__file__).resolve().parents[2]
+if str(_S3A_ROOT) not in _S3aSys.path:
+    _S3aSys.path.insert(0, str(_S3A_ROOT))
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools.crucible import sync_baseline as sb
+
+
+HISTORY_IDS = (
+    "generator-boundary-results", "input-selection-results",
+    "input-selection-inherited-baseline", "resolver-check-results",
+    "claim-argument-results", "claim-argument-binding",
+    "status-classification-results", "status-classification-inherited-binding",
+    "reverse-output-results", "reverse-output-inherited-binding",
+    "proof-support-execution", "demo-reference-execution",
+)
+GENERATED_BEGIN = "<!-- BEGIN GENERATED: baseline · owner sync_baseline.py · do not edit by hand -->"
+GENERATED_END = "<!-- END GENERATED -->"
+
+
+def guide_fixture(endings=("\n",), bom="", final_newline=True, guidance="Operational guidance."):
+    """Independent expected bytes: only the current verdict changes."""
+    pairs = []
+
+    def add(old, new=None):
+        pairs.append((old, old if new is None else new))
+
+    add("# Fixture guide — café")
+    add(guidance)
+    add(GENERATED_BEGIN)
+    add("```text")
+    add("RSS v0.1.0 - 171 test functions, 1644 assertions passed, 0 failed",
+        "RSS v0.1.0 - 172 test functions, 1655 assertions passed, 0 failed")
+    add("```")
+    add(GENERATED_END)
+    for region_id in HISTORY_IDS:
+        add(f"<!-- BEGIN HISTORICAL: {region_id} · owner TESTING.md · do not synchronize -->")
+        add("RSS v0.1.0 - 171 test functions, 1644 assertions passed, 0 failed")
+        add("Recorded 9,999 assertions, not a current baseline.")
+        add(f"<!-- END HISTORICAL: {region_id} -->")
+    add("Unchanged authored footer.")
+    values = []
+    for which in (0, 1):
+        content = bom + "".join(
+            pair[which] + ("" if not final_newline and index == len(pairs) - 1
+                           else endings[index % len(endings)])
+            for index, pair in enumerate(pairs)
+        )
+        values.append(content)
+    return tuple(values)
+
+
+class BaselineArchiveTests(unittest.TestCase):
+    def test_baseline_archive_regions_preserve_authored_history(self):
+        """BUILD-04: archive synchronization owns marked bodies, not dated receipts."""
+        from contextlib import ExitStack, redirect_stderr, redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+
+        baseline = sb.Baseline(
+            test_functions=172, assertions=1655, failures=0,
+            source_modules=36, coverage_percent=87.0,
+            claim_sections=60, claim_tags=172, claim_tests=172,
+            coverage_modules={"oath.py": 97.3},
+        )
+        begin = "<!-- BEGIN GENERATED: baseline · owner sync_baseline.py · do not edit by hand -->"
+        end = "<!-- END GENERATED -->"
+        archives = {"CHANGELOG.md": 1, "docs/roadmap/ACCEPTANCE_HISTORY.md": 2}
+        self.assertTrue(sb.GENERATED_BASELINE_BEGIN == begin and sb.GENERATED_BASELINE_END == end,
+              "archive ownership uses the documented exact marker pair")
+        self.assertTrue(sb.REGION_OWNED_DOCS == archives,
+              "archive ownership requires one changelog and two acceptance-history regions")
+
+        def fixture(relative, endings=("\n",), bom="", final_newline=True, orphans=False):
+            # Expected text is authored independently of the production rewriters.
+            pairs = []
+
+            def add(old, new=None):
+                pairs.append((old, old if new is None else new))
+
+            def history(position):
+                add(f"## Authored {position} — café")
+                add("**Verified baseline:** 171 test functions, 1644 assertions, 0 failures, 86.2% coverage.")
+                add("- **24 source modules**")
+                add("171 claims / 171 tests / 59 Pact sections")
+                add("Current synced public numbers:")
+                add("- **171 / 1644 / 0**")
+                add("We recorded over 9,999 assertions in this historical receipt.")
+
+            history("before")
+            add("## Current Baseline")
+            add(begin)
+            add("- **171 test functions / 1644 assertions / 0 failures**",
+                "- **172 test functions / 1655 assertions / 0 failures**")
+            add("- **86.2% statement coverage**", "- **87.0% statement coverage**")
+            add("- **24 source modules**", "- **36 source modules**")
+            add("- **171 claims / 171 tests / 59 Pact sections**",
+                "- **172 claims / 172 tests / 60 Pact sections**")
+            if orphans:
+                add("We now ship over 9,997 assertions in the suite.")
+            add(end)
+            if archives[relative] == 2:
+                history("between")
+                add("## Public Doc Sync")
+                add(begin)
+                add("Current synced public numbers:")
+                add("- **171 / 1644 / 0**", "- **172 / 1655 / 0**")
+                add("- 86.2% statement coverage", "- 87.0% statement coverage")
+                add("- **171 claims / 171 tests / 59 Pact sections**",
+                    "- **172 claims / 172 tests / 60 Pact sections**")
+                if orphans:
+                    add("We now ship over 9,998 assertions in the suite.")
+                add(end)
+            history("after")
+            before, after = [], []
+            for index, (old, new) in enumerate(pairs):
+                newline = endings[index % len(endings)]
+                if index == len(pairs) - 1 and not final_newline:
+                    newline = ""
+                before.append(old + newline)
+                after.append(new + newline)
+            return bom + "".join(before), bom + "".join(after)
+
+        def rejects_region(operation):
+            try:
+                operation()
+            except sb.BaselineRegionError:
+                return True
+            return False
+
+        def main_probe(root, argv):
+            # Both high-level proof producers and the subprocess boundary are mocked.
+            # Even a failed preflight-order regression cannot launch a real child.
+            stdout, stderr = StringIO(), StringIO()
+            results = {
+                "parse_acceptance": baseline,
+                "count_source_modules": baseline.source_modules,
+                "parse_coverage": (baseline.coverage_percent, baseline.coverage_modules),
+                "parse_claim_matrix_from_file": (60, 172, 172),
+                "rebuild_claim_matrix": (60, 172, 172),
+                "collect_inventory": {"summary": {"registered_functions": 172}},
+                "compare_matrix_inventory": [],
+                "read_claim_inventory": {"summary": {"pact_sections": 60, "pact_tags": 172,
+                                                       "pact_tagged_registered_proofs": 172}},
+                "prepare_sync_one": sb.PreparedDocument(root / "fixture", None, False,
+                    {"file": "fixture", "changed": False, "status": "ok", "orphans": []}),
+            }
+            with ExitStack() as stack:
+                stack.enter_context(patch.object(sb, "REPO_ROOT", root))
+                calls = {
+                    name: stack.enter_context(patch.object(sb, name, return_value=value))
+                    for name, value in results.items()
+                }
+                calls["run_command"] = stack.enter_context(patch.object(
+                    sb, "run_command", side_effect=AssertionError("unexpected command dispatch")))
+                calls["subprocess.run"] = stack.enter_context(patch.object(
+                    sb.subprocess, "run", side_effect=AssertionError("unexpected child process")))
+                stack.enter_context(redirect_stdout(stdout))
+                stack.enter_context(redirect_stderr(stderr))
+                result = sb.main(argv)
+            return result, calls, stdout.getvalue() + stderr.getvalue()
+
+        formats = (
+            ("LF", ("\n",), "", True),
+            ("CRLF", ("\r\n",), "", True),
+            ("mixed", ("\n", "\r\n"), "", True),
+            ("BOM", ("\r\n", "\n"), "\ufeff", True),
+            ("no final newline", ("\n", "\r\n"), "", False),
+        )
+        with tempfile.TemporaryDirectory(prefix="rss_baseline_regions_") as temp_root:
+            root = Path(temp_root)
+            (root / "docs").mkdir()
+            (root / "docs" / "TESTING.md").write_bytes(guide_fixture()[0].encode("utf-8"))
+            with patch.object(sb, "REPO_ROOT", root):
+                for relative in archives:
+                    path = root / relative
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    for label, endings, bom, final_newline in formats:
+                        original, expected = fixture(relative, endings, bom, final_newline)
+                        original_bytes, expected_bytes = original.encode("utf-8"), expected.encode("utf-8")
+                        path.write_bytes(original_bytes)
+                        regions = sb.baseline_regions(relative, original)
+                        self.assertTrue(len(regions) == archives[relative]
+                              and all(begin not in original[start:stop] and end not in original[start:stop]
+                                      for start, stop in regions),
+                              f"{relative} {label}: parser returns only the required body spans")
+                        rewritten = sb.rewrite_text(path, original, baseline)
+                        self.assertTrue(rewritten == expected,
+                              f"{relative} {label}: only live bodies change; authored text and delimiters survive")
+                        self.assertTrue(sb.rewrite_text(path, rewritten, baseline) == rewritten,
+                              f"{relative} {label}: every generated body is idempotent")
+                        preview = sb.sync_one(relative, baseline, check=True)
+                        self.assertTrue(preview["changed"] and preview["status"] == "stale" and preview["orphans"] == [],
+                              f"{relative} {label}: check mode reports live drift without historical orphans")
+                        self.assertTrue(path.read_bytes() == original_bytes,
+                              f"{relative} {label}: check mode preserves every original byte")
+                        written = sb.sync_one(relative, baseline, check=False)
+                        self.assertTrue(written["changed"] and written["status"] == "updated" and written["orphans"] == [],
+                              f"{relative} {label}: fixture write reports the live update")
+                        self.assertTrue(path.read_bytes() == expected_bytes,
+                              f"{relative} {label}: actual write preserves authored UTF-8 and newline bytes")
+                        current = sb.sync_one(relative, baseline, check=True)
+                        self.assertTrue(not current["changed"] and current["status"] == "ok" and current["orphans"] == []
+                              and path.read_bytes() == expected_bytes,
+                              f"{relative} {label}: written archive checks clean without further byte changes")
+
+                for relative in archives:
+                    original, expected = fixture(relative, ("\r\n", "\n"), "\ufeff", False, orphans=True)
+                    path = root / relative
+                    path.write_bytes(original.encode("utf-8"))
+                    found = sb.sync_one(relative, baseline, check=True)
+                    expected_orphans = [
+                        f"{relative}:{line_no}: {line}"
+                        for line_no, line in enumerate(expected.splitlines(), 1)
+                        if "over 9,997 assertions" in line or "over 9,998 assertions" in line
+                    ]
+                    self.assertTrue(len(expected_orphans) == archives[relative] and found["orphans"] == expected_orphans,
+                          f"{relative}: unknown live phrases report original document lines in every region")
+                    self.assertTrue(path.read_bytes() == original.encode("utf-8"),
+                          f"{relative}: orphan-bearing check leaves the archive byte-identical")
+
+                relative = "docs/roadmap/ACCEPTANCE_HISTORY.md"
+                original, expected = fixture(relative, orphans=True)
+                authored_breaks = "".join(
+                    "Historical separator" + separator
+                    for separator in ("\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029")
+                )
+                for position in ("before", "between"):
+                    heading = f"## Authored {position} — café"
+                    original = original.replace(heading, authored_breaks + heading)
+                    expected = expected.replace(heading, authored_breaks + heading)
+                path = root / relative
+                original_bytes = original.encode("utf-8")
+                path.write_bytes(original_bytes)
+                found = sb.sync_one(relative, baseline, check=True)
+                expected_orphans = [
+                    f"{relative}:{line_no}: {line}"
+                    for line_no, line in enumerate(expected.splitlines(), 1)
+                    if "over 9,997 assertions" in line or "over 9,998 assertions" in line
+                ]
+                self.assertEqual(found["orphans"], expected_orphans,
+                                 "all authored splitlines separators preserve full-document orphan line numbers")
+                self.assertEqual(path.read_bytes(), original_bytes,
+                                 "Unicode separator diagnostics leave authored archive bytes unchanged")
+
+                ordinary = (
+                    ("README.md",
+                     "**Verified baseline:** 171 test functions, 1644 assertions, 0 failures, 86.2% coverage.\n",
+                     "**Verified baseline:** 172 test functions, 1655 assertions, 0 failures, 87.0% coverage.\n"),
+                    ("docs/roadmap/COVERAGE_TRACKER.md", "oath.py   10.0%\nTOTAL     20.0%\n",
+                     "oath.py   97.3%\nTOTAL     87.0%\n"),
+                    ("docs/index.html",
+                     '<dt>171</dt><dd>test functions</dd><dt>1644</dt><dd>assertions</dd>'
+                     '<dt>86.2%</dt><dd>statement coverage</dd><a href="claim_matrix.html">proof</a>\n',
+                     '<dt>172</dt><dd>test functions</dd><dt>1655</dt><dd>assertions</dd>'
+                     '<dt>87.0%</dt><dd>statement coverage</dd><a href="claim_matrix.md">proof</a>\n'),
+                )
+                for relative, original, expected in ordinary:
+                    self.assertTrue(sb.rewrite_text(root / relative, original, baseline) == expected,
+                          f"{relative}: existing unmarked handler remains compatible")
+
+            for relative, count in archives.items():
+                block = begin + "\nbody\n" + end + "\n"
+                valid = block * count
+                invalid = (
+                    ("absent", "authored history only\n"),
+                    ("missing begin", valid.replace(begin, "", 1)),
+                    ("missing end", valid.replace(end, "", 1)),
+                    ("reversed", end + "\nbody\n" + begin + "\n" + block * (count - 1)),
+                    ("nested", valid.replace(begin, begin + "\n" + begin, 1)),
+                    ("extra region", valid + block),
+                    ("unknown owner", valid.replace("owner sync_baseline.py", "owner another_tool.py", 1)),
+                    ("extra unknown owner", valid + block.replace("owner sync_baseline.py", "owner another_tool.py")),
+                    ("malformed begin", valid.replace("BEGIN GENERATED:", "BEGIN GENERATED :", 1)),
+                    ("malformed end", valid.replace(end, "<!-- END GENERATED --", 1)),
+                    ("inline begin", valid.replace(begin, "authored " + begin, 1)),
+                    ("inline end", valid.replace(end, end + " authored", 1)),
+                    ("empty", valid.replace("\nbody\n", "\n", 1)),
+                    ("whitespace only", valid.replace("\nbody\n", "\n \t\n", 1)),
+                )
+                for label, malformed in invalid:
+                    self.assertTrue(rejects_region(lambda: sb.baseline_regions(relative, malformed)),
+                          f"{relative}: {label} marker layout is rejected")
+                    with patch.object(sb, "REPO_ROOT", root):
+                        self.assertTrue(rejects_region(lambda: sb.rewrite_text(root / relative, malformed, baseline)),
+                              f"{relative}: {label} cannot reach an archive rewrite")
+
+                bad_archives = [(label, value.encode("utf-8")) for label, value in invalid]
+                bad_archives += [("missing file", None), ("invalid UTF-8", valid.encode("utf-8") + b"\xff")]
+                for label, bad_bytes in bad_archives:
+                    for argv in ([], ["--check"]):
+                        for other in archives:
+                            (root / other).write_bytes(fixture(other)[0].encode("utf-8"))
+                        path = root / relative
+                        if bad_bytes is None:
+                            path.unlink()
+                        else:
+                            path.write_bytes(bad_bytes)
+                        (root / "README.md").write_bytes(ordinary[0][1].encode("utf-8"))
+                        before = {p.relative_to(root).as_posix(): p.read_bytes()
+                                  for p in root.rglob("*") if p.is_file()}
+                        result, calls, output = main_probe(root, argv)
+                        mode = "check" if argv else "write"
+                        self.assertTrue(result == 2, f"{relative} {label} {mode}: main fails closed with exit 2")
+                        self.assertTrue(not any(call.called for call in calls.values()),
+                              f"{relative} {label} {mode}: preflight runs before all proof, count, sync, and child calls")
+                        self.assertTrue(relative in output,
+                              f"{relative} {label} {mode}: captured diagnostics identify the invalid archive")
+                        after = {p.relative_to(root).as_posix(): p.read_bytes()
+                                 for p in root.rglob("*") if p.is_file()}
+                        self.assertTrue(after == before,
+                              f"{relative} {label} {mode}: no archive or ordinary document is written")
+
+            for relative in archives:
+                (root / relative).write_bytes(fixture(relative)[0].encode("utf-8"))
+            for argv in ([], ["--check"]):
+                result, calls, _output = main_probe(root, argv)
+                claim_reader = "read_claim_inventory" if argv else "rebuild_claim_matrix"
+                self.assertTrue(result == 0 and calls["parse_acceptance"].called and calls["count_source_modules"].called
+                      and calls["parse_coverage"].called and calls[claim_reader].called and calls["prepare_sync_one"].called,
+                      "valid ownership preflight permits the expected mocked main pipeline")
+                self.assertTrue(not calls["run_command"].called and not calls["subprocess.run"].called,
+                      "valid mocked pipeline launches no real command or subprocess")
+
+
+    def test_atomic_archive_write_failures_preserve_original_bytes(self):
+        from unittest.mock import patch
+
+        baseline = sb.Baseline(test_functions=172, assertions=1655, failures=0)
+        with tempfile.TemporaryDirectory(prefix="rss_baseline_write_failure_") as temp_root:
+            root = Path(temp_root)
+            with patch.object(sb, "REPO_ROOT", root):
+                for relative, count in sb.REGION_OWNED_DOCS.items():
+                    path = root / relative
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    block = (
+                        sb.GENERATED_BASELINE_BEGIN + "\r\n"
+                        "- **171 test functions / 1644 assertions / 0 failures**\n"
+                        + sb.GENERATED_BASELINE_END + "\r\n"
+                    )
+                    original = ("\ufeffAuthored café\n" + block * count + "Historical receipt without final newline").encode("utf-8")
+                    for failure in ("fsync", "replace"):
+                        with self.subTest(archive=relative, failure=failure):
+                            path.write_bytes(original)
+                            before = {p.relative_to(root).as_posix(): p.read_bytes()
+                                      for p in root.rglob("*") if p.is_file()}
+                            with patch.object(sb.os, failure, side_effect=OSError("injected write failure")) as failed_call:
+                                with self.assertRaises(OSError):
+                                    sb.sync_one(relative, baseline, check=False)
+                            self.assertEqual(failed_call.call_count, 1)
+                            self.assertEqual(path.read_bytes(), original,
+                                             "write failure must leave authored history and original live bytes intact")
+                            after = {p.relative_to(root).as_posix(): p.read_bytes()
+                                     for p in root.rglob("*") if p.is_file()}
+                            self.assertEqual(after, before,
+                                             "owned replacement temporary is removed without touching any other file")
+
+
+class MixedCurrentBaselineTests(unittest.TestCase):
+    def setUp(self):
+        self.baseline = sb.Baseline(172, 1655, 0, source_modules=25, coverage_percent=87.0,
+                                   claim_sections=60, claim_tags=171, claim_tests=171)
+
+    def seed(self, root, guide=None):
+        for relative, count in {"CHANGELOG.md": 1, "docs/roadmap/ACCEPTANCE_HISTORY.md": 2}.items():
+            path = root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text((GENERATED_BEGIN + "\n- **171 test functions / 1644 assertions / 0 failures**\n"
+                             + GENERATED_END + "\n") * count, encoding="utf-8")
+        path = root / "docs" / "TESTING.md"
+        path.write_bytes((guide if guide is not None else guide_fixture()[0]).encode("utf-8"))
+        (root / "README.md").write_bytes(b"- **171 test functions / 1644 assertions / 0 failures**\n")
+        (root / "preserved.bin").write_bytes(b"unrelated sentinel\x00")
+
+    def inventory(self):
+        # Main-pipeline tests mock static discovery and compare; the independent
+        # inventory suite owns schema/parser tests. Distinct counts are deliberate.
+        return {"summary": {
+            "registered_functions": 172, "pact_tagged_registered_proofs": 171,
+            "pact_tags": 171, "pact_sections": 60,
+            "non_pact_tagged_registered_proofs": 1, "mixed_proofs": 0,
+            "architecture_only_proofs": 1, "standalone_suites": 1,
+            "standalone_methods": 5,
+        }, "registered": ["tests/test_fixture.py::test_owned"], "source_hashes": {"fixture": "bound"}}
+
+    def invoke(self, root, args=(), *, record=None, inventory_error=None,
+               rebuild_error=None, acceptance=None, collected=None):
+        from contextlib import ExitStack, redirect_stderr, redirect_stdout
+        from copy import deepcopy
+        from io import StringIO
+        from unittest.mock import patch
+        inventory = self.inventory()
+        out, err = StringIO(), StringIO()
+        with ExitStack() as stack:
+            stack.enter_context(patch.object(sb, "REPO_ROOT", root))
+            stack.enter_context(patch.object(sb, "CURRENT_DOCS", ["README.md", "docs/TESTING.md"]))
+            calls = {}
+            mocks = {
+                "collect_inventory": deepcopy(inventory),
+                "parse_acceptance": acceptance or sb.Baseline(172, 1655, 0),
+                "count_source_modules": 25,
+                "parse_coverage": (87.0, {}),
+                "rebuild_claim_matrix": (60, 171, 171),
+                "read_claim_inventory": deepcopy(record if record is not None else inventory),
+            }
+            for name, value in mocks.items():
+                calls[name] = stack.enter_context(patch.object(sb, name, return_value=value))
+            if inventory_error is not None:
+                calls["collect_inventory"].side_effect = inventory_error
+            elif collected is not None:
+                calls["collect_inventory"].side_effect = collected
+            if rebuild_error is not None:
+                calls["rebuild_claim_matrix"].side_effect = rebuild_error
+            calls["compare"] = stack.enter_context(patch.object(sb, "compare_matrix_inventory",
+                side_effect=lambda left, right: [] if left == right else ["fixture identity or binding mismatch"]))
+            calls["publish"] = stack.enter_context(patch.object(sb, "publish_prepared", wraps=sb.publish_prepared))
+            calls["command"] = stack.enter_context(patch.object(sb, "run_command",
+                side_effect=AssertionError("unexpected command dispatch")))
+            calls["child"] = stack.enter_context(patch.object(sb.subprocess, "run",
+                side_effect=AssertionError("unexpected child dispatch")))
+            stack.enter_context(redirect_stdout(out))
+            stack.enter_context(redirect_stderr(err))
+            code = sb.main(list(args))
+        calls["command"].assert_not_called()
+        calls["child"].assert_not_called()
+        return code, calls, out.getvalue(), err.getvalue()
+
+    def files(self, root):
+        return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+    def test_mixed_current_rewrites_only_generated_and_preserves_history_bytes(self):
+        from unittest.mock import patch
+        self.assertEqual(tuple(sb.TESTING_HISTORICAL_IDS), HISTORY_IDS)
+        formats = (("LF", ("\n",), "", True), ("CRLF", ("\r\n",), "", True),
+                   ("mixed BOM", ("\n", "\r\n"), "\ufeff", False))
+        with tempfile.TemporaryDirectory(prefix="rss_testing_ownership_") as directory:
+            root = Path(directory)
+            self.seed(root)
+            path = root / "docs/TESTING.md"
+            with patch.object(sb, "REPO_ROOT", root):
+                for label, endings, bom, final in formats:
+                    with self.subTest(format=label):
+                        original, expected = guide_fixture(endings, bom, final)
+                        path.write_bytes(original.encode("utf-8"))
+                        spans = sb.testing_regions(original)
+                        self.assertEqual(len(spans.generated), 1)
+                        self.assertEqual(len(spans.historical), 12)
+                        result = sb.sync_one("docs/TESTING.md", self.baseline, True)
+                        self.assertEqual(result["status"], "stale")
+                        self.assertEqual(result["orphans"], [])
+                        self.assertEqual(path.read_bytes(), original.encode("utf-8"))
+                        result = sb.sync_one("docs/TESTING.md", self.baseline, False)
+                        self.assertEqual(result["status"], "updated")
+                        self.assertEqual(path.read_bytes(), expected.encode("utf-8"))
+                        current = sb.sync_one("docs/TESTING.md", self.baseline, True)
+                        self.assertEqual(current["status"], "ok")
+                        self.assertEqual(current["orphans"], [])
+                        self.assertEqual(sb.rewrite_text(path, expected, self.baseline), expected)
+
+    def test_guidance_orphans_keep_full_document_lines_and_block_single_write(self):
+        from unittest.mock import patch
+        breaks = "\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+        guidance = "Authored separators:" + breaks + "Still current: over 9,997 assertions."
+        original, _expected = guide_fixture(guidance=guidance)
+        expected_line = next(i for i, line in enumerate(original.splitlines(), 1) if "9,997" in line)
+        with tempfile.TemporaryDirectory(prefix="rss_testing_orphan_") as directory:
+            root = Path(directory)
+            self.seed(root, original)
+            before = self.files(root)
+            with patch.object(sb, "REPO_ROOT", root):
+                for check in (True, False):
+                    result = sb.sync_one("docs/TESTING.md", self.baseline, check)
+                    self.assertEqual(result["orphans"], [
+                        f"docs/TESTING.md:{expected_line}: Still current: over 9,997 assertions."])
+                    self.assertEqual(self.files(root), before)
+                valid, _expected = guide_fixture(guidance="Current measured 1655 assertions.")
+                path = root / "docs/TESTING.md"
+                path.write_bytes(valid.encode("utf-8"))
+                self.assertEqual(sb.sync_one("docs/TESTING.md", self.baseline, True)["orphans"], [])
+                changed = sb.Baseline(172, 1660, 0)
+                result = sb.sync_one("docs/TESTING.md", changed, False)
+                self.assertTrue(any("Current measured 1655 assertions" in line for line in result["orphans"]))
+                self.assertEqual(path.read_bytes(), valid.encode("utf-8"))
+
+    def invalid_guides(self):
+        original = guide_fixture()[0]
+        first = f"<!-- BEGIN HISTORICAL: {HISTORY_IDS[0]} · owner TESTING.md · do not synchronize -->"
+        ending = f"<!-- END HISTORICAL: {HISTORY_IDS[0]} -->"
+        start = original.index(first)
+        end = original.index(ending) + len(ending)
+        historical_block = original[start:end]
+        return (
+            ("missing", original.replace(historical_block, "")),
+            ("duplicate", original + "\n" + historical_block),
+            ("unknown", original.replace(HISTORY_IDS[0], "unknown-evidence")),
+            ("mismatched", original.replace(ending, f"<!-- END HISTORICAL: {HISTORY_IDS[1]} -->", 1)),
+            ("nested", original.replace(first, first + "\n" + GENERATED_BEGIN, 1)),
+            ("wrong owner", original.replace("owner TESTING.md", "owner other.md", 1)),
+            ("indented", original.replace(first, " " + first, 1)),
+            ("inline", original.replace(first, "text " + first, 1)),
+            ("empty", original.replace(historical_block, first + "\n \t\n" + ending)),
+            ("duplicate generated", original + "\n" + GENERATED_BEGIN + "\nbody\n" + GENERATED_END),
+            ("unterminated fence", original + "\n```text\n"),
+            ("hidden missing marker", original.replace(first, "```text\n" + first, 1)),
+            ("missing generated end", original.replace(GENERATED_END, "", 1)),
+            ("malformed generated", original.replace(GENERATED_BEGIN, GENERATED_BEGIN.replace("GENERATED:", "GENERATED :"), 1)),
+            ("inline end", original.replace(ending, ending + " suffix", 1)),
+        )
+
+    def test_testing_marker_grammar_and_fenced_examples(self):
+        original = guide_fixture()[0]
+        example = "~~~text\n" + GENERATED_BEGIN + "\nexample\n" + GENERATED_END + "\n~~~\n"
+        example += "````text\n<!-- BEGIN HISTORICAL: unknown · owner TESTING.md · do not synchronize -->\n```\n````\n"
+        self.assertEqual(len(sb.testing_regions(example + original).historical), 12)
+        for label, text in self.invalid_guides():
+            with self.subTest(case=label), self.assertRaisesRegex(sb.BaselineRegionError, "docs/TESTING.md"):
+                sb.testing_regions(text)
+
+    def test_invalid_testing_preflight_blocks_all_effects(self):
+        valid = guide_fixture()[0]
+        cases = (("absent file", None), ("invalid UTF-8", valid.encode("utf-8") + b"\xff")) + tuple(
+            (label, text.encode("utf-8")) for label, text in self.invalid_guides())
+        with tempfile.TemporaryDirectory(prefix="rss_testing_preflight_") as directory:
+            root = Path(directory)
+            for label, case in cases:
+                for args in ((), ("--check",)):
+                    self.seed(root)
+                    path = root / "docs/TESTING.md"
+                    if case is None:
+                        path.unlink()
+                    else:
+                        path.write_bytes(case)
+                    before = self.files(root)
+                    code, calls, _out, err = self.invoke(root, args)
+                    self.assertEqual(code, 2, (label, args))
+                    self.assertIn("docs/TESTING.md", err)
+                    for call in calls.values():
+                        call.assert_not_called()
+                    self.assertEqual(self.files(root), before)
+
+    def test_preparation_orphan_blocks_all_current_document_publication(self):
+        original, _expected = guide_fixture(guidance="We now promise 9,997 assertions.")
+        with tempfile.TemporaryDirectory(prefix="rss_testing_barrier_") as directory:
+            root = Path(directory)
+            self.seed(root, original)
+            before = self.files(root)
+            for args in ((), ("--check",)):
+                code, calls, out, _err = self.invoke(root, args)
+                self.assertEqual(code, 1)
+                self.assertIn("9,997 assertions", out)
+                calls["publish"].assert_not_called()
+                calls["parse_acceptance"].assert_called_once()
+                self.assertEqual(self.files(root), before)
+            self.seed(root)
+            code, calls, _out, err = self.invoke(root)
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(calls["publish"].call_count, 2)
+            self.assertIn(b"172 test functions / 1655 assertions", (root / "README.md").read_bytes())
+            self.assertEqual((root / "docs/TESTING.md").read_bytes(), guide_fixture()[1].encode("utf-8"))
+            code, _calls, _out, err = self.invoke(root, ("--check",))
+            self.assertEqual((code, err), (0, ""))
+
+    def test_accounting_compares_identity_and_execution_in_both_modes(self):
+        from copy import deepcopy
+        with tempfile.TemporaryDirectory(prefix="rss_sync_accounting_") as directory:
+            root = Path(directory)
+            self.seed(root)
+            code, _calls, _out, err = self.invoke(root)
+            self.assertEqual((code, err), (0, ""))
+            # 171 Pact-tagged proofs and 172 registrations is the valid control.
+            before = self.files(root)
+            changed = deepcopy(self.inventory())
+            changed["registered"] = ["tests/test_fixture.py::test_substituted"]
+            for args in ((), ("--check",)):
+                code, calls, _out, err = self.invoke(root, args, record=changed)
+                self.assertEqual(code, 1)
+                self.assertIn("claim matrix inventory is stale", err)
+                calls["publish"].assert_not_called()
+                self.assertEqual(self.files(root), before)
+                code, calls, _out, err = self.invoke(root, args, acceptance=sb.Baseline(171, 1655, 0))
+                self.assertEqual(code, 1)
+                self.assertIn("executed acceptance function count", err)
+                calls["parse_coverage"].assert_not_called()
+                calls["publish"].assert_not_called()
+                changed_binding = deepcopy(self.inventory())
+                changed_binding["source_hashes"]["fixture"] = "changed"
+                code, calls, _out, err = self.invoke(root, args,
+                    collected=[self.inventory(), changed_binding])
+                self.assertEqual(code, 1)
+                self.assertIn("changed during measurement", err)
+                calls["rebuild_claim_matrix"].assert_not_called()
+                calls["publish"].assert_not_called()
+                self.assertEqual(self.files(root), before)
+
+    def test_static_inventory_failure_precedes_proof_dispatch(self):
+        with tempfile.TemporaryDirectory(prefix="rss_sync_inventory_refusal_") as directory:
+            root = Path(directory)
+            self.seed(root)
+            before = self.files(root)
+            for args in ((), ("--check",), ("--no-claim",)):
+                code, calls, _out, err = self.invoke(root, args,
+                    inventory_error=sb.InventoryError("missing reviewed requirement"))
+                self.assertEqual(code, 1)
+                self.assertIn("missing reviewed requirement", err)
+                calls["parse_acceptance"].assert_not_called()
+                calls["parse_coverage"].assert_not_called()
+                calls["rebuild_claim_matrix"].assert_not_called()
+                calls["publish"].assert_not_called()
+                self.assertEqual(self.files(root), before)
+
+    def test_failed_matrix_rebuild_never_uses_old_file_or_stdout_summary(self):
+        import subprocess
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory(prefix="rss_sync_matrix_refusal_") as directory:
+            root = Path(directory)
+            self.seed(root)
+            script = root / "tools/crucible/build_claim_matrix.py"
+            script.parent.mkdir(parents=True)
+            script.write_text("# fixture entrypoint", encoding="utf-8")
+            matrix = root / "docs/claim_matrix.md"
+            matrix.write_text("60 distinct Pact sections referenced across 171 claim tags on 171 test functions", encoding="utf-8")
+            old = matrix.read_bytes()
+            with patch.object(sb, "REPO_ROOT", root), \
+                    patch.object(sb, "run_command", return_value=subprocess.CompletedProcess([], 1, "60 sections, 171 claims, 171 tests", "injected refusal")), \
+                    patch.object(sb, "parse_claim_matrix_from_file", side_effect=AssertionError("fallback forbidden")) as parsed:
+                with self.assertRaisesRegex(sb.InventoryError, "rebuild failed"):
+                    sb.rebuild_claim_matrix()
+                parsed.assert_not_called()
+                script.unlink()
+                with self.assertRaisesRegex(sb.InventoryError, "missing; no matrix fallback"):
+                    sb.rebuild_claim_matrix()
+                parsed.assert_not_called()
+            self.assertEqual(matrix.read_bytes(), old)
+            with patch.object(sb, "REPO_ROOT", root):
+                with self.assertRaises(sb.InventoryError):
+                    sb.parse_claim_matrix_from_file()
+            before = self.files(root)
+            code, calls, _out, err = self.invoke(root, rebuild_error=sb.InventoryError("generator failed"))
+            self.assertEqual(code, 1)
+            self.assertIn("generator failed", err)
+            calls["read_claim_inventory"].assert_not_called()
+            calls["publish"].assert_not_called()
+            self.assertEqual(self.files(root), before)
+
+    def test_generated_region_orphans_are_not_exempt(self):
+        from unittest.mock import patch
+        original = guide_fixture()[0].replace("```text\n", "We now ship 9,997 assertions.\n```text\n", 1)
+        with tempfile.TemporaryDirectory(prefix="rss_sync_current_orphan_") as directory:
+            root = Path(directory)
+            self.seed(root, original)
+            before = self.files(root)
+            with patch.object(sb, "REPO_ROOT", root):
+                result = sb.sync_one("docs/TESTING.md", self.baseline, False)
+            self.assertEqual(result["status"], "blocked")
+            self.assertEqual(len(result["orphans"]), 1)
+            self.assertIn("9,997 assertions", result["orphans"][0])
+            self.assertEqual(self.files(root), before)
+
+    def test_testing_owned_write_failures_preserve_original_bytes(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory(prefix="rss_sync_guide_write_failure_") as directory:
+            root = Path(directory)
+            self.seed(root, guide_fixture(("\r\n", "\n"), "\ufeff", False)[0])
+            before = self.files(root)
+            with patch.object(sb, "REPO_ROOT", root):
+                for operation in ("fsync", "replace"):
+                    with self.subTest(operation=operation), \
+                            patch.object(sb.os, operation, side_effect=OSError("publication failed")) as failing:
+                        with self.assertRaisesRegex(OSError, "publication failed"):
+                            sb.sync_one("docs/TESTING.md", self.baseline, False)
+                        self.assertEqual(failing.call_count, 1)
+                        self.assertEqual(self.files(root), before)
+
+
+if __name__ == "__main__":
+    unittest.main()

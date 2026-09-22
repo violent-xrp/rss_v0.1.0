@@ -24,10 +24,10 @@ This file is a routing layer for the public documentation. It is not a separate 
 - [COVERAGE_TRACKER.md](roadmap/COVERAGE_TRACKER.md) - synced module coverage detail and target history; not execution order.
 - `claim_matrix.md` - generated Pact-to-test claim traceability.
 - `pact_code_map.md` - generated code-to-Pact reference map.
-- `build_project_status.py` - generated public project-status snapshot and check.
+- `tools/crucible/build_project_status.py` - generated public project-status snapshot and check.
 - `../CLAIM_DISCIPLINE.md` - rules for keeping public claims tied to proof.
 - `../run_coverage.py` - coverage runner.
-- `sync_baseline.py` - public proof-number synchronization.
+- `tools/crucible/sync_baseline.py` - public proof-number synchronization.
 
 ## Governance Alignment
 
@@ -38,12 +38,14 @@ This file is a routing layer for the public documentation. It is not a separate 
 - `../THREAT_MODEL.md` - current threat boundaries and non-goals.
 - `ACTION_PLANE.md` - current in-process proposal/broker boundary, lifecycle guarantees and limits, and future contained execution.
 - `KERNEL_FINDINGS.md` - kernel finding evidence, consequences, and closure criteria; scheduling stays in ROADMAP.
+- [DATA_LIFECYCLE.md](DATA_LIFECYCLE.md) - what the kernel stores at runtime, what is guaranteed today, the open retention gap, and interim operator rules.
 
 ## History And Receipts
 
 - [CHANGELOG.md](../CHANGELOG.md) - change history with a generated current proof snapshot.
 - [ACCEPTANCE_HISTORY.md](roadmap/ACCEPTANCE_HISTORY.md) - dated verification receipts and proof-count history, with generated current baseline regions.
 - `roadmap/PHASE_LEDGER.md` - historical phases and relocated work records; not an execution queue.
+- [DOCUMENT_LIFECYCLE.md](DOCUMENT_LIFECYCLE.md) - document classes, the archive rule for dated evidence, and the sweep that closes a slice.
 
 ## Naming And Translation
 

@@ -8,14 +8,14 @@ This file preserves the count history and verification receipts that used to liv
 
 ## Current Baseline
 
-<!-- BEGIN GENERATED: baseline Â· owner sync_baseline.py Â· do not edit by hand -->
-- **181 test functions / 3013 assertions / 0 failures**
+<!-- BEGIN GENERATED: baseline · owner sync_baseline.py · do not edit by hand -->
+- **182 test functions / 3019 assertions / 0 failures**
 - **92.7% statement coverage**
 - **181 claims / 181 tests / 125 Pact sections**
 <!-- END GENERATED -->
 - Canonical runner: `python tests/test_all.py`
 - Coverage runner: `python run_coverage.py`
-- Claim matrix: `python docs/build_claim_matrix.py`
+- Claim matrix: `python tools/crucible/build_claim_matrix.py`
 
 ## Baseline History
 
@@ -333,9 +333,9 @@ All public-facing docs listed below were synced during the 2026-04-29 public-doc
 - `CHANGELOG.md`
 - `THREAT_MODEL.md`
 
-<!-- BEGIN GENERATED: baseline Â· owner sync_baseline.py Â· do not edit by hand -->
+<!-- BEGIN GENERATED: baseline · owner sync_baseline.py · do not edit by hand -->
 Current synced public numbers:
-- **181 / 3013 / 0**
+- **182 / 3019 / 0**
 - **92.7%** coverage
 - **181 claims / 181 tests / 125 Pact sections**
 <!-- END GENERATED -->
@@ -780,6 +780,61 @@ gates, demo/cold-verifier evidence and cross-family review of the accumulated
 Main-bound changes. Main reconciliation, promotion and push require exact
 separate approval; no other lane or next kernel slice is opened here.
 
+## 2026-09-12 BUILD-05 Promotion-Readiness Candidate
+
+The human controller authorized BUILD-05 after the reviewed DOCS-03 local
+checkpoint `4b54a3e`. This receipt records builder evidence and a bounded
+documentation candidate, not independent acceptance or permission to promote.
+
+- Local Main `28f2346` is already an ancestor of the checkpoint. The merge base
+  is Main itself: zero Main-only and fifteen Roots-only commits. Reconciliation
+  `1f5ea0e` already incorporated the Main history. No new merge or fetch ran;
+  this establishes local ancestry, not current remote state.
+- The checkpoint's accumulated Main-bound diff spans 45 files, with 4862 added
+  and 863 removed lines. It includes critical-consent bootstrap and alias
+  refusal, sequential broker revalidation and claim lifecycle, deterministic
+  adapter proof, build safeguards, and documentation/instruction reconciliation.
+  No Pact delta exists. Earlier slice reviews do not replace accumulated review.
+- Direct acceptance returned zero: 3013 passing assertions across 181 functions,
+  no failures, and zero unexpected urllib transport attempts. Direct coverage
+  returned zero at 92.7 percent, with 3885 statements and 282 missed; broker
+  coverage was 100.0 percent, runtime 89.0 and adapter 97.2. OATH remained 84.8.
+  The installed interpreter was Python 3.13.13 with SQLite 3.50.4 and coverage
+  7.13.5; no installation or cross-version claim is part of this evidence.
+- Both infrastructure suites passed: eleven coverage-launcher tests and two
+  archive-ownership tests. A fresh claim-matrix rendering matched the tracked
+  file after normalizing only its generated timestamp and print-added final
+  newline: 125 sections across 181 claims and 181 tests. No matrix was written.
+- The complete public-hygiene wrapper passed on the clean checkpoint: baseline,
+  contact, fidelity floor, reverse map, Project Status, resolver and both public
+  scans. Resolver had zero phantom and zero doc-structure findings. Direct
+  acceptance exit evidence and the fresh matrix comparison supplement the
+  wrapper's bounded parsing; a green wrapper is not a general semantic audit.
+- The offline demo reported PASS, checked against its machine-readable flags:
+  global questions 7 of 7, container questions 12 of 12, expected evidence 6 of 6
+  and 8 of 8, and 22 of 22 successful task IDs bound to TRACE. Refusal, isolation,
+  consent and Safe-Stop recovery flags passed. Export and cold counts agreed
+  at 195 events; standalone cold verification returned zero, recomputing all
+  events with none linkage-only. This is same-machine offline proof, not live
+  model usefulness, external execution, cross-machine anchoring or deployment proof.
+- All checkpoint files and the pre-existing root coverage data remained unchanged
+  through these runs. Disposable test roots were uniquely owned outside all
+  repositories and empty before removal. Demo data, artifacts and full command
+  outputs are retained as local review evidence, with locations in the ignored
+  handoff. There was no global temporary-file sweep or user-data deletion.
+- The readiness candidate corrects two current-document contradictions only:
+  Coverage Tracker no longer claims the every-module target is met, and Threat
+  Model distinguishes the subsequent KERNEL-02 fixes from the defects left by
+  claim-time revalidation alone. No generated measurement, source, test, Pact
+  text, old receipt or historical Coverage Note is changed. The coverage target
+  is not lowered or waived; its promotion significance needs human disposition.
+
+BUILD-05 remains blocked/unreviewed pending cross-family review of the accumulated
+Main-bound changes and these truth corrections. Final-candidate static/gate
+results are recorded in the handoff rather than assumed by this receipt.
+No BUILD-05 checkpoint, Main integration, push, tag, Lab refresh, Taproot update,
+or next kernel slice has been performed or authorized by this readiness record.
+
 ## 2026-09-13 BUILD-03 Documentation-Only Review Disposition
 
 The human controller accepted the independently reviewed documentation subset
@@ -940,17 +995,17 @@ remain open. A review PASS would not itself authorize those later actions.
 
 ## 2026-09-14 BUILD-03 Correction Review and Wording Disposition
 
-The human controller relayed CL's cross-family PASS for CX's F1-F8 correction,
+The human controller relayed the independent reviewer's cross-family PASS for the builder's F1-F8 correction,
 with two nonblocking Low wording findings, then authorized documentation-only
-L1/L2 corrections and recording that scoped PASS. CL's review covered the named
+L1/L2 corrections and recording that scoped PASS. The independent review covered the named
 correction, not full BUILD-03 acceptance, a checkpoint, Main integration or release.
 The reviewed code and tests are unchanged by this disposition.
 
-CL reported static review of the selector, tests, relevant generator/resolver
+The independent reviewer reported static review of the selector, tests, relevant generator/resolver
 callers and changed documentation, plus read-only provenance, snapshot, diff and
-preservation checks. CL did not execute the fixture tests or generators. The two
+preservation checks. The independent reviewer did not execute the fixture tests or generators. The two
 23-test runs remain recorded builder evidence, not independently reproduced
-execution. CL did not independently reproduce the earlier SITE subtraction claim
+execution. The independent reviewer did not independently reproduce the earlier SITE subtraction claim
 or the earlier review's failure/error split.
 
 Qualifications to the preceding F1-F8 receipt; the entire prior 65,910 bytes of
@@ -972,7 +1027,7 @@ history are preserved:
 
 The original review packet, manifests, snapshots, logs and receipt bytes remain
 unchanged. The current documentation and handoff carry these qualifications;
-the frozen packet continues to describe the bytes CL reviewed. CL's PASS applies
+the frozen packet continues to describe the reviewed bytes. The independent PASS applies
 to that reviewed correction. These human-authorized wording updates have not
 received a further independent review.
 
@@ -1003,11 +1058,11 @@ and other queue changes remain working-tree changes. The earlier uncommitted
 BUILD-05 receipt is likewise excluded from this commit and preserved in place.
 THREAT_MODEL, COVERAGE_TRACKER and protected evidence remain outside the commit.
 
-CL's cross-family PASS covers the F1-F8 correction. Human-authorized L1/L2
+The independent cross-family PASS covers the F1-F8 correction. Human-authorized L1/L2
 wording qualifications and checkpoint bookkeeping are recorded separately from
 that review; they do not claim another independent review. The two 23-test runs
 with no skips, including the selected PowerShell case, remain earlier builder
-evidence. CL reviewed the records without running those tests.
+evidence. The independent reviewer reviewed the records without running those tests.
 
 Checkpoint validation is limited to staged-content attribution, syntax/inventory
 inspection without importing RSS, whitespace checks and hash/Git preservation.
@@ -1400,8 +1455,8 @@ DOCS-04 stay open; the next work returns to DOCS-04 separation design. F3 remain
 deferred; SITE-01 and BUILD-05 keep their holds.
 ## 2026-09-19 DOCS-04 S2 Demo Extract Local Checkpoint
 
-The human accepted the independent CL PASS on the corrected S2 demo-extract
-candidate (pass-2; Lo-1–3 cleanup CR-approved) and authorized this bounded local
+The human accepted the independent cross-family PASS on the corrected S2 demo-extract
+candidate (pass-2; Lo-1–3 cleanup human-approved) and authorized this bounded local
 checkpoint and receipt. 
 eference_pack lives under src/rss_demo/; Kernel must
 not import demo. Coverage regex accepts src/(rss|rss_demo)/…. Walk-count
@@ -1428,8 +1483,8 @@ a push, a tag, Lab sync, or S3. No Main merge or remote update is authorized her
 
 ## 2026-09-18 DOCS-04 S1 Harness Purity Local Checkpoint
 
-The human accepted the independent CL PASS on the corrected S1 harness-purity
-candidate (HOLD findings F1-F4 cleared, then N1-N4 cleanup CR-approved) and
+The human accepted the independent cross-family PASS on the corrected S1 harness-purity
+candidate (HOLD findings F1-F4 cleared, then N1-N4 cleanup human-approved) and
 authorized this bounded local checkpoint and receipt. Crucible `proof_support`
 remains stdlib-only; tooling proofs import runners from `proof_support` only;
 `test_support` stays the Kernel-fixture facade. Two static AST boundary proofs
@@ -1459,3 +1514,42 @@ was preserved outside this commit.
 Parent HEAD was `33aa5db36e1aa04b050437b1634e56dd4c7e9f42`. This checkpoint is local only: no Main merge,
 push, tag, Lab sync, S2+, SITE-01 or BUILD-05.
 
+
+## 2026-09-22 DOCS-04 S3a Crucible Tooling and Accounting Local Checkpoint
+
+This local Roots checkpoint records the reviewed S3a hard cut and its N2
+accounting/history corrections. Development generators now live under
+tools/crucible/, infrastructure proofs under tests/crucible/, with no old
+docs/ generator shims. The two remaining standalone suites in docs/ are a
+separate, next design slice.
+
+The execution registry remains the authority for registered proofs. A shared
+inventory and requirement catalog reconcile Pact-tagged, architecture and
+standalone categories without requiring their totals to be equal or additive.
+Current TESTING content has explicit generated/history ownership; its twelve
+historical bodies are byte-preserved.
+
+The pre-checkpoint live Roots integration recorded acceptance **182 / 3019 / 0**,
+coverage **92.7%**, **25 tracked Kernel modules**, **125 Pact sections**,
+**181 Pact tags / 181 Pact-tagged proofs**, one architecture-only registered
+proof, and seven standalone classes declaring 130 methods. The standalone
+declaration count is not a new live execution result: the latest suite execution
+belongs to the earlier owned-copy implementation evidence. Coverage includes
+both rss and rss_demo; the module count describes src/rss only.
+
+The first live sync write refused CURRENT_DOCS publication on authored orphan
+wording after rebuilding the claim matrix. Its failed record is retained.
+After the bounded wording correction, sync write/check, reverse-map
+write/check, normal Project Status generation and the full public hygiene gate
+passed. Publication remains per-file, not a cross-file transaction.
+
+Scoped independent static review returned PASS for the implementation,
+clarifications and live integration. The final review's nonblocking raw-diff
+presentation finding is addressed by an additional CRLF-normalized comparison
+and separate exact line-ending records; original manifests, snapshots and raw
+diffs are unchanged. No line-ending writer policy changed.
+
+This checkpoint completes S3a's local landing boundary, not DOCS-04 as a whole.
+The next design is migration of the two remaining standalone suites, followed
+separately by integration-proof redesign. Main integration, remote publication,
+later implementations and release remain outside this receipt.

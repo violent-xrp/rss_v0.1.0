@@ -1,0 +1,1825 @@
+{
+  "schema_version": 1,
+  "requirements": {
+    "DOCS-04::kernel-without-demo-imports": {
+      "kind": "architecture",
+      "component_scope": [
+        "kernel",
+        "operator-demo"
+      ],
+      "owner": "docs/TESTING.md#2026-09-18-docs-04-s2-demo-extraction-boundary",
+      "statement": "Kernel bootstrap and the inspected rss-module walk do not hard-import rss_demo; optional swallowed imports remain outside the proof."
+    },
+    "DOCS-04::proof-support-boundaries": {
+      "kind": "architecture",
+      "component_scope": [
+        "crucible",
+        "kernel",
+        "operator-demo"
+      ],
+      "owner": "docs/TESTING.md#test-layout",
+      "statement": "Shared proof support stays Kernel-free; counter isolation, runner guards, facade aliases and explicit demo bindings retain their documented contracts."
+    },
+    "BUILD-01::coverage-launcher-ownership": {
+      "kind": "development",
+      "component_scope": [
+        "crucible"
+      ],
+      "owner": "docs/TESTING.md#build-01--coverage-ownership-and-failure-propagation",
+      "statement": "Coverage launcher refuses occupied runtime paths, owns temporary output, preserves unrelated artifacts, and propagates child and cleanup failures."
+    },
+    "BUILD-03::input-and-output-contracts": {
+      "kind": "development",
+      "component_scope": [
+        "crucible"
+      ],
+      "owner": "docs/SIGIL_CRUCIBLE.md#standalone-proof-identities-and-subjects",
+      "statement": "Identified infrastructure methods prove tracked input selection, resolver and generator CLI boundaries, and reverse-map output preservation within their stated fixture limits."
+    },
+    "BUILD-03::reverse-status-classification": {
+      "kind": "development",
+      "component_scope": [
+        "crucible"
+      ],
+      "owner": "docs/TESTING.md#build-03-reverse-map-status-classification",
+      "statement": "Reverse-map status distinguishes exact freshness messages from operational failure and renders the resulting state consistently."
+    },
+    "BUILD-04::baseline-evidence-ownership": {
+      "kind": "development",
+      "component_scope": [
+        "crucible"
+      ],
+      "owner": "docs/TESTING.md#docs-04-s3a-accounting-and-history-validation-design",
+      "statement": "Baseline publication preserves authored historical bytes, validates ownership and current claims before publication, and reconciles proof accounting."
+    },
+    "DOCS-04::static-proof-accounting": {
+      "kind": "architecture",
+      "component_scope": [
+        "crucible"
+      ],
+      "owner": "docs/SIGIL_CRUCIBLE.md#docs-04-s3a-proof-accounting-and-evidence-ownership-design",
+      "statement": "Static proof inventory resolves the single execution registry and exactly reconciles reviewed Pact and architecture requirements, standalone methods and generated bindings without importing proofs."
+    }
+  },
+  "registered": {
+    "tests/test_action_plane.py::test_action_plane_broker_gates": {
+      "pact_claims": [
+        [
+          "§0.5",
+          "§0.9",
+          "§2.3",
+          "§3.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_action_plane.py::test_action_plane_capability_lease": {
+      "pact_claims": [
+        [
+          "§0.5",
+          "§3.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_action_plane.py::test_action_plane_claim_lifecycle": {
+      "pact_claims": [
+        [
+          "§0.8.3",
+          "§3.2.3",
+          "§6.4.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_action_plane.py::test_action_plane_claim_revalidation": {
+      "pact_claims": [
+        [
+          "§0.9.1",
+          "§1.6.2",
+          "§1.6.6",
+          "§2.8.1",
+          "§3.2.3",
+          "§3.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_action_plane.py::test_action_plane_event_codes_registered": {
+      "pact_claims": [
+        [
+          "§6.6.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_action_plane.py::test_action_plane_proposal_binding": {
+      "pact_claims": [
+        [
+          "§3.3",
+          "§6.3.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_action_plane.py::test_action_plane_result_import_and_replay": {
+      "pact_claims": [
+        [
+          "§3.3",
+          "§4.3.4",
+          "§6.6.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_adversarial_audit_tamper": {
+      "pact_claims": [
+        [
+          "§6.11"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_adversarial_cross_container": {
+      "pact_claims": [
+        [
+          "§5.1.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_adversarial_ingress": {
+      "pact_claims": [
+        [
+          "§5.1",
+          "§5.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_adversarial_malformed_inputs": {
+      "pact_claims": [
+        [
+          "§3.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_adversarial_policy_confusion": {
+      "pact_claims": [
+        [
+          "§4.5",
+          "§5.7.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_adversarial_scope_escalation": {
+      "pact_claims": [
+        [
+          "§2.8.1",
+          "§4.5.7",
+          "§5.3.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_c_phase_regression_battery": {
+      "pact_claims": [
+        [
+          "§0.5.4",
+          "§5.3.3",
+          "§6.10.6",
+          "§6.3.3",
+          "§6.6.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_domain_pack_equivalence": {
+      "pact_claims": [
+        [
+          "§2.1",
+          "§4.7"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_exception_context_leak": {
+      "pact_claims": [
+        [
+          "§5.1.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_idempotence_replay": {
+      "pact_claims": [
+        [
+          "§0.5",
+          "§6.11.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_instructional_override": {
+      "pact_claims": [
+        [
+          "§4.2.3",
+          "§4.7.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_phase_e_regression_battery": {
+      "pact_claims": [
+        [
+          "§1.6.2",
+          "§4.4.1",
+          "§6.7.5",
+          "§6.9.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_probe_indirect_prompt_injection_stays_data_not_authority": {
+      "pact_claims": [
+        [
+          "§3.7",
+          "§4.5",
+          "§4.7.6",
+          "§5.7.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_probe_pav_still_excludes_redline_via_list_hub": {
+      "pact_claims": [
+        [
+          "§4.7.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_probe_redline_not_leaked_via_search_surfaces": {
+      "pact_claims": [
+        [
+          "§4.7.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_probe_rune_resists_normalization_bypass": {
+      "pact_claims": [
+        [
+          "§2.1.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_probe_untrusted_import_hash_binding": {
+      "pact_claims": [
+        [
+          "§4.3.4",
+          "§6.3.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_scenario_high_liability_flow": {
+      "pact_claims": [
+        [
+          "§0.5",
+          "§1.4",
+          "§4.7"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_adversarial_scenarios.py::test_scenario_tamper_recovery": {
+      "pact_claims": [
+        [
+          "§0.5",
+          "§6.11.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_pact_canon_export.py::test_pact_canon_export_cli_defaults_to_dry_run": {
+      "pact_claims": [
+        [
+          "§7.11.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_pact_canon_export.py::test_pact_canon_export_dry_run_refuses_unsafe_paths": {
+      "pact_claims": [
+        [
+          "§7.11.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_pact_canon_export.py::test_pact_canon_export_first_canon_requires_explicit_base_hash": {
+      "pact_claims": [
+        [
+          "§7.11.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_pact_canon_export.py::test_pact_canon_export_write_requires_t0_and_syncs_drift": {
+      "pact_claims": [
+        [
+          "§7.11.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_a1_boot_verification_catches_persisted_tamper": {
+      "pact_claims": [
+        [
+          "§6.11.3",
+          "§6.3.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_a1_export_from_db_emits_chain_valid": {
+      "pact_claims": [
+        [
+          "§6.10"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_a1_historical_trace_chain_loaded_on_restart": {
+      "pact_claims": [
+        [
+          "§6.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_a1_post_llm_scan_covers_archive_and_ledger": {
+      "pact_claims": [
+        [
+          "§3.7.7",
+          "§4.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_a1_restore_false_boot_continues_persisted_trace_chain": {
+      "pact_claims": [
+        [
+          "§6.11.4",
+          "§6.3.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_a1_ttl_enforcement_in_stage_4": {
+      "pact_claims": [
+        [
+          "§3.3.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_a1_unified_container_filter": {
+      "pact_claims": [
+        [
+          "§5.8.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_audit_log": {
+      "pact_claims": [
+        [
+          "§6.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_event_code_taxonomy": {
+      "pact_claims": [
+        [
+          "§3.4.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_f4_event_categorization": {
+      "pact_claims": [
+        [
+          "§6.6.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_f4_event_code_registry": {
+      "pact_claims": [
+        [
+          "§6.6.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_f4_export_includes_summary": {
+      "pact_claims": [
+        [
+          "§6.10",
+          "§6.6.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_pact_canon_drift_detector_cli_outputs": {
+      "pact_claims": [
+        [
+          "§7.11.1",
+          "§7.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_pact_canon_drift_detector_compares_latest_records": {
+      "pact_claims": [
+        [
+          "§7.11.1",
+          "§7.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_pact_canon_drift_detector_helpers_and_db_edges": {
+      "pact_claims": [
+        [
+          "§7.11.1",
+          "§7.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_pact_canon_drift_detector_no_canon": {
+      "pact_claims": [
+        [
+          "§7.11.1",
+          "§7.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_probe_chain_catches_duplicate_content_tamper": {
+      "pact_claims": [
+        [
+          "§2.7",
+          "§6.3.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_probe_container_filter_prefix_boundary": {
+      "pact_claims": [
+        [
+          "§5.8.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_probe_hash_envelope_version_marker_present": {
+      "pact_claims": [
+        [
+          "§6.3.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_probe_safe_stop_recovery_ceremony": {
+      "pact_claims": [
+        [
+          "§0.5",
+          "§6.11.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_ratified_amendment_atomicity": {
+      "pact_claims": [
+        [
+          "§6.5.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_s6_boot_chain_detects_tampering": {
+      "pact_claims": [
+        [
+          "§6.11.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_s6_boot_chain_verification": {
+      "pact_claims": [
+        [
+          "§6.3.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_s6_bootstrap_event_sequence": {
+      "pact_claims": [
+        [
+          "§6.3.5",
+          "§6.7.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_s6_chain_hash_migration_scaffold": {
+      "pact_claims": [
+        [
+          "§6.3.6",
+          "§6.8.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_s6_cold_verifier": {
+      "pact_claims": [
+        [
+          "§6.11.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_s6_event_codes_registered": {
+      "pact_claims": [
+        [
+          "§6.6.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_s6_schema_migrated_event": {
+      "pact_claims": [
+        [
+          "§6.8.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_s6_schema_version_tracking": {
+      "pact_claims": [
+        [
+          "§6.7.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_safe_stop_persistent": {
+      "pact_claims": [
+        [
+          "§0.5",
+          "§0.5.2",
+          "§0.5.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_trace_chain_survives_concurrent_governed_writes": {
+      "pact_claims": [
+        [
+          "§6.3.6",
+          "§6.5.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_trace_export": {
+      "pact_claims": [
+        [
+          "§0.5",
+          "§6.10"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_trace_export_additional_proof": {
+      "pact_claims": [
+        [
+          "§4.7.6",
+          "§5.8.3",
+          "§6.10"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_trace_export_cold_container_redline_sanitization": {
+      "pact_claims": [
+        [
+          "§4.7.6",
+          "§6.10.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_trace_export_extended_edges": {
+      "pact_claims": [
+        [
+          "§5.8.3",
+          "§6.10.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_trace_export_sanitizer_failure_fails_closed": {
+      "pact_claims": [
+        [
+          "§6.10.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_trace_export_token_boundary_sanitization": {
+      "pact_claims": [
+        [
+          "§4.7.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_trace_seat": {
+      "pact_claims": [
+        [
+          "§0.3",
+          "§0.7.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_trace_verify_additional_proof": {
+      "pact_claims": [
+        [
+          "§0.5",
+          "§6.11.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_trace_verify_cli_error_classification": {
+      "pact_claims": [
+        [
+          "§6.11.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_trace_verify_human_report_branches": {
+      "pact_claims": [
+        [
+          "§6.11.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_trace_verify_registry_load_failure_is_nonfatal": {
+      "pact_claims": [
+        [
+          "§6.11.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_v2_envelope_recomputation_detects_metadata_tamper": {
+      "pact_claims": [
+        [
+          "§6.3.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_v2_mixed_chain_migration_and_roundtrip": {
+      "pact_claims": [
+        [
+          "§6.8.1",
+          "§6.8.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_audit_trace.py::test_v2_runtime_cold_verifier_hash_parity": {
+      "pact_claims": [
+        [
+          "§6.3.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_cli.py::test_cli_smoke_tests_treat_ambiguous_as_expected_classification": {
+      "pact_claims": [
+        [
+          "§3.8"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_cli.py::test_cli_vocabulary_commands_require_t0_command": {
+      "pact_claims": [
+        [
+          "§0.4.1",
+          "§2.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_bootstrap_refuses_invalid_critical_consent": {
+      "pact_claims": [
+        [
+          "§0.5.6",
+          "§0.9",
+          "§6.9.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_bootstrap_requires_genesis_before_authority": {
+      "pact_claims": [
+        [
+          "§0.2.1",
+          "§0.5.3",
+          "§0.5.5",
+          "§0.5.6",
+          "§6.9.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_clear_safe_stop_idempotence": {
+      "pact_claims": [
+        [
+          "§0.5.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_config_driven_verbs": {
+      "pact_claims": [
+        [
+          "§3.1.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_configurable_llm_timeout": {
+      "pact_claims": [
+        [
+          "§3.7.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_constitution": {
+      "pact_claims": [
+        [
+          "§0.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_constitution_load_constitution": {
+      "pact_claims": [
+        [
+          "§0.2",
+          "§0.2.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_default_genesis_binding_live_verify_and_recovery": {
+      "pact_claims": [
+        [
+          "§0.2.1",
+          "§0.5.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_genesis_blocking": {
+      "pact_claims": [
+        [
+          "§0.2.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_llm": {
+      "pact_claims": [
+        [
+          "§3.7"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_llm_availability_timeout_is_config_driven": {
+      "pact_claims": [
+        [
+          "§3.7.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_llm_response_validation": {
+      "pact_claims": [
+        [
+          "§3.7.7"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_pipeline_stage_tracking": {
+      "pact_claims": [
+        [
+          "§3.3.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_pre_seal_drift_check": {
+      "pact_claims": [
+        [
+          "§0.7.3",
+          "§0.8.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_runtime": {
+      "pact_claims": [
+        [
+          "§3.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_runtime_default_term_pack_is_config_driven": {
+      "pact_claims": [
+        [
+          "§0.1",
+          "§2.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_safe_stop_clear_atomicity": {
+      "pact_claims": [
+        [
+          "§0.5.2",
+          "§0.8.3",
+          "§6.4.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_safe_stop_inflight": {
+      "pact_claims": [
+        [
+          "§3.4.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_safe_stop_recovery_surface": {
+      "pact_claims": [
+        [
+          "§0.5.4",
+          "§0.5.6",
+          "§0.8.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_state_machine": {
+      "pact_claims": [
+        [
+          "§3.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_t0_authorization_seam": {
+      "pact_claims": [
+        [
+          "§0.1.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_ward_hook_enforcement": {
+      "pact_claims": [
+        [
+          "§1.2.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_core_runtime.py::test_write_ahead_guarantee": {
+      "pact_claims": [
+        [
+          "§0.8.3",
+          "§6.4.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_demo_reference_pack.py::test_demo_world_seed_and_container_isolation": {
+      "pact_claims": [
+        [
+          "§4.1",
+          "§5.1",
+          "§5.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_demo_reference_pack.py::test_genesis_binding_and_offline_fallback": {
+      "pact_claims": [
+        [
+          "§0.1",
+          "§0.2.1",
+          "§3.7"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_demo_reference_pack.py::test_kernel_runtime_import_does_not_load_rss_demo": {
+      "pact_claims": [],
+      "requirements": [
+        "DOCS-04::kernel-without-demo-imports"
+      ]
+    },
+    "tests/test_demo_reference_pack.py::test_phase_g_demo_suite_operator_flow": {
+      "pact_claims": [
+        [
+          "§0.5",
+          "§3.7",
+          "§4.7",
+          "§5.1",
+          "§6.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_docs_tooling.py::test_claim_fidelity_floor_catches_vacuous_and_unanchored_claims": {
+      "pact_claims": [
+        [
+          "§0.7.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_docs_tooling.py::test_orphan_number_guard_flags_unrecognized_stale_counts": {
+      "pact_claims": [
+        [
+          "§0.7.3",
+          "§6.11"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_docs_tooling.py::test_project_status_generator_renders_bounded_public_status_view": {
+      "pact_claims": [
+        [
+          "§0.7.3",
+          "§6.11.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_docs_tooling.py::test_reverse_pact_code_map_generator_parses_pact_heading_variants": {
+      "pact_claims": [
+        [
+          "§0.7.3",
+          "§6.11.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_anti_trojan": {
+      "pact_claims": [
+        [
+          "§2.3",
+          "§2.3.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_anti_trojan_runtime": {
+      "pact_claims": [
+        [
+          "§2.2",
+          "§2.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_classification_order": {
+      "pact_claims": [
+        [
+          "§2.8.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_compound_detection": {
+      "pact_claims": [
+        [
+          "§2.8.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_contextual_reinjection": {
+      "pact_claims": [
+        [
+          "§2.3",
+          "§2.9"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_cycle": {
+      "pact_claims": [
+        [
+          "§1.9"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_cycle_extended_edges": {
+      "pact_claims": [
+        [
+          "§1.9"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_cycle_per_domain_load_metrics": {
+      "pact_claims": [
+        [
+          "§1.7.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_execution_word_boundary_hardening": {
+      "pact_claims": [
+        [
+          "§3.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_meaning_law": {
+      "pact_claims": [
+        [
+          "§2.1",
+          "§2.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_oath": {
+      "pact_claims": [
+        [
+          "§1.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_oath_additional_proof": {
+      "pact_claims": [
+        [
+          "§0.9",
+          "§1.4",
+          "§6.9.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_oath_denied_consent_survives_restart": {
+      "pact_claims": [
+        [
+          "§0.9",
+          "§6.9.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_oath_extended_edges": {
+      "pact_claims": [
+        [
+          "§1.4",
+          "§3.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_oath_input_normalization_and_handle_edges": {
+      "pact_claims": [
+        [
+          "§1.4",
+          "§3.4.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_redline_suppression": {
+      "pact_claims": [
+        [
+          "§2.10.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_s7_amendment_ceremony": {
+      "pact_claims": [
+        [
+          "§7.2",
+          "§7.3",
+          "§7.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_s7_amendment_persistence_roundtrip": {
+      "pact_claims": [
+        [
+          "§6.9.1",
+          "§7.11.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_scope": {
+      "pact_claims": [
+        [
+          "§1.3",
+          "§4.5.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_scribe": {
+      "pact_claims": [
+        [
+          "§1.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_scribe_extended_edges": {
+      "pact_claims": [
+        [
+          "§1.6",
+          "§1.7"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_seal": {
+      "pact_claims": [
+        [
+          "§1.8"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_seal_ceremony_additional_proof": {
+      "pact_claims": [
+        [
+          "§1.8",
+          "§5.7"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_seal_extended_edges": {
+      "pact_claims": [
+        [
+          "§1.8",
+          "§5.7"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_seal_review_attestation": {
+      "pact_claims": [
+        [
+          "§1.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_synonym_removal": {
+      "pact_claims": [
+        [
+          "§2.4.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_vocabulary_management": {
+      "pact_claims": [
+        [
+          "§2.4",
+          "§2.4.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_ward": {
+      "pact_claims": [
+        [
+          "§1.1.2",
+          "§1.2",
+          "§1.2.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_governance_seats.py::test_word_boundary": {
+      "pact_claims": [
+        [
+          "§2.1.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_a1_consent_persistence_roundtrip": {
+      "pact_claims": [
+        [
+          "§1.4",
+          "§6.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_archive_entry_returns_hub_entry": {
+      "pact_claims": [
+        [
+          "§4.3.4",
+          "§4.4.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_f2_container_entry_id_stability": {
+      "pact_claims": [
+        [
+          "§5.2.1",
+          "§6.9.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_f2_entry_id_stability": {
+      "pact_claims": [
+        [
+          "§6.5",
+          "§6.9.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_hubs": {
+      "pact_claims": [
+        [
+          "§4.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_pav": {
+      "pact_claims": [
+        [
+          "§4.2.3",
+          "§4.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_pav_skipped_source_visibility": {
+      "pact_claims": [
+        [
+          "§4.6.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_persistence": {
+      "pact_claims": [
+        [
+          "§6.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_persistence_roundtrip": {
+      "pact_claims": [
+        [
+          "§6.2",
+          "§6.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_restore_skipped_records_are_visible": {
+      "pact_claims": [
+        [
+          "§6.9.7"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_s0_8_4_governed_state_bootstrap_roundtrip": {
+      "pact_claims": [
+        [
+          "§0.8.4",
+          "§6.9.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_s4_archival_original_hub": {
+      "pact_claims": [
+        [
+          "§4.4.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_s4_governed_search": {
+      "pact_claims": [
+        [
+          "§4.5.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_s4_hard_purge": {
+      "pact_claims": [
+        [
+          "§4.4.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_s4_hub_provenance": {
+      "pact_claims": [
+        [
+          "§4.3.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_s4_ledger_pav_exclusion": {
+      "pact_claims": [
+        [
+          "§4.6.7"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_s4_pav_hub_audit": {
+      "pact_claims": [
+        [
+          "§4.6.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_s4_persistence_roundtrip": {
+      "pact_claims": [
+        [
+          "§4.4.3",
+          "§4.4.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_s4_personal_scope_guard": {
+      "pact_claims": [
+        [
+          "§4.2.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_s4_pipeline_integration": {
+      "pact_claims": [
+        [
+          "§4.2.3",
+          "§4.5.3",
+          "§4.5.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_s4_provenance_persistence": {
+      "pact_claims": [
+        [
+          "§4.3.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_s4_redline_declassification": {
+      "pact_claims": [
+        [
+          "§4.7.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_s4_scope_container_id": {
+      "pact_claims": [
+        [
+          "§4.5.4"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_s4_scope_hub_validation": {
+      "pact_claims": [
+        [
+          "§4.5.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_hubs_persistence.py::test_s4_scope_immutability": {
+      "pact_claims": [
+        [
+          "§4.5.7"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_phase_d_regression_battery": {
+      "pact_claims": [
+        [
+          "§0.8.3",
+          "§5.4.1",
+          "§5.6",
+          "§6.9.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_phase_e5_contextvar_isolation": {
+      "pact_claims": [
+        [
+          "§5.1.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_s5_can_call_advisors": {
+      "pact_claims": [
+        [
+          "§5.4.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_s5_consent_scoping": {
+      "pact_claims": [
+        [
+          "§5.7.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_s5_container_isolation": {
+      "pact_claims": [
+        [
+          "§5.1.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_s5_container_persistence": {
+      "pact_claims": [
+        [
+          "§5.2.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_s5_destroyed_inaccessibility": {
+      "pact_claims": [
+        [
+          "§5.2.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_s5_lifecycle_logging": {
+      "pact_claims": [
+        [
+          "§5.2.6"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_s5_lifecycle_provenance": {
+      "pact_claims": [
+        [
+          "§5.2.7"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_s5_lifecycle_transitions": {
+      "pact_claims": [
+        [
+          "§5.2.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_s5_profile_immutability": {
+      "pact_claims": [
+        [
+          "§5.3.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_s5_restored_active_profile_remains_immutable": {
+      "pact_claims": [
+        [
+          "§5.2.1",
+          "§5.3.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_s5_s4_rules_in_containers": {
+      "pact_claims": [
+        [
+          "§5.9.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_s5_scope_policy_tuples": {
+      "pact_claims": [
+        [
+          "§4.5.7",
+          "§5.3.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_s5_sigil_alignment": {
+      "pact_claims": [
+        [
+          "§0.3.1",
+          "§5.5.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_s5_trace_filtering": {
+      "pact_claims": [
+        [
+          "§5.8.3"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_s5_valid_transitions_table": {
+      "pact_claims": [
+        [
+          "§5.2.2"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_tecton": {
+      "pact_claims": [
+        [
+          "§0.3",
+          "§5.1"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_tecton_destructive_transitions_require_reason": {
+      "pact_claims": [
+        [
+          "§5.2.2",
+          "§5.2.5"
+        ]
+      ],
+      "requirements": []
+    },
+    "tests/test_tenant_containers.py::test_tecton_rate_limit_validation_and_restore_sanitize": {
+      "pact_claims": [
+        [
+          "§5.4.1"
+        ]
+      ],
+      "requirements": []
+    }
+  },
+  "standalone_suites": {
+    "docs/test_proof_support.py::ProofSupportTests": {
+      "methods": [
+        "test_isolated_counters_restores_nonzero_outer_and_nested_state",
+        "test_isolated_counters_restores_after_exception_and_system_exit",
+        "test_facade_aliases_share_one_counter_owner",
+        "test_nested_guard_probe_restores_outer_counts_and_transport",
+        "test_run_tests_resets_counts_and_preserves_verdict",
+        "test_caught_test_exception_counts_error_and_continues",
+        "test_failed_check_raises_in_pytest_context",
+        "test_module_runner_preserves_function_order",
+        "test_proof_support_source_has_no_rss_imports",
+        "test_docs_tooling_source_imports_runners_only_from_proof_support",
+        "test_fresh_child_refuses_kernel_imports_and_executes_tooling_proofs",
+        "test_fresh_aggregate_import_has_one_harness_module",
+        "test_facade_configures_streams_once_before_kernel_imports",
+        "test_streams_without_reconfigure_remain_supported",
+        "test_windows_child_emits_utf8_under_cp1252",
+        "test_facade_import_excludes_reference_pack",
+        "test_demo_reference_imports_preserve_identity_and_registration"
+      ],
+      "requirements": [
+        "DOCS-04::proof-support-boundaries"
+      ]
+    },
+    "docs/test_run_coverage.py::CoverageLauncherTests": {
+      "methods": [
+        "test_runtime_files_and_directories_refuse_before_children",
+        "test_dangling_runtime_link_refuses_if_supported",
+        "test_open_runtime_database_is_preserved_byte_for_byte",
+        "test_baseline_guard_precedes_acceptance_even_when_coverage_skipped",
+        "test_success_is_owned_and_legacy_artifacts_are_untouched",
+        "test_html_success_reports_and_retains_only_owned_output",
+        "test_child_failure_stops_pipeline_and_keeps_failure_code",
+        "test_spawn_and_missing_artifact_failures_are_visible",
+        "test_setup_failure_refuses_and_cleans_only_created_directory",
+        "test_cleanup_failure_is_visible_without_masking_child_failure",
+        "test_parse_coverage_rejects_nonzero_even_with_valid_total"
+      ],
+      "requirements": [
+        "BUILD-01::coverage-launcher-ownership"
+      ]
+    },
+    "tests/crucible/test_build_inputs.py::BuildInputTests": {
+      "methods": [
+        "test_membership_uses_index_but_reads_live_working_bytes",
+        "test_fixture_refuses_a_temp_base_inside_a_checkout",
+        "test_staged_deletion_excludes_a_still_present_file",
+        "test_unstaged_missing_file_refuses_before_generator_output",
+        "test_nested_root_and_non_git_have_no_walk_fallback",
+        "test_windows_short_root_selects_the_same_inputs_and_keeps_supplied_spelling",
+        "test_different_reported_drive_spelling_is_still_refused",
+        "test_long_path_conversion_failure_remains_closed",
+        "test_git_redirection_is_removed_and_fsmonitor_disabled",
+        "test_nonregular_or_unmerged_index_entries_refuse",
+        "test_malformed_index_paths_refuse_before_target_checks",
+        "test_invalid_utf8_index_path_refuses_with_decode_cause",
+        "test_directory_at_selected_file_path_refuses_as_nonregular",
+        "test_file_and_ancestor_links_or_reparse_points_refuse",
+        "test_real_symlink_refuses_without_reading_or_changing_target",
+        "test_reverse_map_uses_tracked_live_source_and_pact_only",
+        "test_reverse_missing_selected_family_refuses_before_write",
+        "test_claim_floor_reads_tracked_mutation_before_output",
+        "test_claim_floor_precedence_and_excluded_runner_paths",
+        "test_reverse_stdout_precedes_stale_check_without_writing",
+        "test_explicit_parser_helpers_keep_the_non_git_fixture_api",
+        "test_live_fixture_clis_override_cp1252_and_preserve_failure_outputs",
+        "test_selected_powershell_preserves_unicode_and_native_status",
+        "test_resolver_index_membership_uses_dirty_pact_and_ignores_untracked_headings",
+        "test_hygiene_keeps_private_exclusions_and_reads_tracked_dirty_unicode_files",
+        "test_hygiene_callsign_scope_and_loader_filename_allowance_remain_distinct",
+        "test_named_untracked_candidates_refuse_before_any_scan_content_read",
+        "test_selector_candidates_require_index_membership_even_when_filter_excludes_them",
+        "test_candidate_parent_and_leaf_reparse_checks_do_not_follow_links",
+        "test_consumers_refuse_missing_selected_files_with_the_missing_filename",
+        "test_consumer_roots_refuse_nested_non_git_and_reparse_ancestors",
+        "test_consumers_pin_invalid_index_record_failures_before_reads",
+        "test_consumers_refuse_directory_at_selected_path",
+        "test_resolver_explicit_pact_is_relative_to_repo_and_uses_only_tracked_markdown",
+        "test_resolver_external_and_root_pact_options_refuse_before_reads",
+        "test_resolver_missing_empty_and_untracked_only_pact_selection_refuse",
+        "test_resolver_pact_directory_reparse_refuses_even_without_indexed_descendants",
+        "test_resolver_classifications_and_text_decoding_keep_existing_semantics",
+        "test_consumers_accept_long_and_short_roots_without_changing_returned_spelling",
+        "test_resolver_fixture_cli_refusal_classification_and_utf8",
+        "test_resolver_preserves_platform_markdown_filename_case_semantics",
+        "test_resolver_check_rejects_json_before_scan_or_write",
+        "test_resolver_check_preserves_verdicts_without_report_effects",
+        "test_resolver_json_report_mode_remains_explicit",
+        "test_resolver_check_conflict_clis_preserve_owned_targets",
+        "test_claim_help_exits_before_input_selection",
+        "test_claim_invalid_arguments_refuse_before_input_selection",
+        "test_claim_supported_modes_preserve_dispatch",
+        "test_claim_argument_clis_preserve_owned_outputs",
+        "test_reverse_output_freshness_and_stdout_controls",
+        "test_reverse_output_read_failures_are_operational_errors",
+        "test_reverse_publication_preserves_legacy_bytes_and_existing_mode",
+        "test_reverse_partial_write_preserves_existing_or_absent_output",
+        "test_reverse_prepublication_stream_and_replace_failures_preserve_output",
+        "test_reverse_mode_failures_preserve_output_and_missing_output_skips_chmod",
+        "test_reverse_temp_creation_and_fdopen_failures_release_owned_resources",
+        "test_reverse_unlink_failure_keeps_primary_error_and_names_retained_temp",
+        "test_reverse_close_failure_does_not_mask_partial_write_error",
+        "test_reverse_raw_fd_close_failure_does_not_mask_fdopen_error",
+        "test_reverse_publication_uses_closed_sibling_then_stops_cleanup"
+      ],
+      "requirements": [
+        "BUILD-03::input-and-output-contracts"
+      ]
+    },
+    "tests/crucible/test_project_status.py::ProjectStatusTests": {
+      "methods": [
+        "test_success_preserves_current_contract",
+        "test_exact_freshness_diagnostics_are_stale",
+        "test_other_exit_one_failures_are_failed",
+        "test_noisy_freshness_diagnostics_fail_closed",
+        "test_any_stdout_makes_freshness_ambiguous",
+        "test_other_nonzero_exits_never_mean_stale",
+        "test_magnitude_distinguishes_all_known_states",
+        "test_absent_or_unknown_reverse_state_is_unavailable",
+        "test_collected_gate_agrees_with_page_status_table_and_magnitude",
+        "test_sync_payload_requires_valid_machine_inventory",
+        "test_sync_gate_refuses_absent_payload_and_changed_identities",
+        "test_docs_only_route_validates_inventory_and_separate_counts",
+        "test_docs_only_route_rejects_missing_malformed_or_stale_inventory",
+        "test_count_disagreement_refuses_normal_and_docs_only_snapshots",
+        "test_invalid_accounting_stops_default_and_check_before_render_or_write",
+        "test_normal_and_docs_only_summaries_agree_without_combining_totals"
+      ],
+      "requirements": [
+        "BUILD-03::reverse-status-classification",
+        "DOCS-04::static-proof-accounting"
+      ]
+    },
+    "tests/crucible/test_proof_inventory.py::ProofInventoryTests": {
+      "methods": [
+        "test_categories_and_machine_record_roundtrip",
+        "test_removed_tag_and_section_cannot_change_expectations",
+        "test_registry_alias_duplicates_and_missing_members_fail",
+        "test_catalog_identity_omission_and_schema_duplicates_fail",
+        "test_requirement_owner_and_pact_resolution_fail_closed",
+        "test_mixed_proof_keeps_both_edges_without_double_registration",
+        "test_nested_unicode_source_uses_explicit_registry_import",
+        "test_fake_metadata_and_nested_comments_do_not_satisfy_edges",
+        "test_standalone_inventory_omissions_and_unsupported_bases_fail",
+        "test_equal_counts_do_not_hide_changed_edges_bindings_or_order",
+        "test_standard_unittest_skip_metadata_preserves_declared_inventory",
+        "test_machine_records_reject_legacy_malformed_and_forged_totals",
+        "test_duplicate_sections_tags_and_untracked_catalog_refuse",
+        "test_inventory_import_has_no_proof_or_kernel_dependencies"
+      ],
+      "requirements": [
+        "DOCS-04::static-proof-accounting"
+      ]
+    },
+    "tests/crucible/test_sync_baseline.py::BaselineArchiveTests": {
+      "methods": [
+        "test_baseline_archive_regions_preserve_authored_history",
+        "test_atomic_archive_write_failures_preserve_original_bytes"
+      ],
+      "requirements": [
+        "BUILD-04::baseline-evidence-ownership"
+      ]
+    },
+    "tests/crucible/test_sync_baseline.py::MixedCurrentBaselineTests": {
+      "methods": [
+        "test_mixed_current_rewrites_only_generated_and_preserves_history_bytes",
+        "test_guidance_orphans_keep_full_document_lines_and_block_single_write",
+        "test_testing_marker_grammar_and_fenced_examples",
+        "test_invalid_testing_preflight_blocks_all_effects",
+        "test_preparation_orphan_blocks_all_current_document_publication",
+        "test_accounting_compares_identity_and_execution_in_both_modes",
+        "test_static_inventory_failure_precedes_proof_dispatch",
+        "test_failed_matrix_rebuild_never_uses_old_file_or_stdout_summary",
+        "test_generated_region_orphans_are_not_exempt",
+        "test_testing_owned_write_failures_preserve_original_bytes"
+      ],
+      "requirements": [
+        "BUILD-04::baseline-evidence-ownership",
+        "DOCS-04::static-proof-accounting"
+      ]
+    }
+  }
+}

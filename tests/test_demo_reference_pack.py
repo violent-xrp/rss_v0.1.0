@@ -502,6 +502,7 @@ def _rss_importable_module_inventory(src) -> list[str]:
 
 
 def test_kernel_runtime_import_does_not_load_rss_demo():
+    # REQUIREMENT: DOCS-04::kernel-without-demo-imports
     """DOCS-04 S2: Kernel bootstrap must not import operator demo (child process).
 
     CL HOLD H1: prove in a fresh child so parent test_support Kernel imports

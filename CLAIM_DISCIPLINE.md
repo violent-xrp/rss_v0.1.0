@@ -31,19 +31,41 @@ Do not say RSS v0.1.0 is:
 
 ## Metric discipline
 Current project-snapshot baseline:
-- **181 test functions / 3013 assertions / 0 failures**
+- **182 test functions / 3019 assertions / 0 failures**
 - **92.7% statement coverage**
 - **181 claims / 181 tests / 125 Pact sections**
-- **26 source modules in `src/rss/` package tree** (R1 restructure complete)
+- **25 source modules in `src/rss/` package tree** (R1 restructure complete)
 
 When metrics change:
-- run `python docs/sync_baseline.py`
-- do not let older numbers persist in public docs
+- run `python tools/crucible/sync_baseline.py`
+- refresh current owned measurements while preserving explicitly dated historical evidence
 - if counts fall, explain why in plain language
 
 Before a release/tag gate:
-- run `python docs/sync_baseline.py --check --require-clean`
+- run `python tools/crucible/sync_baseline.py --check --require-clean`
 - treat a stale-doc exit as a release blocker
+
+
+### Proof categories and requirement reconciliation
+
+The canonical execution registry remains `tests/test_all.py::TESTS`.
+`tests/proof_requirements.json` records reviewed expected requirement edges;
+it does not execute or register proofs. Actual `# CLAIM:` comment tags
+reference Pact clauses. `# REQUIREMENT:` tags identify explicitly owned
+non-Pact requirements, including architecture boundaries. Neither is evidence
+of semantic fidelity without review.
+
+Reconcile canonical identities, expected and observed requirement edges, and
+standalone class/method identities before comparing measurements. Mixed proofs
+occur in both tagged categories and count once in registration. Standalone
+methods are static inventory, not added acceptance functions or assertions.
+Retirement requires a reason and requirement/replacement disposition in the
+existing migration record before a catalog entry is removed.
+
+The generated matrix carries the versioned machine record used by baseline
+and status readers. A missing/stale record is not a passing fallback. Historical
+receipts remain tied to their own runs; the synchronizer's current/history
+ownership rules do not establish that an old execution happened.
 
 ## Narrative coherence discipline
 Automated sync catches stale counts, not contradictory prose. After each Pact section landing or code/proof hardening lane, read `CHANGELOG.md`, `ROADMAP.md`, and `docs/PACT_ALIGNMENT.md` together.

@@ -17,7 +17,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import run_coverage as launcher
-import sync_baseline as sb
+from tools.crucible import sync_baseline as sb
 
 
 class CoverageLauncherTests(unittest.TestCase):
@@ -79,7 +79,7 @@ class CoverageLauncherTests(unittest.TestCase):
         self.assertEqual(Path(env["COVERAGE_RCFILE"]), owned / "coverage.ini")
         self.assertEqual((owned / "coverage.ini").read_text(encoding="utf-8"), "[run]\n")
         if stage == "run":
-            self.assertEqual(command[5:], ["--source=rss", str(self.root / "tests" / "test_all.py")])
+            self.assertEqual(command[5:], ["--source=rss,rss_demo", str(self.root / "tests" / "test_all.py")])
             (owned / ".coverage").write_bytes(b"owned coverage")
         elif stage == "report":
             self.assertEqual(command[5:], ["--precision=1"])

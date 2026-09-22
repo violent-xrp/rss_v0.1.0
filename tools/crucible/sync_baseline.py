@@ -4,23 +4,24 @@
 This script turns the repo's "one verdict" rule into a mechanical doc gate.
 It runs the canonical acceptance runner, optionally runs coverage and rebuilds
 the claim matrix. Mixed-ownership archives require explicit baseline regions;
-other current-facing targets retain their existing whole-file rewrite handlers.
+TESTING separates current generated content from declared historical evidence.
+Other current-facing targets retain their whole-file rewrite handlers.
 
 Usage:
-    python docs/sync_baseline.py
-    python docs/sync_baseline.py --check
-    python docs/sync_baseline.py --check --require-clean
-    python docs/sync_baseline.py --json
-    python docs/sync_baseline.py --no-cov --no-claim
+    python tools/crucible/sync_baseline.py
+    python tools/crucible/sync_baseline.py --check
+    python tools/crucible/sync_baseline.py --check --require-clean
+    python tools/crucible/sync_baseline.py --json
+    python tools/crucible/sync_baseline.py --no-cov --no-claim
 
 Exit codes:
     0  docs are synced and the acceptance runner is clean
-    1  --check found stale docs
+    1  stale docs, unexplained numeric claims, or invalid proof accounting
     2  acceptance runner reported failures, required coverage proof is unavailable,
        --require-clean blocked sync, or archive ownership preflight failed
 
 Use the repo venv on Windows:
-    .\\.venv\\Scripts\\python.exe docs\\sync_baseline.py
+    .\\.venv\\Scripts\\python.exe tools\\crucible\\sync_baseline.py
 """
 from __future__ import annotations
 
@@ -37,11 +38,14 @@ from typing import Optional
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-REPO_ROOT = SCRIPT_DIR.parent
+REPO_ROOT = SCRIPT_DIR.parents[1]
 
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 from run_coverage import RuntimeDataPresent, validate_runtime_paths
+from tools.crucible.proof_inventory import (
+    InventoryError, collect_inventory, compare_matrix_inventory, read_matrix_inventory,
+)
 
 CURRENT_DOCS = [
     "README.md",
@@ -176,6 +180,31 @@ GENERATED_BASELINE_BEGIN = (
     "<!-- BEGIN GENERATED: baseline · owner sync_baseline.py · do not edit by hand -->"
 )
 GENERATED_BASELINE_END = "<!-- END GENERATED -->"
+MIXED_CURRENT_DOC = "docs/TESTING.md"
+TESTING_HISTORICAL_IDS = (
+    "generator-boundary-results",
+    "input-selection-results",
+    "input-selection-inherited-baseline",
+    "resolver-check-results",
+    "claim-argument-results",
+    "claim-argument-binding",
+    "status-classification-results",
+    "status-classification-inherited-binding",
+    "reverse-output-results",
+    "reverse-output-inherited-binding",
+    "proof-support-execution",
+    "demo-reference-execution",
+)
+HISTORICAL_BEGIN_TEMPLATE = (
+    "<!-- BEGIN HISTORICAL: {region_id} · owner TESTING.md · do not synchronize -->"
+)
+HISTORICAL_END_TEMPLATE = "<!-- END HISTORICAL: {region_id} -->"
+
+
+@dataclass(frozen=True)
+class GuideRegions:
+    generated: tuple[tuple[int, int], ...]
+    historical: tuple[tuple[int, int], ...]
 
 
 class BaselineRegionError(ValueError):
@@ -215,6 +244,73 @@ def baseline_regions(relative: str, text: str) -> list[tuple[int, int]]:
     return regions
 
 
+def testing_regions(text: str) -> GuideRegions:
+    """Validate TESTING's exact ownership declarations outside fenced examples."""
+    relative = MIXED_CURRENT_DOC
+    generated: list[tuple[int, int]] = []
+    historical: list[tuple[int, int]] = []
+    seen: set[str] = set()
+    active: tuple[str, int] | None = None
+    fence: tuple[str, int, int] | None = None
+    offset = 0
+    begins = {
+        HISTORICAL_BEGIN_TEMPLATE.format(region_id=name): name
+        for name in TESTING_HISTORICAL_IDS
+    }
+    ends = {
+        HISTORICAL_END_TEMPLATE.format(region_id=name): name
+        for name in TESTING_HISTORICAL_IDS
+    }
+    for line_number, line in enumerate(text.splitlines(keepends=True), 1):
+        marker = line.rstrip("\r\n")
+        if offset == 0:
+            marker = marker.removeprefix("\ufeff")
+        if fence is not None:
+            char, length, _opening_line = fence
+            if re.fullmatch(r" {0,3}" + re.escape(char) + "{" + str(length) + r",}[ \t]*", marker):
+                fence = None
+            offset += len(line)
+            continue
+        opening = re.fullmatch(r" {0,3}(`{3,}|~{3,})(.*)", marker)
+        if opening:
+            delimiter, info = opening.groups()
+            if delimiter[0] == "`" and "`" in info:
+                raise BaselineRegionError(f"{relative}:{line_number}: malformed code fence")
+            fence = (delimiter[0], len(delimiter), line_number)
+            offset += len(line)
+            continue
+
+        kind = "generated" if marker == GENERATED_BASELINE_BEGIN else begins.get(marker)
+        if kind is not None:
+            if active is not None:
+                raise BaselineRegionError(f"{relative}:{line_number}: nested ownership region")
+            if kind in seen:
+                raise BaselineRegionError(f"{relative}:{line_number}: duplicate ownership region {kind}")
+            seen.add(kind)
+            active = (kind, offset + len(line))
+        elif marker == GENERATED_BASELINE_END or marker in ends:
+            kind = "generated" if marker == GENERATED_BASELINE_END else ends[marker]
+            if active is None or active[0] != kind:
+                raise BaselineRegionError(f"{relative}:{line_number}: unmatched ownership end {kind}")
+            start = active[1]
+            if not text[start:offset].strip():
+                raise BaselineRegionError(f"{relative}:{line_number}: empty ownership region {kind}")
+            (generated if kind == "generated" else historical).append((start, offset))
+            active = None
+        elif re.search(r"<!--\s*(?:BEGIN|END)\s+(?:GENERATED|HISTORICAL)\b", marker, re.IGNORECASE):
+            raise BaselineRegionError(f"{relative}:{line_number}: malformed ownership marker")
+        offset += len(line)
+    if fence is not None:
+        raise BaselineRegionError(f"{relative}:{fence[2]}: unterminated code fence")
+    if active is not None:
+        raise BaselineRegionError(f"{relative}: unclosed ownership region {active[0]}")
+    expected = {"generated", *TESTING_HISTORICAL_IDS}
+    if seen != expected:
+        missing = ", ".join(sorted(expected - seen))
+        raise BaselineRegionError(f"{relative}: missing ownership regions: {missing}")
+    return GuideRegions(tuple(generated), tuple(historical))
+
+
 def read_owned_archive(path: Path) -> str:
     # Strict decoding and untranslated newlines prevent corruption of history
     # that the rewriter does not own (including mixed endings and a UTF-8 BOM).
@@ -223,13 +319,16 @@ def read_owned_archive(path: Path) -> str:
 
 
 def validate_owned_regions() -> None:
-    """Refuse bad archive boundaries before acceptance or writing generators."""
-    for relative in REGION_OWNED_DOCS:
+    """Refuse invalid archive/guide ownership before proof or writer dispatch."""
+    for relative in (*REGION_OWNED_DOCS, MIXED_CURRENT_DOC):
         try:
             text = read_owned_archive(REPO_ROOT / relative)
         except (OSError, UnicodeError) as exc:
             raise BaselineRegionError(f"{relative}: cannot read owned archive: {exc}") from exc
-        baseline_regions(relative, text)
+        if relative == MIXED_CURRENT_DOC:
+            testing_regions(text)
+        else:
+            baseline_regions(relative, text)
 
 
 def write_owned_archive(path: Path, text: str) -> None:
@@ -386,37 +485,28 @@ def parse_coverage() -> tuple[Optional[float], dict[str, float]]:
     return float(total_match.group(1)), modules
 
 
-def parse_claim_matrix_from_file() -> tuple[Optional[int], Optional[int], Optional[int]]:
+def read_claim_inventory() -> dict:
+    """Read the matrix's versioned record; legacy summaries are not evidence."""
     matrix_path = REPO_ROOT / "docs" / "claim_matrix.md"
-    if not matrix_path.exists():
-        return None, None, None
-    text = matrix_path.read_text(encoding="utf-8", errors="replace")
-    match = CLAIM_FILE_RE.search(text)
-    if not match:
-        return None, None, None
-    return int(match.group(1)), int(match.group(2)), int(match.group(3))
+    return read_matrix_inventory(matrix_path.read_text(encoding="utf-8"))
 
 
-def rebuild_claim_matrix() -> tuple[Optional[int], Optional[int], Optional[int]]:
-    script = REPO_ROOT / "docs" / "build_claim_matrix.py"
+def parse_claim_matrix_from_file() -> tuple[int, int, int]:
+    """Compatibility count view, derived only from a validated machine record."""
+    summary = read_claim_inventory()["summary"]
+    return summary["pact_sections"], summary["pact_tags"], summary["pact_tagged_registered_proofs"]
+
+
+def rebuild_claim_matrix() -> tuple[int, int, int]:
+    script = REPO_ROOT / "tools" / "crucible" / "build_claim_matrix.py"
     if not script.exists():
-        print("sync_baseline: docs/build_claim_matrix.py not found; skipping claim sync", file=sys.stderr)
-        return parse_claim_matrix_from_file()
+        raise InventoryError("tools/crucible/build_claim_matrix.py is missing; no matrix fallback")
 
     result = run_command([sys.executable, str(script)])
     output = f"{result.stdout}\n{result.stderr}"
     if result.returncode != 0:
         tail = "\n".join(output.splitlines()[-20:])
-        print(
-            "sync_baseline: claim matrix rebuild failed; using existing matrix if parseable.\n"
-            f"{tail}",
-            file=sys.stderr,
-        )
-        return parse_claim_matrix_from_file()
-
-    match = CLAIM_STDOUT_RE.search(output)
-    if match:
-        return int(match.group(1)), int(match.group(2)), int(match.group(3))
+        raise InventoryError(f"claim matrix rebuild failed (exit {result.returncode}): {tail}")
     return parse_claim_matrix_from_file()
 
 
@@ -600,9 +690,10 @@ DOC_HANDLERS = {
 
 def rewrite_text(path: Path, text: str, baseline: Baseline) -> str:
     relative = path.relative_to(REPO_ROOT).as_posix()
-    if relative in REGION_OWNED_DOCS:
+    if relative in REGION_OWNED_DOCS or relative == MIXED_CURRENT_DOC:
         # Validate the entire structure before assembling any replacement.
-        regions = baseline_regions(relative, text)
+        regions = (testing_regions(text).generated if relative == MIXED_CURRENT_DOC
+                   else baseline_regions(relative, text))
         parts: list[str] = []
         cursor = 0
         for start, end in regions:
@@ -629,27 +720,42 @@ def rewrite_text(path: Path, text: str, baseline: Baseline) -> str:
     return out
 
 
-def sync_one(relative: str, baseline: Baseline, check: bool) -> dict[str, object]:
+@dataclass
+class PreparedDocument:
+    path: Path
+    rewritten: str | None
+    owned: bool
+    result: dict[str, object]
+
+
+def prepare_sync_one(relative: str, baseline: Baseline, check: bool) -> PreparedDocument:
+    """Read, validate and plan one document without publishing any bytes."""
     path = REPO_ROOT / relative
-    owned = relative in REGION_OWNED_DOCS
+    owned = relative in REGION_OWNED_DOCS or relative == MIXED_CURRENT_DOC
     if not owned and not path.exists():
-        return {"file": relative, "changed": False, "status": "missing"}
+        return PreparedDocument(path, None, False,
+                                {"file": relative, "changed": False, "status": "missing", "orphans": []})
 
     original = read_owned_archive(path) if owned else path.read_text(encoding="utf-8", errors="replace")
     rewritten = rewrite_text(path, original, baseline)
     changed = rewritten != original
 
-    if changed and not check:
-        if owned:
-            write_owned_archive(path, rewritten)
-        else:
-            path.write_text(rewritten, encoding="utf-8")
-
     # KL-18 orphan-number guard — scan the rewritten text so anything the
     # sync maintains is already current; leftovers are true orphans.
     orphans: list[str] = []
     scan_text = rewritten
-    if owned:
+    if relative == MIXED_CURRENT_DOC:
+        # Authored guidance stays visible to the guard. Only explicitly dated
+        # historical bodies are excluded; their line separators stay intact.
+        not_line_break = r"[^\r\n\v\f\x1c-\x1e\x85\u2028\u2029]"
+        parts: list[str] = []
+        cursor = 0
+        for start, end in testing_regions(rewritten).historical:
+            parts.extend((rewritten[cursor:start], re.sub(not_line_break, "", rewritten[start:end])))
+            cursor = end
+        parts.append(rewritten[cursor:])
+        scan_text = "".join(parts)
+    elif owned:
         # Preserve every separator recognized by str.splitlines(), which the
         # orphan checker also uses, including authored Unicode line separators.
         not_line_break = r"[^\r\n\v\f\x1c-\x1e\x85\u2028\u2029]"
@@ -666,12 +772,36 @@ def sync_one(relative: str, baseline: Baseline, check: bool) -> dict[str, object
             continue
         orphans.append(f"{relative}:{line_no}: {snippet}")
 
-    return {
+    result = {
         "file": relative,
         "changed": changed,
-        "status": "stale" if changed and check else "updated" if changed else "ok",
+        "status": "stale" if changed and check else "planned" if changed else "ok",
         "orphans": orphans,
     }
+    return PreparedDocument(path, rewritten, owned, result)
+
+
+def publish_prepared(document: PreparedDocument) -> None:
+    """Publish a validated plan; this is one-file publication, not a transaction."""
+    if not document.result["changed"]:
+        return
+    if document.result["orphans"]:
+        raise BaselineRegionError(f"{document.result['file']}: unexplained numeric claims block publication")
+    if document.owned:
+        write_owned_archive(document.path, document.rewritten)
+    else:
+        document.path.write_text(document.rewritten, encoding="utf-8")
+    document.result["status"] = "updated"
+
+
+def sync_one(relative: str, baseline: Baseline, check: bool) -> dict[str, object]:
+    """Compatibility single-document route; validate before its publication."""
+    document = prepare_sync_one(relative, baseline, check)
+    if not check and not document.result["orphans"]:
+        publish_prepared(document)
+    elif document.result["orphans"] and not check:
+        document.result["status"] = "blocked"
+    return document.result
 
 
 def main(argv: Optional[list[str]] = None) -> int:
@@ -679,7 +809,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--check", action="store_true", help="Do not write; exit 1 if docs are stale.")
     parser.add_argument("--json", action="store_true", help="Emit machine-readable summary after the human summary.")
     parser.add_argument("--no-cov", action="store_true", help="Skip run_coverage.py.")
-    parser.add_argument("--no-claim", action="store_true", help="Skip docs/build_claim_matrix.py.")
+    parser.add_argument("--no-claim", action="store_true", help="Skip tools/crucible/build_claim_matrix.py.")
     parser.add_argument(
         "--require-clean",
         action="store_true",
@@ -699,6 +829,24 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"sync_baseline: {exc}", file=sys.stderr)
         return 2
 
+    def accounting_failure(exc: Exception, baseline: Baseline | None = None,
+                           inventory: dict | None = None) -> int:
+        print(f"sync_baseline: proof accounting failed: {exc}", file=sys.stderr)
+        payload = {
+            "baseline": asdict(baseline) if baseline is not None else None,
+            "proof_inventory": inventory,
+            "accounting_error": str(exc), "results": [], "check": args.check,
+            "stale_or_changed": None, "claim_matrix_skipped": args.no_claim,
+        }
+        if args.json:
+            print(json.dumps(payload, indent=2, sort_keys=True))
+        return 1
+
+    try:
+        inventory = collect_inventory(REPO_ROOT)
+    except (InventoryError, OSError, UnicodeError) as exc:
+        return accounting_failure(exc)
+
     print("=" * 60)
     print("RSS sync_baseline")
     print("=" * 60)
@@ -709,6 +857,11 @@ def main(argv: Optional[list[str]] = None) -> int:
         f"      {baseline.test_functions} test functions, "
         f"{baseline.assertions} assertions, {baseline.failures} failures"
     )
+    if baseline.test_functions != inventory["summary"]["registered_functions"]:
+        return accounting_failure(
+            InventoryError("executed acceptance function count does not match the registered inventory"),
+            baseline, inventory,
+        )
     baseline.source_modules = count_source_modules()
     print(f"      {baseline.source_modules} tracked src/rss modules")
 
@@ -717,6 +870,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         print("RESULT: acceptance runner is not clean; doc sync blocked by --require-clean.")
         payload = {
             "baseline": asdict(baseline),
+            "proof_inventory": inventory,
             "results": [],
             "check": args.check,
             "stale_or_changed": None,
@@ -741,6 +895,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             )
             payload = {
                 "baseline": asdict(baseline),
+                "proof_inventory": inventory,
                 "results": [],
                 "check": args.check,
                 "stale_or_changed": None,
@@ -750,55 +905,63 @@ def main(argv: Optional[list[str]] = None) -> int:
                 print(json.dumps(payload, indent=2, sort_keys=True))
             return 2
 
-    if args.no_claim:
-        print("[3/3] Claim matrix skipped")
-        sections, claims, tests = None, None, None
-    elif args.check:
-        print("[3/3] Claim matrix parsed (check mode)")
-        sections, claims, tests = parse_claim_matrix_from_file()
-    else:
-        print("[3/3] Rebuilding claim matrix...")
-        sections, claims, tests = rebuild_claim_matrix()
+    try:
+        live_inventory = collect_inventory(REPO_ROOT)
+        differences = compare_matrix_inventory(inventory, live_inventory)
+        if differences:
+            raise InventoryError("proof inventory changed during measurement: " + "; ".join(differences))
+        if args.no_claim:
+            print("[3/3] Claim matrix skipped (inventory and acceptance still validated)")
+            sections, claims, tests = None, None, None
+        else:
+            if args.check:
+                print("[3/3] Claim matrix validated (check mode)")
+            else:
+                print("[3/3] Rebuilding claim matrix...")
+                rebuild_claim_matrix()
+            record = read_claim_inventory()
+            differences = compare_matrix_inventory(record, live_inventory)
+            if differences:
+                raise InventoryError("claim matrix inventory is stale: " + "; ".join(differences))
+            summary = record["summary"]
+            sections = summary["pact_sections"]
+            claims = summary["pact_tags"]
+            tests = summary["pact_tagged_registered_proofs"]
+    except (InventoryError, OSError, UnicodeError) as exc:
+        return accounting_failure(exc, baseline, inventory)
     baseline.claim_sections = sections
     baseline.claim_tags = claims
     baseline.claim_tests = tests
-    claim_matrix_stale = False
     if baseline.claim_line:
         print(f"      {baseline.claim_line}")
-        if args.check and not args.no_claim:
-            claim_matrix_stale = (
-                baseline.claim_tags != baseline.test_functions
-                or baseline.claim_tests != baseline.test_functions
-            )
-            if claim_matrix_stale:
-                print(
-                    "      STALE: claim matrix count does not match acceptance runner",
-                    file=sys.stderr,
-                )
-    elif args.check and not args.no_claim:
-        claim_matrix_stale = True
-        print("      STALE: claim matrix counts could not be parsed", file=sys.stderr)
 
     print()
     print("Checking docs:" if args.check else "Synchronizing docs:")
-    results = [sync_one(relative, baseline, args.check) for relative in CURRENT_DOCS]
-    if claim_matrix_stale:
-        results.append(
-            {
-                "file": "docs/claim_matrix.md",
-                "changed": True,
-                "status": "stale",
-            }
-        )
+    try:
+        prepared = [prepare_sync_one(relative, baseline, args.check) for relative in CURRENT_DOCS]
+    except (BaselineRegionError, OSError, UnicodeError) as exc:
+        print(f"sync_baseline: document preparation failed: {exc}", file=sys.stderr)
+        if args.json:
+            print(json.dumps({"baseline": asdict(baseline), "proof_inventory": inventory,
+                              "results": [], "check": args.check, "stale_or_changed": None,
+                              "document_error": str(exc)}, indent=2, sort_keys=True))
+        return 2
+    results = [document.result for document in prepared]
+    stale = any(result["changed"] for result in results)
+    all_orphans = [line for result in results for line in result.get("orphans", [])]
+    if not args.check and not all_orphans:
+        # All owners have been prepared and checked before the first write.
+        # A later filesystem failure is not a multi-document rollback.
+        for document in prepared:
+            publish_prepared(document)
+    elif all_orphans and not args.check:
+        for result in results:
+            if result["changed"]:
+                result["status"] = "blocked"
     for result in results:
-        marker = "STALE" if result["status"] == "stale" else "UPDATED" if result["status"] == "updated" else "OK"
+        marker = result["status"].upper()
         print(f"  [{marker:7}] {result['file']}")
 
-    stale = any(result["changed"] for result in results)
-
-    # KL-18 — orphaned numeric claims block in BOTH modes: they cannot be
-    # auto-fixed and represent silent public-claim rot.
-    all_orphans = [line for result in results for line in result.get("orphans", [])]
     if all_orphans:
         print()
         print("ORPHAN numeric claims (do not match live baseline; fix the doc,")
@@ -809,15 +972,19 @@ def main(argv: Optional[list[str]] = None) -> int:
     print()
     if args.check:
         print("RESULT: stale docs found." if stale or all_orphans else "RESULT: docs are synced.")
+    elif all_orphans:
+        print("RESULT: publication blocked by unexplained numeric claims; no current doc updates written.")
     else:
         print("RESULT: docs updated." if stale else "RESULT: no doc changes needed.")
 
     payload = {
         "baseline": asdict(baseline),
+        "proof_inventory": inventory,
         "results": results,
         "check": args.check,
         "stale_or_changed": stale,
         "orphans": all_orphans,
+        "claim_matrix_skipped": args.no_claim,
     }
     if args.json:
         print(json.dumps(payload, indent=2, sort_keys=True))
