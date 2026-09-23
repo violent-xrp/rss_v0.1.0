@@ -21,7 +21,8 @@ Operating posture: Orientation
 Callsign: UNASSIGNED
 ```
 
-Repeat the posture and callsign in the final handoff for any project work.
+The final handoff response carries the same header; do not add a second header
+or closing signature.
 
 ## Boot sequence
 
