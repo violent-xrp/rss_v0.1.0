@@ -77,7 +77,7 @@ remains the owner of invocations and known side effects.
 | [docs/roadmap/PHASE_LEDGER.md](<../docs/roadmap/PHASE_LEDGER.md>) | `documentation` | project | provisional | Historical phase record; not a current queue. |
 | [tools/crucible/sync_baseline.py](<../tools/crucible/sync_baseline.py>) | `tooling` | project evidence | orchestrator + generator | Acceptance/coverage orchestration, result parsing and document synchronization. |
 | [tests/crucible/test_build_inputs.py](<../tests/crucible/test_build_inputs.py>) | `test` | tooling | standalone infrastructure | Selector/generator and selected shell fixtures outside canonical registration. |
-| [docs/test_run_coverage.py](<../docs/test_run_coverage.py>) | `test` | tooling | standalone infrastructure | Coverage ownership/failure fixtures with production child dispatch patched. |
+| [docs/test_run_coverage.py](<../tests/crucible/test_run_coverage.py>) | `test` | tooling | standalone infrastructure | Coverage ownership/failure fixtures with production child dispatch patched. |
 | [tests/crucible/test_sync_baseline.py](<../tests/crucible/test_sync_baseline.py>) | `test` | tooling | standalone infrastructure | Baseline archive-preservation and synchronization fixtures. |
 | [examples/demo_llm.py](<../examples/demo_llm.py>) | `example` | kernel + model service | compatibility entrypoint | Live demo adapter; mode forwarding stays with the existing demo owner. |
 | [examples/demo_suite.py](<../examples/demo_suite.py>) | `example` | kernel + operator | mixed | Demonstration, embedded verification, data/TRACE lifecycle and artifacts coexist. |

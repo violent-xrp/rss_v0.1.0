@@ -253,10 +253,17 @@ owns counters, runner/HTTP-guard helpers and Windows stream setup.
 `tests/test_support.py` re-exports those functions for kernel-facing tests and
 retains kernel imports and cleanup. Neither helper is a proof-body module.
 
-DOCS-04 S1 harness boundary (2026-09-18): `tests/proof_support.py` remains Kernel-free (no `rss.*` imports; enforced by static AST proof in `docs/test_proof_support.py`). Tooling proofs such as `tests/test_docs_tooling.py` import runners only from `proof_support`. `tests/test_support.py` stays the Kernel-fixture facade for Kernel proofs only. Discriminating proofs fail if tooling import pulls Kernel. Historical 181/3013 counts remain comparison-only; report newly measured totals with reconciliation.
+DOCS-04 S1 harness boundary (2026-09-18): `tests/proof_support.py` remains Kernel-free (no `rss.*` imports; enforced by static AST proof in `tests/crucible/test_proof_support.py`). Tooling proofs such as `tests/test_docs_tooling.py` import runners only from `proof_support`. `tests/test_support.py` stays the Kernel-fixture facade for Kernel proofs only. Discriminating proofs fail if tooling import pulls Kernel. Historical 181/3013 counts remain comparison-only; report newly measured totals with reconciliation.
 
 `tests/conftest.py` is pytest's automatic import-path shim, not a standalone
 runner and not loaded by the direct canonical command.
+
+The standalone harness and coverage-launcher suites now live under
+tests/crucible/ as test_proof_support.py and test_run_coverage.py. They remain
+outside canonical registration. Run them directly, or use focused unittest
+discovery with -s tests/crucible and the exact suite filename as -p. Neither
+default recursive discovery nor a tests.crucible module invocation is claimed.
+The former docs/ script routes have been removed without shims.
 
 The earlier modular split was mechanical and conservative:
 
@@ -1236,11 +1243,11 @@ destination. A `--json` flag is not uniformly a file-output option.
 | `tools/crucible/check_public_hygiene.py` | `python -B tools/crucible/check_public_hygiene.py` | Runs baseline `--check --require-clean`, contact, claim floor, map check, assumed-green status check and resolver check, then name/callsign scans. Acceptance/coverage children create fixtures and owned coverage data. All steps run despite earlier failures; final aggregate 0/1. Own scans use the shared index selector and report input refusal. This wrapper is not read-only or a sandbox. |
 | `tools/crucible/resolve_pact_sections.py` | `python -B tools/crucible/resolve_pact_sections.py --check`; optional `--repo PATH`, `--pact PATH`, `--json PATH` | Reference and Pact inputs use validated Git-index membership with live working bytes; named untracked resolver candidates refuse. `--pact` selects a same-checkout subtree relative to `--repo`. `--check` plus `--json` refuses before scanning or report creation, exit 1; report-only mode creates parent directories and writes the requested report. Exit 1 also denotes input failure, with a distinct stderr prefix. Scan results: 0 clean, 2 phantom-only, 3 structure-only, 4 both; argparse usage also exits 2. No report-mode output-path confinement. |
 | `tools/crucible/sync_baseline.py` | `python -B tools/crucible/sync_baseline.py`; `--check`, `--no-cov`, `--no-claim`, `--require-clean`, `--json` | Ownership, runtime-path and static-inventory preflight precede acceptance, module discovery, coverage and matrix handling. Both modes reconcile identities, edges, source stability and measured registration count; no stale-matrix or stdout-summary fallback. Default regenerates matrix, then prepares all CURRENT_DOCS and refuses any orphan before their publication; check suppresses these writes, not proof execution. No-cov skips only coverage; no-claim skips matrix regeneration/comparison but still validates inventory and acceptance (Status refuses skipped reconciliation). TESTING and archives use owned atomic per-file writes; ordinary documents retain direct writes, with no cross-file transaction. Require-clean concerns parsed failures, not Git state; the inherited acceptance-child-status limitation remains. Accounting/stale/orphan failure 1; specified ownership/runtime/proof failures 2; JSON includes the validated record. |
-| `docs/test_run_coverage.py` | `python -B docs/test_run_coverage.py` | Separate unittest infrastructure proof; real owned temporary files/SQLite/link fixtures with mocked child dispatch. No live coverage/baseline pipeline. Unittest verdict; context-managed cleanup, with deliberate failure injection. Not canonical registration. |
+| `tests/crucible/test_run_coverage.py` | `python -B tests/crucible/test_run_coverage.py` | Separate unittest infrastructure proof; real owned temporary files/SQLite/link fixtures with mocked child dispatch. No live coverage/baseline pipeline. Unittest verdict; context-managed cleanup, with deliberate failure injection. Not canonical registration. |
 | `tests/crucible/test_sync_baseline.py` | `python -B tests/crucible/test_sync_baseline.py` | Standalone infrastructure suites: two retained archive methods plus ten mixed-current/accounting methods. Real owned temporary writes, patched roots and mocked children; ownership/fence/orphan refusal, history preservation, prepare-before-publication and matrix parity. No live synchronizer pipeline; unittest verdict, owned cleanup, no canonical registration. |
 | `tests/crucible/test_proof_inventory.py` | `python -B tests/crucible/test_proof_inventory.py -v` | Fourteen standalone methods on owned synthetic Git fixtures; exact identity/requirement loss detection, schema and source binding, supported discovery refusal, metadata-token distinctions, and a guarded import child with positive control. No proof-source or Kernel imports by the collector; no live registry execution. |
 | `tests/crucible/test_build_inputs.py` | `python -B tests/crucible/test_build_inputs.py`; optional explicitly selected `RSS_PROOF_POWERSHELL` environment variable | Candidate unittest infrastructure proof. Owns temporary source/Git fixtures, runs Git init/add/index commands there, invokes generator/resolver CLIs in copied fixtures and hygiene scan functions without the wrapper, and optionally a chosen PowerShell with synthetic Python children. Fixture base refuses Git-checkout ancestry and linked/reparse ancestry. Filesystem fixtures, output sentinels and failure injection; visible cleanup errors. No kernel registration or host configuration change. Selector Git discovery retains host configuration dependence. Shell selection, Windows platform/8.3 availability and symlink privileges can cause explicit skips; record each skip and TEMP spelling. |
-| `docs/test_proof_support.py` | `python -B docs/test_proof_support.py -v` | Standalone Crucible harness contract suite, separate from canonical counts. Captures console and patches counter/environment/urllib state; launches fresh Python children from the current checkout, including facade/kernel import checks and a child that refuses kernel imports while exercising the four tooling proofs. The two DOCS-04 cases additionally refuse the facade's reference-pack import and verify explicit demo object/alias identity plus ordered registration. Tooling proofs create/remove owned temporary files. Children have a 90-second timeout; timeout can terminate that owned child. This is not host or output confinement. Windows UTF-8 case skips off Windows; record skips. No live model service or host configuration change is required. |
+| `tests/crucible/test_proof_support.py` | `python -B tests/crucible/test_proof_support.py -v` | Standalone Crucible harness contract suite, separate from canonical counts. Captures console and patches counter/environment/urllib state; launches fresh Python children from the current checkout, including facade/kernel import checks and a child that refuses kernel imports while exercising the four tooling proofs. The two DOCS-04 cases additionally refuse the facade's reference-pack import and verify explicit demo object/alias identity plus ordered registration. Tooling proofs create/remove owned temporary files. Children have a 90-second timeout; timeout can terminate that owned child. This is not host or output confinement. Windows UTF-8 case skips off Windows; record skips. No live model service or host configuration change is required. |
 | `tests/crucible/test_project_status.py` | `python -B tests/crucible/test_project_status.py -v` | Standalone caller and accounting proof: sixteen methods, synthetic child results, subprocess tripwire and owned temporary documentation/machine-record fixtures. Checks freshness classification, rendered agreement and invalid-accounting refusal on normal/documentation routes. Imports tooling, not kernel; no live generator children or canonical registration. Unittest verdict; no host confinement. |
 | `examples/demo_suite.py` | `python -B examples/demo_suite.py --offline`; alternate `--live-llm`, `--db PATH`, `--keep-db`, `--artifacts DIR`, `--artifact-prefix NAME` | CLI defaults **live** if neither mode is supplied; report helper defaults offline. Creates/updates SQLite and TRACE; artifact options write JSON/Markdown/TRACE outputs. Cleans only its own auto-created DB unless retained, never caller-supplied DB; close/cleanup errors can be swallowed. Live contacts configured model endpoint. Normal CLI exit is currently 0 for PASS **or ATTENTION**; inspect report predicates, not exit alone. |
 | `examples/demo_llm.py` | `python -B examples/demo_llm.py`; compatibility entrypoint, no supported flags | Calls demo `run(live_llm=True)` unconditionally; `--offline` is not parsed or forwarded. Same live network, DB and cleanup effects; no verdict-to-exit mapping. Prefer the canonical demo CLI for explicit mode selection. |
@@ -1454,7 +1461,7 @@ output is deliberately retained; default text-only runs clean up their data.
 `parse_coverage()` refuses nonzero launcher status even with a plausible TOTAL
 line. It no longer removes a repository `.coverage` based on an existence guess.
 These are infrastructure changes, not kernel assertions or new Pact claims.
-Run their isolated fixture proof with `python -B docs/test_run_coverage.py`;
+Run their isolated fixture proof with `python -B tests/crucible/test_run_coverage.py`;
 it mocks child dispatch rather than running acceptance or touching live data.
 
 Limits: no lock against a writer arriving after preflight, no protection from
@@ -1887,3 +1894,44 @@ Full public hygiene is the final combined integration gate and its result is
 bound separately in the integration packet. Review of the resulting delta and
 human landing disposition remain separate from command success. The two-suite
 migration and later integration-proof redesign are outside this run.
+
+
+## DOCS-04 S3b Two-Suite Migration Execution
+
+The 2026-09-23 candidate moves the two standalone suites to
+tests/crucible/test_proof_support.py and tests/crucible/test_run_coverage.py.
+Their catalog suite keys move with them; requirement definitions, method arrays,
+the registered proof order, and all proof/helper bodies remain unchanged.
+The root bootstrap now uses parents[2], and both files carry the required
+tests/ copyright/contact comments. No docs/ Python shim remains.
+
+| Route or control | Observed result |
+| --- | --- |
+| Pre-move direct baseline | Harness: 17 methods OK; coverage launcher: 11 methods OK. |
+| New direct commands | Both suites OK with the same method names and outcomes. |
+| Absolute script paths from an unrelated working directory | Both suites OK without PYTHONPATH assistance. |
+| Focused unittest discovery | Both suites OK using their exact filename patterns under tests/crucible. |
+| Additional observed entrypoints | Old and moved copies ran as __main__ through runpy; each child recorded its actual temporary directory and intended source origins. These are additional observed routes, separate from the uninstrumented direct runs. |
+| Stale catalog in an owned indexed copy | Refused specifically because the standalone suite set differs from discovered sources; restored catalog passes. |
+| Pre-move generated record against migrated inventory | Refused for standalone identities and source hashes despite equal summary totals; the old record passes against pre-move indexed sources, and the new owner-generated record matches migrated sources. |
+| Contact header check | Passed with both moved paths selected by the live index. |
+| Live baseline sync check | 182 functions / 3019 assertions / 0 failures; 92.7% coverage; 25 tracked Kernel modules; no stale current documents. |
+
+These are repeated routes through the same standalone methods, not additional
+proofs. The static inventory stays seven suites / 130 methods, separate from
+registered acceptance. Baseline and moved suite runs use the same environment
+key set and an owned long-Unicode TEMP path; no short-path parity run is claimed
+for this slice. Existing suite children retain their original timeouts and
+effects; the observed runner is supplementary evidence, not a sandbox.
+
+The matrix was refreshed by its owner after the exact two-path index migration.
+Project Status was checked through its normal owner and is published only if
+stale. The implementation packet binds the final hygiene outcome separately.
+Generated-record keys are current; the twelve historical TESTING bodies remain
+byte-identical, including commands describing their earlier revisions. Catalog
+owner headings are unchanged. A fresh current mapping and source binding live
+in [the implementation owner](SIGIL_CRUCIBLE.md#docs-04-s3b-two-suite-migration-implementation).
+
+No integration-proof extraction, runtime change, repository promotion or
+separation-completion claim follows from these runs. The candidate still needs
+scoped implementation review and a later checkpoint disposition.

@@ -1640,7 +1640,7 @@
     }
   },
   "standalone_suites": {
-    "docs/test_proof_support.py::ProofSupportTests": {
+    "tests/crucible/test_proof_support.py::ProofSupportTests": {
       "methods": [
         "test_isolated_counters_restores_nonzero_outer_and_nested_state",
         "test_isolated_counters_restores_after_exception_and_system_exit",
@@ -1664,7 +1664,7 @@
         "DOCS-04::proof-support-boundaries"
       ]
     },
-    "docs/test_run_coverage.py::CoverageLauncherTests": {
+    "tests/crucible/test_run_coverage.py::CoverageLauncherTests": {
       "methods": [
         "test_runtime_files_and_directories_refuse_before_children",
         "test_dangling_runtime_link_refuses_if_supported",

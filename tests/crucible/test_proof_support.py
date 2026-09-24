@@ -1,6 +1,8 @@
+# Copyright (c) 2025-2026 Christain Robert Rose
+# Contact: christain@rosesigilsystems.com  (Subject: "RSS Commercial License")
 """Standalone contracts for Sigil Crucible's independent proof harness.
 
-Run with python -B docs/test_proof_support.py. These unittest cases are not
+Run with python -B tests/crucible/test_proof_support.py. These unittest cases are not
 canonical acceptance functions or assertions. Fresh children read this checkout;
 tooling proofs own disposable temporary files. No host isolation is claimed.
 Licensed under AGPLv3; see LICENSE/LICENSE_INDEX.md.
@@ -15,7 +17,7 @@ import textwrap
 import unittest
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 TESTS = ROOT / "tests"
 sys.path.insert(0, str(TESTS))
 import proof_support as proof

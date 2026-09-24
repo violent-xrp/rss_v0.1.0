@@ -1,6 +1,8 @@
+# Copyright (c) 2025-2026 Christain Robert Rose
+# Contact: christain@rosesigilsystems.com  (Subject: "RSS Commercial License")
 """BUILD-01 infrastructure regressions; all child commands are intercepted.
 
-Run with python -B docs/test_run_coverage.py. Not kernel acceptance or a Pact claim.
+Run with python -B tests/crucible/test_run_coverage.py. Not kernel acceptance or a Pact claim.
 Licensed under AGPLv3; see LICENSE/LICENSE_INDEX.md.
 """
 from contextlib import ExitStack, contextmanager, redirect_stderr, redirect_stdout
@@ -15,7 +17,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import run_coverage as launcher
 from tools.crucible import sync_baseline as sb
 

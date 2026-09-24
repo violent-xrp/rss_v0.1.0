@@ -1553,3 +1553,40 @@ This checkpoint completes S3a's local landing boundary, not DOCS-04 as a whole.
 The next design is migration of the two remaining standalone suites, followed
 separately by integration-proof redesign. Main integration, remote publication,
 later implementations and release remain outside this receipt.
+
+
+## 2026-09-23 DOCS-04 S3b Two-Suite Migration Local Checkpoint
+
+Independent static review returned PASS with no findings, followed by human
+approval for this local Roots checkpoint. The two remaining documentation-tree
+standalone suites moved to tests/crucible/ with bootstrap depth, invocation
+text and required contact-header changes only. All proof and helper bodies
+are preserved; the catalog migrates two suite keys without changing their
+requirement edges. No tracked Python remains under docs/.
+
+The implementation recorded direct, unrelated-directory and focused-discovery
+passes for the 17-method harness suite and the 11-method coverage-launcher
+suite, with supplementary observed source origins. These are repeated routes
+through the same methods, not additional proofs. Positive controls passed;
+stale catalog keys and a pre-move generated record were refused for their
+separate identity/source reconciliation errors.
+
+The original 34 moved-file link destinations were retargeted to the intended
+constructs; the completed implementation contains 64 resolving destinations.
+Historical TESTING bodies remain byte-identical. The generated matrix records
+seven standalone suites / 130 declared methods, separate from canonical
+acceptance 182 / 3019 / 0. The implementation's live sync and hygiene records
+carry coverage 92.7%, 25 tracked Kernel modules, 181 Pact-tagged registered
+proofs / 181 tags, 125 Pact sections and one architecture-only registered
+proof. Standalone declaration counts are not new execution totals.
+
+Only the matrix was regenerated for the implementation; Project Status was
+checked and remained current. Landing revalidates the final public bytes with
+the full hygiene gate; the checkpoint packet binds that outcome separately
+from the independent static review and retained implementation runs. Landing
+makes no source or catalog changes and does not rerun the standalone suites.
+
+The documentation-index repair has a separate local commit. Lifecycle working
+documents remain untracked and are not included. The integration-proof redesign
+follows as a separate design-only slice. DOCS-04 stays open; this receipt does
+not record Main integration, push, release or a later proof extraction.

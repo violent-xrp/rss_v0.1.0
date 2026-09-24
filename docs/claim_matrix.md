@@ -1,6 +1,6 @@
 # RSS Claim Traceability Matrix
 
-_Auto-generated from the canonical proof registry and reviewed requirements on 2026-09-22 03:55 UTC_
+_Auto-generated from the canonical proof registry and reviewed requirements on 2026-09-23 15:56 UTC_
 
 This document maps Pact sections to the test functions that prove them. Each entry cites a `# CLAIM:` tag in the test source. Regenerate with `python tools/crucible/build_claim_matrix.py`.
 
@@ -3246,8 +3246,6 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
   },
   "schema_version": 1,
   "source_hashes": {
-    "docs/test_proof_support.py": "98c63aaee5ff39b6f800f5db997b45531093f0ddbc3f89321be6638cbf07209f",
-    "docs/test_run_coverage.py": "f35bee303a6f3406c25dd287cf49dda67165c5786ffd3041b5104c97c6c63bc9",
     "pact/LICENSE_pact.md": "6d64ee0b6a49ae68a2768f4148c1ed7115ca4a7efa20b8c968fd75a28a58f6eb",
     "pact/pact_section0_root_physics.md": "99a167c5672fc325130b4751302c9f0b4ebc15dce22738bdb20af0ea0c6fa62d",
     "pact/pact_section1_eight_seats.md": "f15f6829c9419ae47eb508982587cb1cd4c74239a2cc491f204b39d8b2d389b8",
@@ -3260,8 +3258,10 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
     "tests/crucible/test_build_inputs.py": "bffa90953cc72da6ad385319ce03a6696def0be2dde13a0761647b18074cd1a4",
     "tests/crucible/test_project_status.py": "5cb921e62ad437ada815cd541140be23d67fb3dab83203e4965d2a4466b8c250",
     "tests/crucible/test_proof_inventory.py": "71813a062b053fa1c8a5a34b094a5411bd2f8912975682283434c6932bb9ab72",
+    "tests/crucible/test_proof_support.py": "287265cc980b265bb314a873fc27942b07a4599ca7fd4973fc7f657cb5f706ed",
+    "tests/crucible/test_run_coverage.py": "2f692f3b1a7acb08cb85e366b84850b2ceae55dbefb8256bfd2961c48371d86c",
     "tests/crucible/test_sync_baseline.py": "9e1dbb8e331acfdb0d51dfde453b5ecad4daeda5ddd5d9a1244e141beb0e2b18",
-    "tests/proof_requirements.json": "9cb69085e885da2648f6b5de315dd5f9d602b919fd48b2b1f07227e3598aac04",
+    "tests/proof_requirements.json": "0a7d358567e290d4bdfddb8a710950efcbf13ce3c70f8a13cce48ee54f4f6da2",
     "tests/test_action_plane.py": "f606bc1a70275f91e9c6da5a3cdc3a2c30fdddf5bab52b2c126f6e864cfe2aa2",
     "tests/test_adversarial_scenarios.py": "894955887badd150c245b34865b025ee0d278d32c51911ae75fdae6893afa741",
     "tests/test_all.py": "7dfbba67d554d3e09b969ab2101b5d15c4289994db5bd3a212dba5ed503d380a",
@@ -3277,136 +3277,6 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
     "tests/test_tenant_containers.py": "97f18ee57368f3545220557d8ee7e26c824cf01a949fb06e6d55fe1197a7266c"
   },
   "standalone_suites": [
-    {
-      "identity": "docs/test_proof_support.py::ProofSupportTests",
-      "line": 24,
-      "methods": [
-        {
-          "line": 59,
-          "name": "test_isolated_counters_restores_nonzero_outer_and_nested_state"
-        },
-        {
-          "line": 71,
-          "name": "test_isolated_counters_restores_after_exception_and_system_exit"
-        },
-        {
-          "line": 81,
-          "name": "test_facade_aliases_share_one_counter_owner"
-        },
-        {
-          "line": 99,
-          "name": "test_nested_guard_probe_restores_outer_counts_and_transport"
-        },
-        {
-          "line": 126,
-          "name": "test_run_tests_resets_counts_and_preserves_verdict"
-        },
-        {
-          "line": 139,
-          "name": "test_caught_test_exception_counts_error_and_continues"
-        },
-        {
-          "line": 150,
-          "name": "test_failed_check_raises_in_pytest_context"
-        },
-        {
-          "line": 156,
-          "name": "test_module_runner_preserves_function_order"
-        },
-        {
-          "line": 174,
-          "name": "test_proof_support_source_has_no_rss_imports"
-        },
-        {
-          "line": 191,
-          "name": "test_docs_tooling_source_imports_runners_only_from_proof_support"
-        },
-        {
-          "line": 215,
-          "name": "test_fresh_child_refuses_kernel_imports_and_executes_tooling_proofs"
-        },
-        {
-          "line": 244,
-          "name": "test_fresh_aggregate_import_has_one_harness_module"
-        },
-        {
-          "line": 261,
-          "name": "test_facade_configures_streams_once_before_kernel_imports"
-        },
-        {
-          "line": 285,
-          "name": "test_streams_without_reconfigure_remain_supported"
-        },
-        {
-          "line": 298,
-          "name": "test_windows_child_emits_utf8_under_cp1252"
-        },
-        {
-          "line": 309,
-          "name": "test_facade_import_excludes_reference_pack"
-        },
-        {
-          "line": 355,
-          "name": "test_demo_reference_imports_preserve_identity_and_registration"
-        }
-      ],
-      "requirements": [
-        "DOCS-04::proof-support-boundaries"
-      ]
-    },
-    {
-      "identity": "docs/test_run_coverage.py::CoverageLauncherTests",
-      "line": 23,
-      "methods": [
-        {
-          "line": 101,
-          "name": "test_runtime_files_and_directories_refuse_before_children"
-        },
-        {
-          "line": 119,
-          "name": "test_dangling_runtime_link_refuses_if_supported"
-        },
-        {
-          "line": 134,
-          "name": "test_open_runtime_database_is_preserved_byte_for_byte"
-        },
-        {
-          "line": 153,
-          "name": "test_baseline_guard_precedes_acceptance_even_when_coverage_skipped"
-        },
-        {
-          "line": 170,
-          "name": "test_success_is_owned_and_legacy_artifacts_are_untouched"
-        },
-        {
-          "line": 179,
-          "name": "test_html_success_reports_and_retains_only_owned_output"
-        },
-        {
-          "line": 190,
-          "name": "test_child_failure_stops_pipeline_and_keeps_failure_code"
-        },
-        {
-          "line": 206,
-          "name": "test_spawn_and_missing_artifact_failures_are_visible"
-        },
-        {
-          "line": 223,
-          "name": "test_setup_failure_refuses_and_cleans_only_created_directory"
-        },
-        {
-          "line": 238,
-          "name": "test_cleanup_failure_is_visible_without_masking_child_failure"
-        },
-        {
-          "line": 252,
-          "name": "test_parse_coverage_rejects_nonzero_even_with_valid_total"
-        }
-      ],
-      "requirements": [
-        "BUILD-01::coverage-launcher-ownership"
-      ]
-    },
     {
       "identity": "tests/crucible/test_build_inputs.py::BuildInputTests",
       "line": 78,
@@ -3793,6 +3663,136 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
       ],
       "requirements": [
         "DOCS-04::static-proof-accounting"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_proof_support.py::ProofSupportTests",
+      "line": 26,
+      "methods": [
+        {
+          "line": 61,
+          "name": "test_isolated_counters_restores_nonzero_outer_and_nested_state"
+        },
+        {
+          "line": 73,
+          "name": "test_isolated_counters_restores_after_exception_and_system_exit"
+        },
+        {
+          "line": 83,
+          "name": "test_facade_aliases_share_one_counter_owner"
+        },
+        {
+          "line": 101,
+          "name": "test_nested_guard_probe_restores_outer_counts_and_transport"
+        },
+        {
+          "line": 128,
+          "name": "test_run_tests_resets_counts_and_preserves_verdict"
+        },
+        {
+          "line": 141,
+          "name": "test_caught_test_exception_counts_error_and_continues"
+        },
+        {
+          "line": 152,
+          "name": "test_failed_check_raises_in_pytest_context"
+        },
+        {
+          "line": 158,
+          "name": "test_module_runner_preserves_function_order"
+        },
+        {
+          "line": 176,
+          "name": "test_proof_support_source_has_no_rss_imports"
+        },
+        {
+          "line": 193,
+          "name": "test_docs_tooling_source_imports_runners_only_from_proof_support"
+        },
+        {
+          "line": 217,
+          "name": "test_fresh_child_refuses_kernel_imports_and_executes_tooling_proofs"
+        },
+        {
+          "line": 246,
+          "name": "test_fresh_aggregate_import_has_one_harness_module"
+        },
+        {
+          "line": 263,
+          "name": "test_facade_configures_streams_once_before_kernel_imports"
+        },
+        {
+          "line": 287,
+          "name": "test_streams_without_reconfigure_remain_supported"
+        },
+        {
+          "line": 300,
+          "name": "test_windows_child_emits_utf8_under_cp1252"
+        },
+        {
+          "line": 311,
+          "name": "test_facade_import_excludes_reference_pack"
+        },
+        {
+          "line": 357,
+          "name": "test_demo_reference_imports_preserve_identity_and_registration"
+        }
+      ],
+      "requirements": [
+        "DOCS-04::proof-support-boundaries"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_run_coverage.py::CoverageLauncherTests",
+      "line": 25,
+      "methods": [
+        {
+          "line": 103,
+          "name": "test_runtime_files_and_directories_refuse_before_children"
+        },
+        {
+          "line": 121,
+          "name": "test_dangling_runtime_link_refuses_if_supported"
+        },
+        {
+          "line": 136,
+          "name": "test_open_runtime_database_is_preserved_byte_for_byte"
+        },
+        {
+          "line": 155,
+          "name": "test_baseline_guard_precedes_acceptance_even_when_coverage_skipped"
+        },
+        {
+          "line": 172,
+          "name": "test_success_is_owned_and_legacy_artifacts_are_untouched"
+        },
+        {
+          "line": 181,
+          "name": "test_html_success_reports_and_retains_only_owned_output"
+        },
+        {
+          "line": 192,
+          "name": "test_child_failure_stops_pipeline_and_keeps_failure_code"
+        },
+        {
+          "line": 208,
+          "name": "test_spawn_and_missing_artifact_failures_are_visible"
+        },
+        {
+          "line": 225,
+          "name": "test_setup_failure_refuses_and_cleans_only_created_directory"
+        },
+        {
+          "line": 240,
+          "name": "test_cleanup_failure_is_visible_without_masking_child_failure"
+        },
+        {
+          "line": 254,
+          "name": "test_parse_coverage_rejects_nonzero_even_with_valid_total"
+        }
+      ],
+      "requirements": [
+        "BUILD-01::coverage-launcher-ownership"
       ]
     },
     {

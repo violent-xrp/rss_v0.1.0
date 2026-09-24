@@ -1092,7 +1092,7 @@ change; its four qualified proof identities and bodies are preserved.
 
 The class, fixture setup, child launcher and local fixture-callable identities
 are harness support, with no proof subject. They are:
-[test_proof_support.ProofSupportTests](test_proof_support.py#L24), [test_proof_support.ProofSupportTests.setUp](test_proof_support.py#L25), [test_proof_support.ProofSupportTests.counters](test_proof_support.py#L42), [test_proof_support.ProofSupportTests.child](test_proof_support.py#L45), [test_proof_support.ProofSupportTests.test_nested_guard_probe_restores_outer_counts_and_transport.swallowed](test_proof_support.py#L104), [test_proof_support.ProofSupportTests.test_caught_test_exception_counts_error_and_continues.broken](test_proof_support.py#L140), [test_proof_support.ProofSupportTests.test_module_runner_preserves_function_order.first](test_proof_support.py#L158), [test_proof_support.ProofSupportTests.test_module_runner_preserves_function_order.second](test_proof_support.py#L161).
+[test_proof_support.ProofSupportTests](../tests/crucible/test_proof_support.py#L26), [test_proof_support.ProofSupportTests.setUp](../tests/crucible/test_proof_support.py#L27), [test_proof_support.ProofSupportTests.counters](../tests/crucible/test_proof_support.py#L44), [test_proof_support.ProofSupportTests.child](../tests/crucible/test_proof_support.py#L47), [test_proof_support.ProofSupportTests.test_nested_guard_probe_restores_outer_counts_and_transport.swallowed](../tests/crucible/test_proof_support.py#L106), [test_proof_support.ProofSupportTests.test_caught_test_exception_counts_error_and_continues.broken](../tests/crucible/test_proof_support.py#L142), [test_proof_support.ProofSupportTests.test_module_runner_preserves_function_order.first](../tests/crucible/test_proof_support.py#L160), [test_proof_support.ProofSupportTests.test_module_runner_preserves_function_order.second](../tests/crucible/test_proof_support.py#L163).
 
 All following method identities use the `BUILD-03::` prefix. Component is
 Sigil Crucible. Required authority is the approved standalone proof scope,
@@ -1106,21 +1106,21 @@ these mechanisms confines arbitrary project or third-party code.
 
 | Qualified identity / source | Role | Proof subject | Effects |
 | --- | --- | --- | --- |
-| [test_proof_support.ProofSupportTests.test_isolated_counters_restores_nonzero_outer_and_nested_state](test_proof_support.py#L59) | test | tooling: nonzero outer counts and nested restoration | memory, console, process-state |
-| [test_proof_support.ProofSupportTests.test_isolated_counters_restores_after_exception_and_system_exit](test_proof_support.py#L71) | test | tooling: exception identity and SystemExit restoration | memory, console, process-state |
-| [test_proof_support.ProofSupportTests.test_facade_aliases_share_one_counter_owner](test_proof_support.py#L81) | test | tooling: function identity, retired facade counters and used exports | memory, console, process-state |
-| [test_proof_support.ProofSupportTests.test_nested_guard_probe_restores_outer_counts_and_transport](test_proof_support.py#L99) | test | tooling: nested guard, swallowed attempt and enclosing state | memory, console, process-state |
-| [test_proof_support.ProofSupportTests.test_run_tests_resets_counts_and_preserves_verdict](test_proof_support.py#L126) | test | tooling: reset, failed check and exact verdict | memory, console, process-state |
-| [test_proof_support.ProofSupportTests.test_caught_test_exception_counts_error_and_continues](test_proof_support.py#L139) | test | tooling: error accounting and continuation | memory, console, process-state |
-| [test_proof_support.ProofSupportTests.test_failed_check_raises_in_pytest_context](test_proof_support.py#L150) | test | tooling: pytest environment marker; not pytest parity | memory, console, process-state |
-| [test_proof_support.ProofSupportTests.test_module_runner_preserves_function_order](test_proof_support.py#L156) | test | tooling: module selection, order and counts | memory, console, process-state |
-| `DOCS-04::test_proof_support.ProofSupportTests.test_proof_support_source_has_no_rss_imports` ([source](test_proof_support.py#L174)) | test | tooling: static AST import boundary — `proof_support` source has no `rss.*` | file-read, memory |
-| `DOCS-04::test_proof_support.ProofSupportTests.test_docs_tooling_source_imports_runners_only_from_proof_support` ([source](test_proof_support.py#L191)) | test | tooling: static AST import boundary — tooling top-level runners from `proof_support` only (not `test_support` / `rss.*`) | file-read, memory |
-| [test_proof_support.ProofSupportTests.test_fresh_child_refuses_kernel_imports_and_executes_tooling_proofs](test_proof_support.py#L215) | test | tooling: refusal positive control and four tooling proofs | memory, console, process-state, child-process, file-read, file-write (owned tooling fixtures) |
-| [test_proof_support.ProofSupportTests.test_fresh_aggregate_import_has_one_harness_module](test_proof_support.py#L244) | test | tooling: aggregate import graph and one defining module | memory, console, process-state, child-process, file-read |
-| [test_proof_support.ProofSupportTests.test_facade_configures_streams_once_before_kernel_imports](test_proof_support.py#L261) | test | tooling: stream setup order and no duplicate setup | memory, console, process-state, child-process, file-read |
-| [test_proof_support.ProofSupportTests.test_streams_without_reconfigure_remain_supported](test_proof_support.py#L285) | test | tooling: nonstandard captured streams | memory, console, process-state, child-process, file-read |
-| [test_proof_support.ProofSupportTests.test_windows_child_emits_utf8_under_cp1252](test_proof_support.py#L298) | test | tooling: Windows UTF-8 output from a cp1252 child | memory, console, process-state, child-process, file-read |
+| [test_proof_support.ProofSupportTests.test_isolated_counters_restores_nonzero_outer_and_nested_state](../tests/crucible/test_proof_support.py#L61) | test | tooling: nonzero outer counts and nested restoration | memory, console, process-state |
+| [test_proof_support.ProofSupportTests.test_isolated_counters_restores_after_exception_and_system_exit](../tests/crucible/test_proof_support.py#L73) | test | tooling: exception identity and SystemExit restoration | memory, console, process-state |
+| [test_proof_support.ProofSupportTests.test_facade_aliases_share_one_counter_owner](../tests/crucible/test_proof_support.py#L83) | test | tooling: function identity, retired facade counters and used exports | memory, console, process-state |
+| [test_proof_support.ProofSupportTests.test_nested_guard_probe_restores_outer_counts_and_transport](../tests/crucible/test_proof_support.py#L101) | test | tooling: nested guard, swallowed attempt and enclosing state | memory, console, process-state |
+| [test_proof_support.ProofSupportTests.test_run_tests_resets_counts_and_preserves_verdict](../tests/crucible/test_proof_support.py#L128) | test | tooling: reset, failed check and exact verdict | memory, console, process-state |
+| [test_proof_support.ProofSupportTests.test_caught_test_exception_counts_error_and_continues](../tests/crucible/test_proof_support.py#L141) | test | tooling: error accounting and continuation | memory, console, process-state |
+| [test_proof_support.ProofSupportTests.test_failed_check_raises_in_pytest_context](../tests/crucible/test_proof_support.py#L152) | test | tooling: pytest environment marker; not pytest parity | memory, console, process-state |
+| [test_proof_support.ProofSupportTests.test_module_runner_preserves_function_order](../tests/crucible/test_proof_support.py#L158) | test | tooling: module selection, order and counts | memory, console, process-state |
+| `DOCS-04::test_proof_support.ProofSupportTests.test_proof_support_source_has_no_rss_imports` ([source](../tests/crucible/test_proof_support.py#L176)) | test | tooling: static AST import boundary — `proof_support` source has no `rss.*` | file-read, memory |
+| `DOCS-04::test_proof_support.ProofSupportTests.test_docs_tooling_source_imports_runners_only_from_proof_support` ([source](../tests/crucible/test_proof_support.py#L193)) | test | tooling: static AST import boundary — tooling top-level runners from `proof_support` only (not `test_support` / `rss.*`) | file-read, memory |
+| [test_proof_support.ProofSupportTests.test_fresh_child_refuses_kernel_imports_and_executes_tooling_proofs](../tests/crucible/test_proof_support.py#L217) | test | tooling: refusal positive control and four tooling proofs | memory, console, process-state, child-process, file-read, file-write (owned tooling fixtures) |
+| [test_proof_support.ProofSupportTests.test_fresh_aggregate_import_has_one_harness_module](../tests/crucible/test_proof_support.py#L246) | test | tooling: aggregate import graph and one defining module | memory, console, process-state, child-process, file-read |
+| [test_proof_support.ProofSupportTests.test_facade_configures_streams_once_before_kernel_imports](../tests/crucible/test_proof_support.py#L263) | test | tooling: stream setup order and no duplicate setup | memory, console, process-state, child-process, file-read |
+| [test_proof_support.ProofSupportTests.test_streams_without_reconfigure_remain_supported](../tests/crucible/test_proof_support.py#L287) | test | tooling: nonstandard captured streams | memory, console, process-state, child-process, file-read |
+| [test_proof_support.ProofSupportTests.test_windows_child_emits_utf8_under_cp1252](../tests/crucible/test_proof_support.py#L300) | test | tooling: Windows UTF-8 output from a cp1252 child | memory, console, process-state, child-process, file-read |
 
 ### Evidence and remaining limits
 
@@ -1356,7 +1356,7 @@ Proposed new identities, not existing methods:
 Add these to the existing `docs/test_proof_support.py` suite, not canonical
 `tests/test_all.py`. The suite would grow from 13 to 15 unittest methods; these
 counts must never be added to canonical function or assertion totals. Reuse its
-[fresh-child helper](test_proof_support.py#L45), leaving all 13 existing methods
+[fresh-child helper](../tests/crucible/test_proof_support.py#L47), leaving all 13 existing methods
 and their definition lines unchanged by appending before the module guard.
 
 ### Proposed proof and implementation boundary
@@ -1484,8 +1484,8 @@ No new runtime component, authority tier, command, file or repository is created
 | --- | --- | --- | --- | --- | --- |
 | [test_support imports](../tests/test_support.py#L39), [exports](../tests/test_support.py#L128) | harness | not applicable | import file-read, process-state; inherited stream setup | approved harness execution | one runner owner, existing kernel imports; reference-pack dependency removed; no host confinement |
 | [test_demo_reference_pack imports](../tests/test_demo_reference_pack.py#L40), [module alias](../tests/test_demo_reference_pack.py#L39) | test-module support | not applicable; proof subjects stay with the three bodies | import file-read, process-state; existing proof effects when invoked | approved proof execution | explicit original object bindings; alias patch/restore preserved at [current line 252](../tests/test_demo_reference_pack.py#L252) |
-| [test_proof_support.ProofSupportTests.test_facade_import_excludes_reference_pack](test_proof_support.py#L309) | test | eager facade import and five-export boundary | child-process, file-read, memory, console; child-local import finder | approved standalone proof execution | sentinel positive control, guarded facade import, absent exports/module, preserved runner identities; targeted cooperative guard only |
-| [test_proof_support.ProofSupportTests.test_demo_reference_imports_preserve_identity_and_registration](test_proof_support.py#L355) | test | five original object bindings, alias identity, one defining-module instance and ordered registration | child-process, file-read, memory, console | approved standalone proof execution | compares live objects and tracked AST; rejects missing bindings/duplicates; no packet/Git-history dependency |
+| [test_proof_support.ProofSupportTests.test_facade_import_excludes_reference_pack](../tests/crucible/test_proof_support.py#L311) | test | eager facade import and five-export boundary | child-process, file-read, memory, console; child-local import finder | approved standalone proof execution | sentinel positive control, guarded facade import, absent exports/module, preserved runner identities; targeted cooperative guard only |
+| [test_proof_support.ProofSupportTests.test_demo_reference_imports_preserve_identity_and_registration](../tests/crucible/test_proof_support.py#L357) | test | five original object bindings, alias identity, one defining-module instance and ordered registration | child-process, file-read, memory, console | approved standalone proof execution | compares live objects and tracked AST; rejects missing bindings/duplicates; no packet/Git-history dependency |
 
 The first 13 standalone method bodies and definition lines are unchanged; two
 methods extend the existing suite to 15. Standalone unittest totals do not add
@@ -2088,7 +2088,7 @@ fresh execution. Historical tables elsewhere retain their own bindings.
 | [tools/crucible/build_project_status.py](../tools/crucible/build_project_status.py) | `f1b3213a3a3d3bbe033975b339d7814766c78d9bbe60905e56f6882c878ef6ab` |
 | [tests/crucible/test_build_inputs.py](../tests/crucible/test_build_inputs.py) | `9a020e9a6b7e6dba4de54c54eeb95508e585c791fe6a418b1b8e5ae6ba884364` |
 | [tests/crucible/test_sync_baseline.py](../tests/crucible/test_sync_baseline.py) | `3dac0739f60f9246d1611e6ad6b49e84543d311bbd941bc26c17553fb46adb63` |
-| [docs/test_run_coverage.py](../docs/test_run_coverage.py) | `42fb60a8c2ac276b4874252a6c05626b0db65b040a0c976a51f01b4c6b1f892f` |
+| [docs/test_run_coverage.py](../tests/crucible/test_run_coverage.py) | `42fb60a8c2ac276b4874252a6c05626b0db65b040a0c976a51f01b4c6b1f892f` |
 | [run_coverage.py](../run_coverage.py) | `9a98af33a4594fa0b6fdbe1041dcdadd99cc89c235c0e3b3587c5edfca24c769` |
 
 ## DOCS-04 S3a Accounting and History Implementation Candidate
@@ -2259,12 +2259,12 @@ excluding demo code from coverage.
 | [tests/crucible/test_sync_baseline.py](../tests/crucible/test_sync_baseline.py) | `9e1dbb8e331acfdb0d51dfde453b5ecad4daeda5ddd5d9a1244e141beb0e2b18` |
 | [tests/crucible/test_project_status.py](../tests/crucible/test_project_status.py) | `5cb921e62ad437ada815cd541140be23d67fb3dab83203e4965d2a4466b8c250` |
 | [tests/test_docs_tooling.py](../tests/test_docs_tooling.py) | `ec3820c5e138b006595b28c83ff0114ed9caf3982f2c564ba1230d47ca53cf30` |
-| [docs/test_run_coverage.py](../docs/test_run_coverage.py) | `f35bee303a6f3406c25dd287cf49dda67165c5786ffd3041b5104c97c6c63bc9` |
+| [docs/test_run_coverage.py](../tests/crucible/test_run_coverage.py) | `f35bee303a6f3406c25dd287cf49dda67165c5786ffd3041b5104c97c6c63bc9` |
 | [tests/test_all.py](../tests/test_all.py) | `7dfbba67d554d3e09b969ab2101b5d15c4289994db5bd3a212dba5ed503d380a` |
 | [run_coverage.py](../run_coverage.py) | `9a98af33a4594fa0b6fdbe1041dcdadd99cc89c235c0e3b3587c5edfca24c769` |
 | [tests/test_support.py](../tests/test_support.py) | `8f6a0c0af224867c2d8c263c34eb71f0c70c79d1791aef7882e7f5315d1a3dbf` |
 | [tests/proof_support.py](../tests/proof_support.py) | `172f1385976000074aeae0501d7d8c23a54290862418728cb2c4defc72f54a36` |
-| [docs/test_proof_support.py](../docs/test_proof_support.py) | `98c63aaee5ff39b6f800f5db997b45531093f0ddbc3f89321be6638cbf07209f` |
+| [docs/test_proof_support.py](../tests/crucible/test_proof_support.py) | `98c63aaee5ff39b6f800f5db997b45531093f0ddbc3f89321be6638cbf07209f` |
 | [src/rss_demo/reference_pack.py](../src/rss_demo/reference_pack.py) | `8c9d31188480773852af9d0d1a6495c473c71f09e4c271fc8bf1dcd569e876b7` |
 
 ## DOCS-04 S3a Live Integration Evidence
@@ -2282,3 +2282,350 @@ receipt](roadmap/ACCEPTANCE_HISTORY.md#2026-09-22-docs-04-s3a-crucible-tooling-a
 DOCS-04 remains open; the two-suite migration design comes next, followed
 separately by integration-proof redesign. The implementation's heading-only
 owner limitation remains. No later implementation is implied.
+
+
+## DOCS-04 S3b Two-Suite Migration Design
+
+Status at 2026-09-23: this reviewed design is retained as the pre-implementation
+record. Its proposed-language and source hashes describe that earlier state;
+the implementation below supplies current routes and evidence. The only changes
+inside its retained body are the approved moved-file link destinations.
+
+Design candidate dated 2026-09-22, based on local S3a checkpoint
+27b411af36845669eedf26720465bcad191eadad. Proposed only: no suite has moved,
+no catalog identity has changed, and no migration proof has run.
+Amended after scoped review: moved-file link resolution is an explicit
+implementation obligation; this correction remains design-only.
+
+Role: documentation. Component scope: Sigil Crucible, with explicitly retained
+Kernel and operator/demo integration subjects. Canonical design owner: this
+section; current invocation/effect owner: [Testing](TESTING.md#test-layout).
+Task: DOCS-04 within RSS Architecture. Apply the
+[proof-migration contract](#proof-migration-contract); earlier separation
+outcomes remain open beyond this bounded slice.
+
+### Proposed boundary and identity continuity
+
+Move the two remaining tracked Python files under docs/ into tests/crucible/,
+without docs/ compatibility shims. This separates executable proof location
+from authored documentation; it does not prove host isolation, make all proof
+subjects Kernel-free, or complete Kernel/Crucible/Operator separation.
+
+| Disposition | Old suite identity | Proposed suite identity | Intended property / existing requirement |
+| --- | --- | --- | --- |
+| moved | docs/test_proof_support.py::ProofSupportTests | tests/crucible/test_proof_support.py::ProofSupportTests | Harness counters, runner guards, import boundaries and explicit demo bindings; DOCS-04::proof-support-boundaries. |
+| moved | docs/test_run_coverage.py::CoverageLauncherTests | tests/crucible/test_run_coverage.py::CoverageLauncherTests | Runtime-data refusal, owned coverage output and failure propagation; BUILD-01::coverage-launcher-ownership. |
+
+The first suite declares 17 methods and the second 11 at this bound source.
+Map every old path::Class.method identity to the identical class/method under
+its new path, recording all 28 mappings in the implementation evidence.
+No proof or requirement is retired, replaced, added or reclassified by this
+proposal. Preserve catalog method arrays and requirement definitions/edges;
+change exactly the two standalone-suite keys. No CLAIM or REQUIREMENT comment
+and no canonical registry entry needs modification.
+
+This slice chooses to preserve proof/helper bodies because it changes location.
+That is a scoped design decision, not a reversal of the human's permission to
+redesign proofs where separation requires it.
+
+### Necessary source and metadata changes
+
+1. Move both files and update their docstring invocation paths.
+2. In the harness suite, replace the root expression at
+   [line 18](../tests/crucible/test_proof_support.py#L20) with
+   Path(__file__).resolve().parents[2]. Keep TESTS = ROOT / "tests" and the
+   existing top-level proof_support import.
+3. In the coverage suite, change the bootstrap at
+   [line 18](../tests/crucible/test_run_coverage.py#L20) from parents[1] to parents[2].
+   Continue importing the root run_coverage launcher and
+   tools.crucible.sync_baseline.
+4. Prepend the two canonical copyright/contact comments required for tracked
+   Python under tests/, exactly as defined by the
+   [contact owner](../tools/crucible/check_contact_surface.py#L20) and enforced at
+   [its tests-path check](../tools/crucible/check_contact_surface.py#L78).
+   A plain Contact sentence in the docstring does not satisfy that literal
+   header contract. Retain the existing repository-relative license reference.
+5. Migrate the two catalog suite keys, preserving every other catalog value.
+   Added header lines shift source anchors; derive new anchors from the
+   actual definitions rather than retaining old line numbers.
+
+Keep all method/helper ASTs, decorators, embedded child programs, patch seams,
+skip metadata, fixture ownership and assertions unchanged. The already-correct
+coverage expectation for rss,rss_demo remains intact.
+
+Keep the top-level proof_support/test_support module identities; do not
+introduce tests.proof_support aliases, package initializers or a second counter
+owner. The harness suite intentionally tests facade, aggregate, Kernel and demo
+edges as well as the Kernel-free primitive. Its children keep the existing
+working-directory, environment and timeout rules. The coverage suite keeps its
+intercepted child dispatches and owned temporary fixtures. Moving tests does not
+change these execution effects or make a filesystem sandbox.
+
+The existing [inventory selector](../tools/crucible/proof_inventory.py#L355)
+already includes nested tracked tests/**/test_*.py. Its
+[exact standalone reconciliation](../tools/crucible/proof_inventory.py#L411)
+must reject an unmigrated catalog. No selector, inventory implementation,
+launcher, harness, canonical registry, runtime or integration-proof edit is
+needed. In particular, tests/test_core_runtime.py and run_coverage.py stay put.
+
+### Current documentation versus retained evidence
+
+At implementation, update current TESTING routes: Test Layout, the S1
+harness-boundary note currently naming docs/test_proof_support.py outside all
+historical regions, both standalone command/effect rows and the BUILD-01
+standalone invocation. Append fresh execution evidence separately. Add the
+explicit moved identities and new source bindings here; record the old-to-new
+route for readers of earlier maps.
+
+Freeze the TESTING headings that resolve the catalog owners for this slice:
+test-layout and build-01--coverage-ownership-and-failure-propagation. The two
+requirement owner values remain unchanged and must resolve after editing.
+
+Every Markdown link whose destination is either moved file must be retargeted
+to the corresponding tests/crucible/ file, including links in dated material.
+Preserve historical display text and prose. Derive each line anchor from its
+intended source construct in the moved file; added headers make retaining old
+line numbers incorrect. Record the old/new destination and intended construct
+for each edit. This is a narrow link-destination-only exception to byte
+preservation in dated maps and tables, not permission to rewrite their claims,
+source hashes, dates, counts, commands or measurement scope. Record before/after
+body hashes and verify that only the declared destination spans changed;
+elsewhere all historical bytes and region markers remain unchanged. A refreshed
+link does not make a historical source hash or result current evidence.
+
+The amendment's tracked-Markdown census finds 34 actual moved-file link
+destinations: 33 here and one in BUILD_COMPONENT_INVENTORY. The wider basename
+reference list also includes labels, plain-text paths, inline-code commands and
+generated-record keys; those are not additional Markdown links. Repeat the
+census at implementation, covering inline links (including angle-delimited
+targets) and reference-style definitions. Any extra authored-document footprint
+requires an explicit amendment before edits.
+
+Preserve the twelve TESTING historical bodies and their markers byte-for-byte,
+including the old proof-support command inside its historical execution region.
+The two old-path references inside those regions are inline code, not link
+destinations; the acceptance receipt likewise contains no moved-file Markdown
+target. Its historical prose remains byte-identical. The S3a source-binding
+table remains evidence of that checkpoint: preserve its values, apply only the
+link-destination exception above, and add a scope note plus a new S3b binding.
+
+The earlier Measurement boundaries subsection belongs to the retained static
+map and its historical package scope. Do not convert its old docs/test_*.py
+wording into a new measurement claim. The
+[component inventory](BUILD_COMPONENT_INVENTORY.md) stays bound to its
+2026-09-14 snapshot: retarget its one coverage-suite link destination, preserving
+the displayed old path and every other body byte. Any current relocation note
+must sit outside its dated body. All current commands and current identity
+links must resolve to the new files; historical commands remain historical,
+without executable shims.
+
+### Expected footprint and accounting
+
+Implementation source footprint: two moved suites (two old and two new
+filesystem paths) plus tests/proof_requirements.json. Documentation footprint:
+current TESTING routes and new run evidence; this owner's relocation/current
+binding section and moved-file link destinations in earlier tables; the one
+BUILD_COMPONENT_INVENTORY link destination; the DOCS-04 queue cells; private
+handoff. A component-inventory relocation note outside the dated body is
+optional. No other rewrite of dated bodies is allowed; TESTING historical
+bodies and acceptance receipts remain byte-identical.
+
+The generated claim matrix must be refreshed through its owner after explicit
+index reconciliation, because identities and source hashes change even if
+counts do not. Check Project Status through its normal owner and republish only
+if stale. Any other generator publication must be declared and justified before
+writing; do not widen this into unrelated baseline updates.
+
+Expected static inventory remains seven classes / 130 methods. Registered
+identities/order, Pact edges and the architecture-only requirement stay
+unchanged. These are reconciliation expectations, not new executions; counts
+are non-additive. The move cannot itself increase Kernel module count or
+coverage scope. Report any measured discrepancy and investigate its cause.
+
+### Proposed discriminating verification
+
+| Check | Required observation |
+| --- | --- |
+| Scope and identities | In an indexed candidate, both new paths selected and both old paths absent; zero tracked Python anywhere under docs/. All 28 test methods and all helper bodies, decorators and child programs preserved; only declared bootstrap/docstring/header changes. |
+| Catalog preservation | Exactly two suite keys migrated, same method sets and requirement edges; registered section and tests/test_all.py unchanged. |
+| Moved-file links and owner headings | Resolve every Markdown destination to the two moved basenames across tracked documents: targets must be tracked at their new paths, line anchors must identify their recorded source constructs, zero unresolved and zero old-path destinations. Reconcile the complete old/new destination census; labels and historical prose unchanged, only declared historical destination spans differ. Both frozen TESTING owner headings still resolve. |
+| Direct routes | Fresh processes run python -B tests/crucible/test_proof_support.py -v and the analogous coverage command. Record every method result and skips, not only an OK banner. |
+| Working-directory independence | Invoke each new script by absolute path from an owned directory outside the checkout with no PYTHONPATH assistance. The intended project root and source origins must resolve from __file__. |
+| Focused discovery | Separately run python -B -m unittest discover -s tests/crucible -p test_proof_support.py -v, and the analogous coverage pattern. No claim for default recursive discovery or a tests.crucible module route. |
+| Boundary and resource controls | Retain the existing fresh-child refusal controls, single harness owner, alias/registration checks, intercepted launcher children and sentinel/cleanup checks. Do not sum repeated route results into new proof totals. |
+| Stale catalog negative control | In an owned candidate copy with moved indexed sources but the old catalog keys, require the specific standalone-suite-set refusal. A retained pre-move source/catalog pair is the positive control. |
+| Stale record negative control | A pre-move generated inventory must fail comparison with the migrated inventory despite equal summary totals. The owner-generated new record must pass against the same indexed source set. |
+| Import/header mistakes | Fresh unrelated-CWD runs must expose a missed parent-depth correction. Run the contact gate on the new indexed paths so the required headers cannot escape selection. |
+| Integration | Reconcile index membership, regenerate the matrix, check sync/status, and run full hygiene after the final public bytes. Compare registered acceptance results to the checkpoint, preserving distinct execution/counting units. |
+
+Use owned TEMP and coverage destinations, -B/no bytecode, source hashes before
+and after, and preserved protected-artifact hashes. Record each process's
+actual temporary directory; where the existing long-Unicode/short-path route
+is exercised, report its observed path rather than its configured spelling.
+Run the baseline and moved suites with the same environment key set.
+Timing and unittest route labels may differ; compare identities and outcomes,
+not a byte-equality promise for timing-dependent output.
+
+New runtime or canonical test bodies are not proposed. Packet-only migration
+controls discriminate path/catalog/record mistakes; they do not become
+additional permanent standalone methods. A mismatch that requires a wider
+source fix returns for a design amendment instead of silently expanding this
+move.
+
+### Acceptance and stop boundary
+
+Completion requires the hard-cut indexed layout, exact identity migration,
+preserved requirements and suite behavior, successful supported execution
+routes, deliberate negative controls and fresh generator/gate agreement.
+Implementation, execution and a later local checkpoint need their own
+disposition; this design authorizes none of them.
+
+The later extraction/redesign of the mixed adapter/harness integration proof
+remains separate. No Main/push/release, DOCS-05, lifecycle-document absorption,
+Lab, SITE-01 or BUILD-05 action belongs to this slice. DOCS-04 stays open.
+
+### S3b design source binding
+
+These hashes bind the proposed move to the S3a checkpoint named above.
+The design is static; the future moved files and their source hashes do not
+exist yet.
+
+| Source | SHA-256 |
+| --- | --- |
+| [docs/test_proof_support.py](../tests/crucible/test_proof_support.py) | 98c63aaee5ff39b6f800f5db997b45531093f0ddbc3f89321be6638cbf07209f |
+| [docs/test_run_coverage.py](../tests/crucible/test_run_coverage.py) | f35bee303a6f3406c25dd287cf49dda67165c5786ffd3041b5104c97c6c63bc9 |
+| [tests/proof_requirements.json](../tests/proof_requirements.json) | 9cb69085e885da2648f6b5de315dd5f9d602b919fd48b2b1f07227e3598aac04 |
+| [tests/test_all.py](../tests/test_all.py) | 7dfbba67d554d3e09b969ab2101b5d15c4289994db5bd3a212dba5ed503d380a |
+| [tests/test_core_runtime.py](../tests/test_core_runtime.py) | 33e9d9157f1be6e3dd47b8900cacbc8ed89f83610e03e443853cfb34b34e26f7 |
+| [tests/test_support.py](../tests/test_support.py) | 8f6a0c0af224867c2d8c263c34eb71f0c70c79d1791aef7882e7f5315d1a3dbf |
+| [tests/proof_support.py](../tests/proof_support.py) | 172f1385976000074aeae0501d7d8c23a54290862418728cb2c4defc72f54a36 |
+| [run_coverage.py](../run_coverage.py) | 9a98af33a4594fa0b6fdbe1041dcdadd99cc89c235c0e3b3587c5edfca24c769 |
+| [tools/crucible/proof_inventory.py](../tools/crucible/proof_inventory.py) | fd264f0628660268c61650e0b80466097370b89802cc7f67ce38a0387ad6f352 |
+| [tools/crucible/check_contact_surface.py](../tools/crucible/check_contact_surface.py) | f77d1d810c463462d063325797ba61e0f2d6fb240a55290672eea42f9e02d171 |
+| [tools/crucible/build_claim_matrix.py](../tools/crucible/build_claim_matrix.py) | af74019f203967db1ca130829a13bc5e6acfa1ab41d244f0ec4047393517dc2b |
+| [tools/crucible/sync_baseline.py](../tools/crucible/sync_baseline.py) | 1a69ee45971a873a3751ba417a6d6552c2e7ee9c007fc967d83aae3d1c4c6959 |
+
+
+## DOCS-04 S3b Two-Suite Migration Implementation
+
+Candidate dated 2026-09-23; based on the independently reviewed amended design.
+This is a location/identity migration of existing standalone proof suites.
+It does not complete Kernel/Crucible/Operator separation. The mixed
+adapter/harness integration-proof redesign remains a separate next design.
+
+The two scripts now live in tests/crucible/. Their only source changes are the
+canonical copyright/contact comments, docstring invocation paths and root
+bootstrap depth. Every class, helper, method, decorator and embedded child
+program is AST-identical. The top-level proof_support/test_support identities,
+single counter owner and root run_coverage launcher remain unchanged. No
+package initializer or compatibility shim was added.
+
+Exactly two catalog suite keys moved, preserving their method arrays and
+requirement edges. Canonical registration, CLAIM/REQUIREMENT comments and all
+runtime sources are unchanged. Inventory remains seven suites / 130 methods;
+the registered and standalone categories remain non-additive.
+
+### S3b moved proof identities
+
+Each row is a move with the same method body and requirement. The harness
+class retains DOCS-04::proof-support-boundaries; the coverage-launcher class
+retains BUILD-01::coverage-launcher-ownership. Neither owner heading changed.
+
+| Previous identity | Current identity / definition |
+| --- | --- |
+| docs/test_proof_support.py::ProofSupportTests.test_isolated_counters_restores_nonzero_outer_and_nested_state | [tests/crucible/test_proof_support.py::ProofSupportTests.test_isolated_counters_restores_nonzero_outer_and_nested_state](../tests/crucible/test_proof_support.py#L61) |
+| docs/test_proof_support.py::ProofSupportTests.test_isolated_counters_restores_after_exception_and_system_exit | [tests/crucible/test_proof_support.py::ProofSupportTests.test_isolated_counters_restores_after_exception_and_system_exit](../tests/crucible/test_proof_support.py#L73) |
+| docs/test_proof_support.py::ProofSupportTests.test_facade_aliases_share_one_counter_owner | [tests/crucible/test_proof_support.py::ProofSupportTests.test_facade_aliases_share_one_counter_owner](../tests/crucible/test_proof_support.py#L83) |
+| docs/test_proof_support.py::ProofSupportTests.test_nested_guard_probe_restores_outer_counts_and_transport | [tests/crucible/test_proof_support.py::ProofSupportTests.test_nested_guard_probe_restores_outer_counts_and_transport](../tests/crucible/test_proof_support.py#L101) |
+| docs/test_proof_support.py::ProofSupportTests.test_run_tests_resets_counts_and_preserves_verdict | [tests/crucible/test_proof_support.py::ProofSupportTests.test_run_tests_resets_counts_and_preserves_verdict](../tests/crucible/test_proof_support.py#L128) |
+| docs/test_proof_support.py::ProofSupportTests.test_caught_test_exception_counts_error_and_continues | [tests/crucible/test_proof_support.py::ProofSupportTests.test_caught_test_exception_counts_error_and_continues](../tests/crucible/test_proof_support.py#L141) |
+| docs/test_proof_support.py::ProofSupportTests.test_failed_check_raises_in_pytest_context | [tests/crucible/test_proof_support.py::ProofSupportTests.test_failed_check_raises_in_pytest_context](../tests/crucible/test_proof_support.py#L152) |
+| docs/test_proof_support.py::ProofSupportTests.test_module_runner_preserves_function_order | [tests/crucible/test_proof_support.py::ProofSupportTests.test_module_runner_preserves_function_order](../tests/crucible/test_proof_support.py#L158) |
+| docs/test_proof_support.py::ProofSupportTests.test_proof_support_source_has_no_rss_imports | [tests/crucible/test_proof_support.py::ProofSupportTests.test_proof_support_source_has_no_rss_imports](../tests/crucible/test_proof_support.py#L176) |
+| docs/test_proof_support.py::ProofSupportTests.test_docs_tooling_source_imports_runners_only_from_proof_support | [tests/crucible/test_proof_support.py::ProofSupportTests.test_docs_tooling_source_imports_runners_only_from_proof_support](../tests/crucible/test_proof_support.py#L193) |
+| docs/test_proof_support.py::ProofSupportTests.test_fresh_child_refuses_kernel_imports_and_executes_tooling_proofs | [tests/crucible/test_proof_support.py::ProofSupportTests.test_fresh_child_refuses_kernel_imports_and_executes_tooling_proofs](../tests/crucible/test_proof_support.py#L217) |
+| docs/test_proof_support.py::ProofSupportTests.test_fresh_aggregate_import_has_one_harness_module | [tests/crucible/test_proof_support.py::ProofSupportTests.test_fresh_aggregate_import_has_one_harness_module](../tests/crucible/test_proof_support.py#L246) |
+| docs/test_proof_support.py::ProofSupportTests.test_facade_configures_streams_once_before_kernel_imports | [tests/crucible/test_proof_support.py::ProofSupportTests.test_facade_configures_streams_once_before_kernel_imports](../tests/crucible/test_proof_support.py#L263) |
+| docs/test_proof_support.py::ProofSupportTests.test_streams_without_reconfigure_remain_supported | [tests/crucible/test_proof_support.py::ProofSupportTests.test_streams_without_reconfigure_remain_supported](../tests/crucible/test_proof_support.py#L287) |
+| docs/test_proof_support.py::ProofSupportTests.test_windows_child_emits_utf8_under_cp1252 | [tests/crucible/test_proof_support.py::ProofSupportTests.test_windows_child_emits_utf8_under_cp1252](../tests/crucible/test_proof_support.py#L300) |
+| docs/test_proof_support.py::ProofSupportTests.test_facade_import_excludes_reference_pack | [tests/crucible/test_proof_support.py::ProofSupportTests.test_facade_import_excludes_reference_pack](../tests/crucible/test_proof_support.py#L311) |
+| docs/test_proof_support.py::ProofSupportTests.test_demo_reference_imports_preserve_identity_and_registration | [tests/crucible/test_proof_support.py::ProofSupportTests.test_demo_reference_imports_preserve_identity_and_registration](../tests/crucible/test_proof_support.py#L357) |
+| docs/test_run_coverage.py::CoverageLauncherTests.test_runtime_files_and_directories_refuse_before_children | [tests/crucible/test_run_coverage.py::CoverageLauncherTests.test_runtime_files_and_directories_refuse_before_children](../tests/crucible/test_run_coverage.py#L103) |
+| docs/test_run_coverage.py::CoverageLauncherTests.test_dangling_runtime_link_refuses_if_supported | [tests/crucible/test_run_coverage.py::CoverageLauncherTests.test_dangling_runtime_link_refuses_if_supported](../tests/crucible/test_run_coverage.py#L121) |
+| docs/test_run_coverage.py::CoverageLauncherTests.test_open_runtime_database_is_preserved_byte_for_byte | [tests/crucible/test_run_coverage.py::CoverageLauncherTests.test_open_runtime_database_is_preserved_byte_for_byte](../tests/crucible/test_run_coverage.py#L136) |
+| docs/test_run_coverage.py::CoverageLauncherTests.test_baseline_guard_precedes_acceptance_even_when_coverage_skipped | [tests/crucible/test_run_coverage.py::CoverageLauncherTests.test_baseline_guard_precedes_acceptance_even_when_coverage_skipped](../tests/crucible/test_run_coverage.py#L155) |
+| docs/test_run_coverage.py::CoverageLauncherTests.test_success_is_owned_and_legacy_artifacts_are_untouched | [tests/crucible/test_run_coverage.py::CoverageLauncherTests.test_success_is_owned_and_legacy_artifacts_are_untouched](../tests/crucible/test_run_coverage.py#L172) |
+| docs/test_run_coverage.py::CoverageLauncherTests.test_html_success_reports_and_retains_only_owned_output | [tests/crucible/test_run_coverage.py::CoverageLauncherTests.test_html_success_reports_and_retains_only_owned_output](../tests/crucible/test_run_coverage.py#L181) |
+| docs/test_run_coverage.py::CoverageLauncherTests.test_child_failure_stops_pipeline_and_keeps_failure_code | [tests/crucible/test_run_coverage.py::CoverageLauncherTests.test_child_failure_stops_pipeline_and_keeps_failure_code](../tests/crucible/test_run_coverage.py#L192) |
+| docs/test_run_coverage.py::CoverageLauncherTests.test_spawn_and_missing_artifact_failures_are_visible | [tests/crucible/test_run_coverage.py::CoverageLauncherTests.test_spawn_and_missing_artifact_failures_are_visible](../tests/crucible/test_run_coverage.py#L208) |
+| docs/test_run_coverage.py::CoverageLauncherTests.test_setup_failure_refuses_and_cleans_only_created_directory | [tests/crucible/test_run_coverage.py::CoverageLauncherTests.test_setup_failure_refuses_and_cleans_only_created_directory](../tests/crucible/test_run_coverage.py#L225) |
+| docs/test_run_coverage.py::CoverageLauncherTests.test_cleanup_failure_is_visible_without_masking_child_failure | [tests/crucible/test_run_coverage.py::CoverageLauncherTests.test_cleanup_failure_is_visible_without_masking_child_failure](../tests/crucible/test_run_coverage.py#L240) |
+| docs/test_run_coverage.py::CoverageLauncherTests.test_parse_coverage_rejects_nonzero_even_with_valid_total | [tests/crucible/test_run_coverage.py::CoverageLauncherTests.test_parse_coverage_rejects_nonzero_even_with_valid_total](../tests/crucible/test_run_coverage.py#L254) |
+
+### S3b link and historical preservation
+
+The pre-move census contains 34 moved-file Markdown destinations: 33 in this
+owner and one in the dated component inventory. All now resolve to tracked
+tests/crucible/ files. Anchors follow their actual source constructs after the
+header insertion. The packet records every old/new destination and line text;
+labels, historical prose, source hashes and measured results were not rewritten.
+The component-inventory body differs only in its one link destination. No
+moved-file hyperlink exists inside the twelve TESTING historical regions or
+the acceptance receipt, so those bodies remain byte-identical.
+
+The held design's raw basename census was 69 occurrences; its amendment added
+one prose occurrence, making 70 before implementation. Both had the same 34
+link destinations. Likewise its pre-section prefix was 219,011 bytes: 219,009
+committed owner bytes plus two separator newlines. Those are different counting
+bases, not lost historical content. This implementation records link edits
+separately from new prose and identity links.
+
+### S3b execution and limits
+
+The harness suite's 17 methods and coverage launcher's 11 methods passed before
+and after moving. Moved direct, unrelated-working-directory and focused
+discovery routes passed with matching method identities. Supplementary runpy
+entrypoints observed the actual owned TEMP and source origins for both source
+versions. Stale catalog and stale generated-record controls in owned indexed
+copies fail for their intended reconciliation errors; positive controls pass.
+See [current command/effect evidence](TESTING.md#docs-04-s3b-two-suite-migration-execution).
+
+Live indexed-input validation reconciles the owner-generated matrix, contact
+headers, baseline sync and Project Status. It uses working-tree source bytes
+with exactly the two moves staged for membership, not a clean committed
+checkout. Only the two moved suites and their catalog are source changes.
+Full-hygiene evidence is retained with the candidate and is separate from
+independent review. No commit, promotion or remaining task closure is implied.
+
+### S3b current source binding
+
+These bindings supplement earlier dated tables rather than replacing their
+values. A historical clickable route is navigation, not a new certification
+of its old hash or result.
+
+| Source | SHA-256 |
+| --- | --- |
+| [tests/crucible/test_proof_support.py](../tests/crucible/test_proof_support.py) | 287265cc980b265bb314a873fc27942b07a4599ca7fd4973fc7f657cb5f706ed |
+| [tests/crucible/test_run_coverage.py](../tests/crucible/test_run_coverage.py) | 2f692f3b1a7acb08cb85e366b84850b2ceae55dbefb8256bfd2961c48371d86c |
+| [tests/proof_requirements.json](../tests/proof_requirements.json) | 0a7d358567e290d4bdfddb8a710950efcbf13ce3c70f8a13cce48ee54f4f6da2 |
+| [tests/test_all.py](../tests/test_all.py) | 7dfbba67d554d3e09b969ab2101b5d15c4289994db5bd3a212dba5ed503d380a |
+| [tests/proof_support.py](../tests/proof_support.py) | 172f1385976000074aeae0501d7d8c23a54290862418728cb2c4defc72f54a36 |
+| [tests/test_support.py](../tests/test_support.py) | 8f6a0c0af224867c2d8c263c34eb71f0c70c79d1791aef7882e7f5315d1a3dbf |
+| [run_coverage.py](../run_coverage.py) | 9a98af33a4594fa0b6fdbe1041dcdadd99cc89c235c0e3b3587c5edfca24c769 |
+
+
+### S3b local checkpoint disposition
+
+Independent static review returned PASS with no findings for the two-suite
+migration, catalog, documentation and regenerated matrix. Human disposition
+authorized a local checkpoint. The reviewed source and catalog bytes are
+unchanged at landing; no optional banner or proof change was added. The final
+public hygiene gate validates the checkpoint's public documentation as well
+as the reviewed implementation; its outcome is bound in the landing record.
+
+The separate documentation-index repair removes premature routes to untracked
+working documents and has its own commit. S3b's receipt is
+[the local checkpoint record](roadmap/ACCEPTANCE_HISTORY.md#2026-09-23-docs-04-s3b-two-suite-migration-local-checkpoint).
+The next integration-proof redesign remains a separate design, with no
+extraction, new proof registration, Main integration or remote publication
+included in this checkpoint. DOCS-04 remains open.
