@@ -38,14 +38,12 @@ This file is a routing layer for the public documentation. It is not a separate 
 - `../THREAT_MODEL.md` - current threat boundaries and non-goals.
 - `ACTION_PLANE.md` - current in-process proposal/broker boundary, lifecycle guarantees and limits, and future contained execution.
 - `KERNEL_FINDINGS.md` - kernel finding evidence, consequences, and closure criteria; scheduling stays in ROADMAP.
-- [DATA_LIFECYCLE.md](DATA_LIFECYCLE.md) - what the kernel stores at runtime, what is guaranteed today, the open retention gap, and interim operator rules.
 
 ## History And Receipts
 
 - [CHANGELOG.md](../CHANGELOG.md) - change history with a generated current proof snapshot.
 - [ACCEPTANCE_HISTORY.md](roadmap/ACCEPTANCE_HISTORY.md) - dated verification receipts and proof-count history, with generated current baseline regions.
 - `roadmap/PHASE_LEDGER.md` - historical phases and relocated work records; not an execution queue.
-- [DOCUMENT_LIFECYCLE.md](DOCUMENT_LIFECYCLE.md) - document classes, the archive rule for dated evidence, and the sweep that closes a slice.
 
 ## Naming And Translation
 
