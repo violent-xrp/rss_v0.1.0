@@ -31,7 +31,7 @@ Do not say RSS v0.1.0 is:
 
 ## Metric discipline
 Current project-snapshot baseline:
-- **182 test functions / 3019 assertions / 0 failures**
+- **183 test functions / 3021 assertions / 0 failures**
 - **92.7% statement coverage**
 - **181 claims / 181 tests / 125 Pact sections**
 - **25 source modules in `src/rss/` package tree** (R1 restructure complete)

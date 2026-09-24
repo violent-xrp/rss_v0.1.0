@@ -247,6 +247,8 @@ from test_demo_reference_pack import (
     test_kernel_runtime_import_does_not_load_rss_demo,
 )
 
+from integration.test_llm_guard import test_llm_fallback_cannot_hide_guard_violation
+
 TESTS = [
     test_kernel_runtime_import_does_not_load_rss_demo,
     test_constitution,
@@ -284,6 +286,7 @@ TESTS = [
     test_bootstrap_refuses_invalid_critical_consent,
     test_default_genesis_binding_live_verify_and_recovery,
     test_llm,
+    test_llm_fallback_cannot_hide_guard_violation,
     test_runtime,
     test_tecton,
     test_trace_seat,

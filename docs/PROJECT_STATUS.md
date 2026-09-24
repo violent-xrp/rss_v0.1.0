@@ -10,12 +10,12 @@ canonical proof and alignment surfaces rather than replacing them.
 | Field | Value |
 | --- | --- |
 | Release posture | v0.1.0 alpha, single-process governance kernel |
-| Acceptance runner | 182 / 3019 / 0 |
+| Acceptance runner | 183 / 3021 / 0 |
 | Statement coverage | 92.7% |
 | Claim traceability | 181 Pact tags / 181 Pact-tagged registered proofs / 125 Pact sections |
-| Registered acceptance functions | 182 |
+| Registered acceptance functions | 183 |
 | Pact-tagged registered proofs | 181 |
-| Non-Pact requirement-tagged registered proofs | 1 |
+| Non-Pact requirement-tagged registered proofs | 2 |
 | Mixed Pact/non-Pact registered proofs | 0 |
 | Architecture-only registered proofs | 1 |
 | Standalone suites / methods | 7 / 130 |

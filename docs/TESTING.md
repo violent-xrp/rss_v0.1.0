@@ -22,7 +22,7 @@ Current expected final line:
 
 <!-- BEGIN GENERATED: baseline · owner sync_baseline.py · do not edit by hand -->
 ```text
-RSS v0.1.0 - 182 test functions, 3019 assertions passed, 0 failed
+RSS v0.1.0 - 183 test functions, 3021 assertions passed, 0 failed
 ```
 <!-- END GENERATED -->
 
@@ -239,6 +239,7 @@ Proof bodies with a direct module runner live in:
 - `tests/test_action_plane.py`
 - `tests/test_adversarial_scenarios.py`
 - `tests/test_demo_reference_pack.py`
+- `tests/integration/test_llm_guard.py` (explicit guarded integration runner)
 
 Additional proof bodies are imported and registered by `tests/test_all.py`:
 
@@ -1258,6 +1259,7 @@ destination. A `--json` flag is not uniformly a file-output option.
 | `src/rss/audit/verify.py` | `python -B src/rss/audit/verify.py DB`; `--container ID`, `--json`, `--stats`, `--use-registry`, `--safe-stop`; module alias `python -B -m rss.audit.verify` with the same arguments | Cold SQLite `mode=ro`, no runtime bootstrap; closes connections, reports to stdout. Exit 0 verified, 2 broken chain, 3 invalid schema, 4 file/open failure. Safe-Stop status alone does not change exit; a failed optional registry import warns and disables that supplement. No blanket promise about OS metadata/sidecars. |
 | `src/rss/governance/seats/cycle.py` | Mention only: incidental `__main__` example, **no supported CLI invocation** | Constructs an in-memory seat and prints example responses; no DB/network/file/child effects found in that block. Not a supported acceptance route. |
 | `tests/test_all.py` | `python -B tests/test_all.py` | Canonical runner imports registered proof bodies; uses proof_support's counters and enables the bounded urllib guard. Fixtures may write/delete files and start threads; direct runner lacks coverage launcher's runtime-path preflight. Failure/error exits 1, success 0. Imperfect fixture cleanup remains BUILD-02. |
+| `tests/integration/test_llm_guard.py` | `python -B tests/integration/test_llm_guard.py` | Direct guarded real adapter/guard/runner composition; process-local imports, counters, stdout capture and urllib patching; no intended output file or external request. Nonzero on failed checks/errors. [Owned contract](#adapter-guard-runner-integration); registered once in canonical acceptance, separate from standalone unittest inventory. |
 | `tests/test_action_plane.py` | `python -B tests/test_action_plane.py` | Direct-test class: shared effects and limits below; broker proofs, not canonical totals. |
 | `tests/test_adversarial_scenarios.py` | `python -B tests/test_adversarial_scenarios.py` | Direct-test class: shared effects and limits below; adversarial proofs. |
 | `tests/test_audit_trace.py` | `python -B tests/test_audit_trace.py` | Direct-test class: shared effects and limits below; audit proofs. |
@@ -1821,7 +1823,7 @@ fixture runs remain separate from that integration-copy execution.
 | Input standalone | 60 methods passed; observed long Unicode and actual 8.3 TEMP routes each passed with no skips |
 | Coverage-launcher standalone | 11 methods passed after the fixture correction |
 | Proof-support standalone | 17 methods passed |
-| Owned-copy canonical aggregate | 182 functions / 3019 assertions / 0 failures |
+| Owned-copy canonical aggregate | Historical result (functions / assertions / failures): **182 / 3019 / 0** |
 | Owned-copy coverage | 92.7%; tracked src/rss module count 25, with coverage scope rss plus rss_demo |
 | Owned-copy claim matrix | 182 registered, 181 Pact-tagged proofs and tags, 125 Pact sections, one architecture-only registered proof; seven standalone classes / 130 methods |
 | Owned-copy sync write then check | exit 0 on both; zero orphans and no stale targets after the write |
@@ -1868,7 +1870,7 @@ checkout or validate older staged blobs as the executed source.
 
 | Evidence | Live Roots observation |
 | --- | --- |
-| Canonical acceptance through sync | 182 functions / 3019 assertions / 0 failures |
+| Canonical acceptance through sync | Historical result (functions / assertions / failures): **182 / 3019 / 0** |
 | Coverage through sync | 92.7%; coverage scope rss plus rss_demo; tracked src/rss module count 25 |
 | Validated inventory | 182 registered; 181 Pact-tagged proofs and tags; 125 Pact sections; one architecture-only proof |
 | Standalone inventory | Seven classes / 130 declared methods; not a new standalone execution or an addition to canonical totals |
@@ -1915,7 +1917,7 @@ tests/ copyright/contact comments. No docs/ Python shim remains.
 | Stale catalog in an owned indexed copy | Refused specifically because the standalone suite set differs from discovered sources; restored catalog passes. |
 | Pre-move generated record against migrated inventory | Refused for standalone identities and source hashes despite equal summary totals; the old record passes against pre-move indexed sources, and the new owner-generated record matches migrated sources. |
 | Contact header check | Passed with both moved paths selected by the live index. |
-| Live baseline sync check | 182 functions / 3019 assertions / 0 failures; 92.7% coverage; 25 tracked Kernel modules; no stale current documents. |
+| Live baseline sync check | Historical result (functions / assertions / failures): **182 / 3019 / 0**; 92.7% coverage; 25 tracked Kernel modules; no stale current documents. |
 
 These are repeated routes through the same standalone methods, not additional
 proofs. The static inventory stays seven suites / 130 methods, separate from
@@ -1935,3 +1937,66 @@ in [the implementation owner](SIGIL_CRUCIBLE.md#docs-04-s3b-two-suite-migration-
 No integration-proof extraction, runtime change, repository promotion or
 separation-completion claim follows from these runs. The candidate still needs
 scoped implementation review and a later checkpoint disposition.
+
+
+## Adapter guard runner integration
+
+The registered integration proof in
+[tests/integration/test_llm_guard.py](../tests/integration/test_llm_guard.py)
+owns `DOCS-04::adapter-guard-verdict`. It invokes the real Kernel adapter and
+Crucible HTTP guard/runner: an availability refusal may produce the governed
+fallback, but its recorded attempt must still yield the nested runner's error
+verdict. Counter and transport state must be restored to the enclosing proof.
+The existing Pact adapter proof keeps its response-fixture cases and claim.
+
+```bash
+python -B tests/integration/test_llm_guard.py
+```
+
+This direct route enables the urllib guard. Effects are process-local import
+setup, console output/capture, counter updates and temporary urllib patches;
+the fixture intends no file write or external connection. Its bootstrap adds
+this checkout's tests and src paths. It is an integration proof, not a claim
+that acceptance is Kernel-free or that a urllib patch confines host networking.
+The package marker has no executable initialization. Canonical acceptance
+registers the function once; it is not a new standalone unittest suite.
+
+The proof-support suite's existing registration checks are adapted only at the
+five pinned count/marker sites and the exact integration-module import filter.
+Its ordered identity comparison and all other proof obligations remain.
+Execution evidence and measured baseline are recorded separately below.
+
+
+### Adapter guard implementation execution
+
+The candidate passed direct and unrelated-directory integration commands, the
+focused adapter/integration pair, the existing standalone module commands,
+canonical acceptance and explicit pytest prepend collection and execution of
+tests/test_all.py. Direct commands are uninstrumented; a separate observed
+imported route records owned TEMP, source hashes, unique defining origins and
+the shared facade/harness aliases. The observer installs a terminal socket
+tripwire and records no hits.
+
+Owned-copy mutations retain refusal while omitting guard recording, the runner's
+guard-error increment, or counter restoration. Each fails its intended checks;
+the counter mutation also exposes the leaked nested error. Their positive
+control passes. An old catalog fails identity reconciliation; a pre-extraction
+matrix record differs in registry and source fields; the current owner-generated
+record matches. A first old-record control used a nonexistent parser name and
+failed at import; it is retained as a setup failure, not negative evidence.
+
+The standalone runner iterated class identities and invoked the two-class sync
+module twice. Its latest record is retained; the earlier invocation was also
+successful but its same-label record was overwritten. No extra method total
+or separate retained evidence is claimed for that duplicate execution.
+All execution records are builder evidence awaiting independent review.
+
+Live sync write/check, reverse-map write/check and normal Status write/check
+passed after the candidate's source validation. The first sync attempt rebuilt
+the matrix, then blocked all CURRENT_DOCS publication on three older dated
+result rows outside the twelve historical regions. Those rows now explicitly
+label their historical metric tuples without changing any recorded value.
+No validator exception, new masked region or numeric allowlist was added.
+The tuple wording is authored historical evidence, not a newly measured
+baseline; current measured totals remain in the generated region above.
+Final hygiene and its public-byte binding are retained separately.

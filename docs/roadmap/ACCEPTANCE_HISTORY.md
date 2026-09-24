@@ -9,7 +9,7 @@ This file preserves the count history and verification receipts that used to liv
 ## Current Baseline
 
 <!-- BEGIN GENERATED: baseline · owner sync_baseline.py · do not edit by hand -->
-- **182 test functions / 3019 assertions / 0 failures**
+- **183 test functions / 3021 assertions / 0 failures**
 - **92.7% statement coverage**
 - **181 claims / 181 tests / 125 Pact sections**
 <!-- END GENERATED -->
@@ -335,7 +335,7 @@ All public-facing docs listed below were synced during the 2026-04-29 public-doc
 
 <!-- BEGIN GENERATED: baseline · owner sync_baseline.py · do not edit by hand -->
 Current synced public numbers:
-- **182 / 3019 / 0**
+- **183 / 3021 / 0**
 - **92.7%** coverage
 - **181 claims / 181 tests / 125 Pact sections**
 <!-- END GENERATED -->
@@ -1590,3 +1590,41 @@ The documentation-index repair has a separate local commit. Lifecycle working
 documents remain untracked and are not included. The integration-proof redesign
 follows as a separate design-only slice. DOCS-04 stays open; this receipt does
 not record Main integration, push, release or a later proof extraction.
+
+
+## 2026-09-24 DOCS-04 Adapter Guard Integration Local Checkpoint
+
+Independent static review returned PASS with no findings for the adapter/guard
+extraction, registration, accounting, documentation and execution-record binding.
+The human approved this local Roots checkpoint. The Kernel adapter proof retains
+its Pact contract and 23 check sites; a separately registered integration proof
+preserves five composition obligations and adds two restoration checks. The
+registry gains one integration requirement without inventing a Pact claim.
+
+The reviewed implementation measured acceptance **183 / 3021 / 0**, pytest
+collection and execution of 183 proofs, coverage **92.7%**, and 25 tracked Kernel
+modules. Pact accounting remains 181 tagged registered proofs / 181 tags / 125
+sections. Two registered proofs carry non-Pact requirements, one architecture-only;
+seven standalone classes declare 130 methods. These categories are non-additive.
+The increase from 182 / 3019 is one extracted registered proof and two added
+restoration assertions; no Kernel runtime behavior changed.
+
+Direct, unrelated-directory, focused and observed-origin routes passed. Standalone
+modules passed. Owned-copy mutations separately exposed guard recording, runner
+verdict and counter restoration failures with zero terminal network hits. The
+initial stale-record control setup failure is retained and excluded from negative
+evidence. Each new checkpoint execution uses a unique run label.
+
+Twelve historical TESTING bodies remain byte-identical. Three later dated cells
+were reworded with their original numeric values preserved; no validator,
+allowlist or historical masking expansion was added. Historical source links
+were retargeted without rewriting the bound historical claims. The initial sync
+refusal changed only the matrix; its correction and successful retry are retained.
+
+The checkpoint preserves the reviewed source and catalog bytes. Landing rechecks
+hygiene after the bounded queue and receipt updates; its outcome is bound in the
+checkpoint evidence separately from the implementation runs and static review.
+No standalone suite rerun or additional proof total is claimed by this receipt.
+DOCS-04 remains open. Main integration, push, release and subsequent separation
+work require their own scope and disposition. Untracked lifecycle documents and
+protected operator artifacts are excluded from the commit.

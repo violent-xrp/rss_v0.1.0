@@ -1,6 +1,6 @@
 # RSS Claim Traceability Matrix
 
-_Auto-generated from the canonical proof registry and reviewed requirements on 2026-09-23 15:56 UTC_
+_Auto-generated from the canonical proof registry and reviewed requirements on 2026-09-24 15:25 UTC_
 
 This document maps Pact sections to the test functions that prove them. Each entry cites a `# CLAIM:` tag in the test source. Regenerate with `python tools/crucible/build_claim_matrix.py`.
 
@@ -693,7 +693,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
 
 **Protocol:** reconcile each registered proof with the reviewed requirement catalog. Use an actual `# CLAIM:` tag for a Pact clause, or `# REQUIREMENT:` for an owned non-Pact requirement. Neither counts nor metadata prove semantic fidelity.
 
-**Proof inventory:** 182 registered functions; 1 architecture-only; 0 mixed; 7 standalone suites / 130 standalone methods.
+**Proof inventory:** 183 registered functions; 1 architecture-only; 0 mixed; 7 standalone suites / 130 standalone methods.
 
 <!-- BEGIN PROOF INVENTORY: 1 -->
 {
@@ -1188,11 +1188,20 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
       "requirements": []
     },
     {
+      "claim_descriptions": [],
+      "identity": "tests/integration/test_llm_guard.py::test_llm_fallback_cannot_hide_guard_violation",
+      "line": 48,
+      "pact_claims": [],
+      "requirements": [
+        "DOCS-04::adapter-guard-verdict"
+      ]
+    },
+    {
       "claim_descriptions": [
         "runtime full pipeline happy path and halt semantics"
       ],
       "identity": "tests/test_core_runtime.py::test_runtime",
-      "line": 980,
+      "line": 949,
       "pact_claims": [
         [
           "§3.3"
@@ -1233,7 +1242,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
         "pre-seal drift guard"
       ],
       "identity": "tests/test_core_runtime.py::test_pre_seal_drift_check",
-      "line": 1052,
+      "line": 1021,
       "pact_claims": [
         [
           "§0.7.3",
@@ -1247,7 +1256,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
         "TRACE append parity and ordered audit-failure tracking; governed-state/receipt coupling beyond Safe-Stop clear is a separate open invariant"
       ],
       "identity": "tests/test_core_runtime.py::test_write_ahead_guarantee",
-      "line": 1113,
+      "line": 1082,
       "pact_claims": [
         [
           "§0.8.3",
@@ -1261,7 +1270,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
         "Safe-Stop clear receipt and halt deletion commit atomically; failed or unknown outcomes remain fail-closed"
       ],
       "identity": "tests/test_core_runtime.py::test_safe_stop_clear_atomicity",
-      "line": 1994,
+      "line": 1963,
       "pact_claims": [
         [
           "§0.5.2",
@@ -1276,7 +1285,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
         "halted bootstrap returns a narrow T-0 recovery surface; normal state and execution remain unavailable until clear plus fresh bootstrap"
       ],
       "identity": "tests/test_core_runtime.py::test_safe_stop_recovery_surface",
-      "line": 2328,
+      "line": 2297,
       "pact_claims": [
         [
           "§0.5.4",
@@ -1398,7 +1407,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
         "high-risk verbs driven by config, not hardcoded"
       ],
       "identity": "tests/test_core_runtime.py::test_config_driven_verbs",
-      "line": 2634,
+      "line": 2603,
       "pact_claims": [
         [
           "§3.1.3"
@@ -1411,7 +1420,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
         "every halt carries stage number and stage_name"
       ],
       "identity": "tests/test_core_runtime.py::test_pipeline_stage_tracking",
-      "line": 2688,
+      "line": 2657,
       "pact_claims": [
         [
           "§3.3.4"
@@ -1424,7 +1433,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
         "SAFE_STOP_INFLIGHT halt semantics"
       ],
       "identity": "tests/test_core_runtime.py::test_safe_stop_inflight",
-      "line": 2743,
+      "line": 2712,
       "pact_claims": [
         [
           "§3.4.4"
@@ -1450,7 +1459,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
         "LLM timeout configurable, not hardcoded"
       ],
       "identity": "tests/test_core_runtime.py::test_configurable_llm_timeout",
-      "line": 2792,
+      "line": 2761,
       "pact_claims": [
         [
           "§3.7.5"
@@ -1463,7 +1472,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
         "post-LLM scan strips external names and governance artifacts"
       ],
       "identity": "tests/test_core_runtime.py::test_llm_response_validation",
-      "line": 2816,
+      "line": 2785,
       "pact_claims": [
         [
           "§3.7.7"
@@ -1489,7 +1498,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
         "WARD hooks cannot mutate protected governance keys"
       ],
       "identity": "tests/test_core_runtime.py::test_ward_hook_enforcement",
-      "line": 2890,
+      "line": 2859,
       "pact_claims": [
         [
           "§1.2.6"
@@ -2589,7 +2598,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
         "runtime bootstrap term pack is config-driven, not hardcoded; definition prefix also config-driven"
       ],
       "identity": "tests/test_core_runtime.py::test_runtime_default_term_pack_is_config_driven",
-      "line": 3006,
+      "line": 2975,
       "pact_claims": [
         [
           "§0.1",
@@ -3052,7 +3061,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
         "clear_safe_stop is idempotent: returns NO_OP without emitting audit event when system is not halted; emits SAFE_STOP_CLEARED only on real clear"
       ],
       "identity": "tests/test_core_runtime.py::test_clear_safe_stop_idempotence",
-      "line": 3040,
+      "line": 3009,
       "pact_claims": [
         [
           "§0.5.2"
@@ -3065,7 +3074,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
         "protected T-0 command gates route through one soft authorization seam without changing v0.1.0 behavior."
       ],
       "identity": "tests/test_core_runtime.py::test_t0_authorization_seam",
-      "line": 3084,
+      "line": 3053,
       "pact_claims": [
         [
           "§0.1.4"
@@ -3160,7 +3169,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
         "LLM availability check timeout is config-driven via llm_availability_check_timeout; independent of generation timeout"
       ],
       "identity": "tests/test_core_runtime.py::test_llm_availability_timeout_is_config_driven",
-      "line": 3202,
+      "line": 3171,
       "pact_claims": [
         [
           "§3.7.5"
@@ -3216,6 +3225,16 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
       "owner": "docs/TESTING.md#docs-04-s3a-accounting-and-history-validation-design",
       "statement": "Baseline publication preserves authored historical bytes, validates ownership and current claims before publication, and reconciles proof accounting."
     },
+    "DOCS-04::adapter-guard-verdict": {
+      "component_scope": [
+        "kernel",
+        "crucible",
+        "integration"
+      ],
+      "kind": "integration",
+      "owner": "docs/TESTING.md#adapter-guard-runner-integration",
+      "statement": "A refused urllib availability request swallowed by the adapter still makes the guarded runner fail, while nested execution restores enclosing counter and transport state."
+    },
     "DOCS-04::kernel-without-demo-imports": {
       "component_scope": [
         "kernel",
@@ -3258,17 +3277,18 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
     "tests/crucible/test_build_inputs.py": "bffa90953cc72da6ad385319ce03a6696def0be2dde13a0761647b18074cd1a4",
     "tests/crucible/test_project_status.py": "5cb921e62ad437ada815cd541140be23d67fb3dab83203e4965d2a4466b8c250",
     "tests/crucible/test_proof_inventory.py": "71813a062b053fa1c8a5a34b094a5411bd2f8912975682283434c6932bb9ab72",
-    "tests/crucible/test_proof_support.py": "287265cc980b265bb314a873fc27942b07a4599ca7fd4973fc7f657cb5f706ed",
+    "tests/crucible/test_proof_support.py": "b3f4bdf9287a6ed2ae2ba8d1cdd6d1eedc756fadb287afd65c0582c7aae9f506",
     "tests/crucible/test_run_coverage.py": "2f692f3b1a7acb08cb85e366b84850b2ceae55dbefb8256bfd2961c48371d86c",
     "tests/crucible/test_sync_baseline.py": "9e1dbb8e331acfdb0d51dfde453b5ecad4daeda5ddd5d9a1244e141beb0e2b18",
-    "tests/proof_requirements.json": "0a7d358567e290d4bdfddb8a710950efcbf13ce3c70f8a13cce48ee54f4f6da2",
+    "tests/integration/test_llm_guard.py": "c3568d63fae4acd075a569467ffbc4b4da0c5341d727577993ca6dd5cae08c4d",
+    "tests/proof_requirements.json": "fad9763ca6cf66f1369fced1993ebce40f9fe962b260cca081469ab6c7bb1cbc",
     "tests/test_action_plane.py": "f606bc1a70275f91e9c6da5a3cdc3a2c30fdddf5bab52b2c126f6e864cfe2aa2",
     "tests/test_adversarial_scenarios.py": "894955887badd150c245b34865b025ee0d278d32c51911ae75fdae6893afa741",
-    "tests/test_all.py": "7dfbba67d554d3e09b969ab2101b5d15c4289994db5bd3a212dba5ed503d380a",
+    "tests/test_all.py": "de9fdec81624681d0b1c43951ac98801fc37f8e5e4b12d072b49849656759233",
     "tests/test_audit_pact_canon_export.py": "a554997a46911ff0994373c713a38423a3d454c6c71c38712241c92aca6acd46",
     "tests/test_audit_trace.py": "ecb6c578afb78c2ed680b2f9db545a7b425b728ca2988d357d1f7392787c7d0c",
     "tests/test_cli.py": "fe42c796ce150ca581b353f17a5ece22d333c0b55d7b9c0cb5d0c1a536cc9d90",
-    "tests/test_core_runtime.py": "33e9d9157f1be6e3dd47b8900cacbc8ed89f83610e03e443853cfb34b34e26f7",
+    "tests/test_core_runtime.py": "e08151e04e8394509c932110a035ba7fd8b36f42c24ebe291c225975a14750bc",
     "tests/test_demo_reference_pack.py": "277ee43c5042378db7381b1ec083ac38ccdacfaf9fb6fd6301b0ced6d9281229",
     "tests/test_docs_tooling.py": "ec3820c5e138b006595b28c83ff0114ed9caf3982f2c564ba1230d47ca53cf30",
     "tests/test_governance_seats.py": "5fe7d0cbc76e17e060a24c0f1969af9040abd544d17055b75157380d1b0abe29",
@@ -3866,11 +3886,11 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
   "summary": {
     "architecture_only_proofs": 1,
     "mixed_proofs": 0,
-    "non_pact_tagged_registered_proofs": 1,
+    "non_pact_tagged_registered_proofs": 2,
     "pact_sections": 125,
     "pact_tagged_registered_proofs": 181,
     "pact_tags": 181,
-    "registered_functions": 182,
+    "registered_functions": 183,
     "standalone_methods": 130,
     "standalone_suites": 7
   }

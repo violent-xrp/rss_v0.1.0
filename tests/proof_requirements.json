@@ -59,6 +59,16 @@
       ],
       "owner": "docs/SIGIL_CRUCIBLE.md#docs-04-s3a-proof-accounting-and-evidence-ownership-design",
       "statement": "Static proof inventory resolves the single execution registry and exactly reconciles reviewed Pact and architecture requirements, standalone methods and generated bindings without importing proofs."
+    },
+    "DOCS-04::adapter-guard-verdict": {
+      "kind": "integration",
+      "component_scope": [
+        "kernel",
+        "crucible",
+        "integration"
+      ],
+      "owner": "docs/TESTING.md#adapter-guard-runner-integration",
+      "statement": "A refused urllib availability request swallowed by the adapter still makes the guarded runner fail, while nested execution restores enclosing counter and transport state."
     }
   },
   "registered": {
@@ -1637,6 +1647,12 @@
         ]
       ],
       "requirements": []
+    },
+    "tests/integration/test_llm_guard.py::test_llm_fallback_cannot_hide_guard_violation": {
+      "pact_claims": [],
+      "requirements": [
+        "DOCS-04::adapter-guard-verdict"
+      ]
     }
   },
   "standalone_suites": {

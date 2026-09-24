@@ -945,37 +945,6 @@ def test_llm():
         check(tags.closed and (not isinstance(outcome, Response) or outcome.closed),
               f"{label}: response contexts close even on decode failure")
 
-    # A caught transport exception must not fool the runner into a green result.
-    # This nested guard intercepts before any connection, including proxy use.
-    original_open = urllib.request.OpenerDirector.open
-    with deny_live_http() as attempts:
-        check(LLMAdapter(config).call(pav, terms, question) == offline,
-              "HTTP guard refusal may be swallowed by adapter fallback")
-    check(attempts == [config.ollama_url + "/api/tags"],
-          "HTTP guard records the swallowed attempt for the runner's failure verdict")
-    check(urllib.request.OpenerDirector.open is original_open,
-          "HTTP guard restores the enclosing transport after use")
-
-    # Exercise the actual acceptance verdict, isolated from this proof's counters.
-    import io
-    import test_support as support
-    from contextlib import redirect_stdout
-
-    captured = io.StringIO()
-    exit_code = None
-    with support.isolated_counters():
-        with redirect_stdout(captured):
-            try:
-                support.run_tests("Guard rejection probe", [
-                    lambda: LLMAdapter(config).call(pav, terms, question),
-                ], forbid_http=True)
-            except SystemExit as error:
-                exit_code = error.code
-    check(exit_code == 1 and "live HTTP guard blocked 1 unexpected request(s)" in captured.getvalue(),
-          "acceptance exits nonzero after a swallowed live HTTP attempt")
-    check("0 assertions passed, 0 failed, 1 ERRORS" in captured.getvalue(),
-          "HTTP guard failure is independent of ordinary assertion failures")
-
 
 def test_runtime():
     # CLAIM: §3.3 — runtime full pipeline happy path and halt semantics

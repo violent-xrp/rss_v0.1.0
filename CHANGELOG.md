@@ -8,7 +8,7 @@ Changelog headers use project/release semver. Release-candidate suffixes (`-rc.N
 
 ### Current verified snapshot
 <!-- BEGIN GENERATED: baseline · owner sync_baseline.py · do not edit by hand -->
-- **182 test functions / 3019 assertions / 0 failures** via `python tests/test_all.py`
+- **183 test functions / 3021 assertions / 0 failures** via `python tests/test_all.py`
 - **92.7% statement coverage** via `python run_coverage.py`
 - **181 claims / 181 tests / 125 Pact sections** in `docs/claim_matrix.md`
 - **25 source modules** in the `src/rss/` package tree (R1 restructure complete)

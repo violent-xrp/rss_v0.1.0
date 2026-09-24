@@ -252,7 +252,7 @@ class ProofSupportTests(unittest.TestCase):
             import proof_support
             assert test_all._support is test_support
             assert test_docs_tooling.check is test_support.check is proof_support.check
-            assert len(test_all.TESTS) == 182
+            assert len(test_all.TESTS) == 183
             origin = Path(proof_support.__file__).resolve()
             instances = [(n, m) for n, m in sys.modules.items()
                          if getattr(m, "__file__", None)
@@ -375,7 +375,7 @@ class ProofSupportTests(unittest.TestCase):
             tree = ast.parse(Path(test_all.__file__).read_text(encoding="utf-8"))
             bindings = {}
             for node in tree.body:
-                if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("test_"):
+                if isinstance(node, ast.ImportFrom) and node.module and (node.module.startswith("test_") or node.module == "integration.test_llm_guard"):
                     for item in node.names:
                         assert item.name != "*", node.module
                         local = item.asname or item.name
@@ -390,12 +390,12 @@ class ProofSupportTests(unittest.TestCase):
             assert all(isinstance(entry, ast.Name) for entry in entries)
             expected = [bindings[entry.id] for entry in entries]
             actual = [function.__module__ + "." + function.__name__ for function in test_all.TESTS]
-            assert len(expected) == len(set(expected)) == 182
-            assert len(actual) == len(set(actual)) == 182
+            assert len(expected) == len(set(expected)) == 183
+            assert len(actual) == len(set(actual)) == 183
             assert actual == expected, (actual, expected)
-            print("reference-identities-and-182-registrations-preserved")
+            print("reference-identities-and-183-registrations-preserved")
         ''')
-        self.assertIn("reference-identities-and-182-registrations-preserved", output)
+        self.assertIn("reference-identities-and-183-registrations-preserved", output)
 
 
 
