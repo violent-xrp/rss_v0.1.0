@@ -245,12 +245,14 @@ from test_demo_reference_pack import (
     test_demo_world_seed_and_container_isolation,
     test_phase_g_demo_suite_operator_flow,
     test_kernel_runtime_import_does_not_load_rss_demo,
+    test_kernel_sources_have_no_dev_imports,
 )
 
 from integration.test_llm_guard import test_llm_fallback_cannot_hide_guard_violation
 
 TESTS = [
     test_kernel_runtime_import_does_not_load_rss_demo,
+    test_kernel_sources_have_no_dev_imports,
     test_constitution,
     test_constitution_load_constitution,
     test_audit_log,

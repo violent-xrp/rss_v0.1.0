@@ -9,7 +9,7 @@ This file preserves the count history and verification receipts that used to liv
 ## Current Baseline
 
 <!-- BEGIN GENERATED: baseline · owner sync_baseline.py · do not edit by hand -->
-- **183 test functions / 3021 assertions / 0 failures**
+- **184 test functions / 3073 assertions / 0 failures**
 - **92.7% statement coverage**
 - **181 claims / 181 tests / 125 Pact sections**
 <!-- END GENERATED -->
@@ -335,7 +335,7 @@ All public-facing docs listed below were synced during the 2026-04-29 public-doc
 
 <!-- BEGIN GENERATED: baseline · owner sync_baseline.py · do not edit by hand -->
 Current synced public numbers:
-- **183 / 3021 / 0**
+- **184 / 3073 / 0**
 - **92.7%** coverage
 - **181 claims / 181 tests / 125 Pact sections**
 <!-- END GENERATED -->
@@ -1628,3 +1628,36 @@ No standalone suite rerun or additional proof total is claimed by this receipt.
 DOCS-04 remains open. Main integration, push, release and subsequent separation
 work require their own scope and disposition. Untracked lifecycle documents and
 protected operator artifacts are excluded from the commit.
+
+
+## 2026-09-27 DOCS-04 Static Source Boundary Local Checkpoint
+
+Independent review passed the registered static source-boundary guard and its
+import-path/prerequisite correction. The human approved this local Roots
+checkpoint. The guard reuses hardened tracked-input selection, derives forbidden
+development and Operator aliases from tracked paths, and checks all Kernel AST
+imports. Real indexed fixtures discriminate forbidden edges, Unicode membership,
+new source/alias discovery and the known-bad recursive pathspec. This is a source
+dependency regression guard, not dynamic import enforcement or host isolation.
+
+The reviewed correction measured acceptance **184 / 3073 / 0**, pytest 184 passed,
+coverage **92.7%**, and 25 Kernel modules. The focused proof passed 52 checks;
+substituting only the old selector yielded two expected restoration failures,
+50 passing checks and zero errors. The proof-support suite passed 17 methods.
+Other standalone execution results remain inherited from the reviewed
+implementation; seven classes / 130 methods describe inventory, not added
+canonical executions. Registry and Pact categories are unchanged by the correction.
+
+The temporary selector-import path is restored on success and import failure;
+canonical commands name Git and writable external TEMP requirements. One low
+finding remains nonblocking: the existing-root branch has observed packet
+evidence but lacks a dedicated retained regression assertion. That assertion is
+a bounded follow-up, not a change made during this checkpoint.
+
+Landing preserves reviewed Python and catalog bytes and rechecks public hygiene
+after the queue, owner-status and receipt edits. Exact execution and commit
+bindings belong to the checkpoint packet. Historical TESTING bodies, prior
+receipt text, untracked lifecycle documents and protected artifacts are preserved.
+DOCS-04 remains open for explicit closure disposition. Runtime boot-refusal and
+the separately owned verifier wording correction are follow-ons. This checkpoint
+does not record Main integration, push, release or additional implementation.

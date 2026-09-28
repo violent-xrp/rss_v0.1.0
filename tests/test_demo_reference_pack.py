@@ -617,5 +617,302 @@ def test_kernel_runtime_import_does_not_load_rss_demo():
         "rss.reference_pack find_spec must be None",
     )
 
+
+def _kernel_alias_source(relative):
+    """Filesystem-only alias inputs; prose cannot change the boundary."""
+    return relative.suffix == ".py" and (
+        len(relative.parts) == 1
+        or relative.parts[0] in {"tests", "tools", "examples"}
+        or (relative.parts[0] == "src" and relative.parts[1] != "rss")
+    )
+
+
+def _kernel_source_selection(repo_root):
+    """Reuse the reviewed selector; consume captures only after success."""
+    from pathlib import Path, PurePosixPath
+    import sys
+
+    host_root = Path(__file__).resolve().parents[1]
+    inserted = str(host_root) not in sys.path
+    if inserted:
+        sys.path.insert(0, str(host_root))
+    try:
+        from tools.crucible.build_input_scope import tracked_inputs
+    finally:
+        if inserted:
+            sys.path.remove(str(host_root))
+
+    # Normalize once, retaining the same spelling for selection and cross-check.
+    root = Path(os.path.abspath(repo_root))
+    captured = []
+
+    def include(relative):
+        selected = (relative.as_posix().startswith("src/rss/")
+                    and relative.suffix == ".py") or _kernel_alias_source(relative)
+        if selected:
+            captured.append(relative)
+        return selected
+
+    absolute = tracked_inputs(root, include)
+    # include runs before stage/mode/path validation. Never use partial captures
+    # from a failed call, nor silently pair lists in different orders.
+    rebound = [PurePosixPath(path.relative_to(root).as_posix()) for path in absolute]
+    if (len(captured) != len(absolute) or len(set(captured)) != len(captured)
+            or set(captured) != set(rebound)):
+        raise ValueError("selected path/capture reconciliation failed")
+    selected = {relative: root / relative for relative in captured}
+    kernel = {rel: path for rel, path in selected.items()
+              if rel.as_posix().startswith("src/rss/") and rel.suffix == ".py"}
+    if not kernel:
+        raise ValueError("empty tracked Kernel source inventory")
+    aliases = [rel for rel in captured if _kernel_alias_source(rel)]
+    return kernel, aliases
+
+
+def _kernel_forbidden_aliases(paths):
+    """Derive aliases from validated repository-relative Python paths."""
+    import sys
+
+    aliases = set()
+    for relative in paths:
+        if not _kernel_alias_source(relative):
+            raise ValueError("unexpected alias-source path: " + str(relative))
+        stem = relative.stem
+        if stem != "__init__":
+            aliases.add(stem)
+        remainder = relative.parts[1:] if len(relative.parts) > 1 else relative.parts
+        parts = remainder[:-1] if stem == "__init__" else (*remainder[:-1], stem)
+        if parts:
+            aliases.add(".".join(parts))
+    collisions = aliases & (set(sys.stdlib_module_names) | {"rss"})
+    if collisions:
+        raise ValueError("forbidden alias collides with allowed root: "
+                         + ", ".join(sorted(collisions)))
+    return aliases | {"rss_demo", "tools", "examples", "tests", "reference_pack"}
+
+
+def _kernel_import_records(relative, source, *, package=None):
+    """Static import nodes only; relative coverage is future-facing today."""
+    import ast
+    from importlib.util import resolve_name
+    from pathlib import PurePosixPath
+
+    relative = PurePosixPath(relative)
+    if package is None:
+        if relative.parts[:2] != ("src", "rss"):
+            raise ValueError("not a Kernel source path: " + str(relative))
+        # An initializer belongs to its containing package; any other module
+        # uses its parent package. Thus src/rss/__init__.py resolves '.' to rss.
+        package = ".".join(relative.parts[1:-1])
+    tree = ast.parse(source, filename=str(relative))
+    records = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            modules = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                modules = [resolve_name("." * node.level + (node.module or ""), package)]
+            elif node.module:
+                modules = [node.module]
+            else:
+                raise ValueError("absolute ImportFrom without a module")
+        else:
+            continue
+        for module in modules:
+            records.append((str(relative), node.lineno, type(node).__name__, module,
+                            tuple(alias.name for alias in node.names)))
+    return sorted(records)
+
+
+def _kernel_forbidden_edges(relative, source, forbidden, *, package=None):
+    records = _kernel_import_records(relative, source, package=package)
+    return [record for record in records
+            if any(record[3] == root or record[3].startswith(root + ".")
+                   for root in forbidden)]
+
+
+def _scan_kernel_source_boundary(repo_root):
+    """The same complete pipeline serves live proof and owned Git fixtures."""
+    kernel, alias_paths = _kernel_source_selection(repo_root)
+    forbidden = _kernel_forbidden_aliases(alias_paths)
+    edges = []
+    for relative, path in sorted(kernel.items()):
+        edges.extend(_kernel_forbidden_edges(
+            relative, path.read_text(encoding="utf-8", errors="strict"), forbidden))
+    return {"sources": sorted(map(str, kernel)), "forbidden": sorted(forbidden),
+            "edges": edges}
+
+
+def test_kernel_sources_have_no_dev_imports():
+    # REQUIREMENT: DOCS-04::kernel-source-without-dev-imports
+    """Retained static boundary guard, with matcher and real-index controls.
+
+    Covers tracked source import statements, not dynamic imports or runtime
+    enforcement. This registered host already owns the related no-demo proof;
+    the standalone Crucible suites remain standalone-only.
+    """
+    from pathlib import Path, PurePosixPath
+    import builtins
+    import subprocess
+    import sys
+    from unittest.mock import patch
+
+    root = Path(__file__).resolve().parents[1]
+    section("Kernel source imports exclude development and Operator routes")
+    incoming_path = list(sys.path)
+    live = _scan_kernel_source_boundary(root)
+    check(sys.path == incoming_path, "successful selector import preserves sys.path")
+    check(not live["edges"], "live Kernel source boundary: " + repr(live["edges"]))
+    check("src/rss/__init__.py" in live["sources"], "root initializer selected")
+    check(any(len(PurePosixPath(p).parts) > 3 for p in live["sources"]),
+          "nested Kernel sources selected")
+
+    aliases = _kernel_forbidden_aliases(list(map(PurePosixPath, [
+        "tests/proof_support.py", "tests/test_support.py", "tests/test_all.py",
+        "tests/integration/__init__.py", "tests/integration/test_llm_guard.py",
+        "tools/crucible/build_claim_matrix.py", "examples/demo_llm.py",
+        "examples/demo_suite.py", "src/main.py", "src/rss_demo/__init__.py",
+        "src/rss_demo/reference_pack.py", "run_coverage.py",
+    ])))
+    check("__init__" not in aliases, "initializer is a package, not a bare alias")
+    positives = ["from rss.core.config import X", "import json; from pathlib import Path",
+                 "from .config import X", "import rss_demo2", "from rss_demo2 import x",
+                 "from . import helper", "from . import *"]
+    for source in positives:
+        check(not _kernel_forbidden_edges("src/rss/core/module.py", source, aliases),
+              "allowed import: " + source)
+    negatives = [
+        ("import rss_demo", "rss_demo"),
+        ("def f():\n    import tools.crucible.x", "tools.crucible.x"),
+        ("import rss_demo as demo", "rss_demo"),
+        ("try:\n    from proof_support import check\nexcept ImportError:\n    pass", "proof_support"),
+        ("import json, rss_demo", "rss_demo"),
+        ("import rss_demo.reference_pack", "rss_demo.reference_pack"),
+        ("from tools import *", "tools"), ("import demo_llm", "demo_llm"),
+        ("import tests.test_all", "tests.test_all"), ("from tests import test_support", "tests"),
+        ("import test_all", "test_all"), ("import build_claim_matrix", "build_claim_matrix"),
+        ("import main", "main"), ("from main import dispatch", "main"),
+        ("import integration.test_llm_guard", "integration.test_llm_guard"),
+        ("from integration import test_llm_guard", "integration"),
+        ("from integration.test_llm_guard import probe", "integration.test_llm_guard"),
+        ("from tests import test_support, test_all", "tests"),
+    ]
+    for source, expected in negatives:
+        edges = _kernel_forbidden_edges("src/rss/core/module.py", source, aliases)
+        check(len(edges) == 1 and edges[0][3] == expected,
+              "forbidden module edge: " + expected)
+    for path, source, expected in [
+        ("src/rss/__init__.py", "from . import core", "rss"),
+        ("src/rss/core/__init__.py", "from . import config", "rss.core"),
+        ("src/rss/core/module.py", "from .. import audit", "rss"),
+        ("src/rss/core/module.py", "from .config import X", "rss.core.config"),
+    ]:
+        check(_kernel_import_records(path, source)[0][3] == expected,
+              "relative package resolves to " + expected)
+    edges = _kernel_forbidden_edges("fixture.py", "from . import *", aliases, package="tools.pkg")
+    check(len(edges) == 1 and edges[0][3] == "tools.pkg", "relative star matches its package")
+
+    def must_refuse(action, error_type, fragment):
+        try:
+            action()
+        except error_type as error:
+            check(fragment in str(error), "hard failure cause: " + fragment)
+        else:
+            check(False, "expected hard failure: " + fragment)
+
+    must_refuse(lambda: _kernel_import_records("src/rss/__init__.py", "from .. import x"),
+                ImportError, "beyond top-level")
+    must_refuse(lambda: _kernel_forbidden_aliases([PurePosixPath("tools/json.py")]),
+                ValueError, "collides with allowed root")
+
+    original_import = builtins.__import__
+
+    def refuse_selector_import(name, *args, **kwargs):
+        if name == "tools.crucible.build_input_scope":
+            raise ImportError("owned-selector-import-refusal")
+        return original_import(name, *args, **kwargs)
+
+    # Force the insertion branch even under pytest, which may already expose
+    # the root. Restore the caller's actual path object after this control.
+    with patch.object(sys, "path", [entry for entry in sys.path if entry != str(root)]):
+        incoming_path = list(sys.path)
+        with patch.object(builtins, "__import__", refuse_selector_import):
+            must_refuse(lambda: _kernel_source_selection(root), ImportError,
+                        "owned-selector-import-refusal")
+        check(sys.path == incoming_path, "failed selector import restores sys.path")
+
+    # All writes and Git index changes below belong to this temporary repository.
+    with tempfile.TemporaryDirectory(prefix="rss-kernel-source-guard-") as owned:
+        fixture = Path(owned).resolve()
+        if fixture == root or root in fixture.parents:
+            raise ValueError("static boundary fixture must be outside the repository")
+        env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+
+        def git(*args):
+            result = subprocess.run(
+                ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", *args],
+                cwd=fixture, env=env, capture_output=True, check=True)
+            return result.stdout
+
+        def write(relative, source):
+            path = fixture / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(source, encoding="utf-8")
+
+        git("init", "--quiet")
+        write("src/rss/__init__.py", "import rss_demo\n")
+        write("src/rss/core/module.py", "import json\n")
+        write("src/rss/caf\u00e9.py", "import json\n")
+        write("src/rss_demo/__init__.py", "")
+        git("add", "--", "src")
+        negative = _scan_kernel_source_boundary(fixture)
+        check(negative["edges"] == [("src/rss/__init__.py", 1, "Import", "rss_demo", ("rss_demo",))],
+              "full indexed pipeline reports root-initializer forbidden edge")
+        check("src/rss/caf\u00e9.py" in negative["sources"], "valid Unicode filename selected")
+        broken = {p.decode("utf-8") for p in git("ls-files", "-z", "--", "src/rss/**/*.py").split(b"\0") if p}
+        check(broken < set(negative["sources"]) and "src/rss/__init__.py" not in broken,
+              "known-bad default pathspec omits the root initializer")
+        write("src/rss/__init__.py", "from . import core\n")
+        check(not _scan_kernel_source_boundary(fixture)["edges"], "full pipeline positive counterpart")
+        write("src/rss/caf\u00e9.py", "import rss_demo\n")
+        check(_scan_kernel_source_boundary(fixture)["edges"] == [
+            ("src/rss/caf\u00e9.py", 1, "Import", "rss_demo", ("rss_demo",))], "Unicode source is checked, not merely listed")
+        write("src/rss/caf\u00e9.py", "import json\n")
+        write("src/rss/new_boundary.py", "import main\n")
+        write("src/main.py", "")
+        git("add", "--", "src/rss/new_boundary.py", "src/main.py")
+        check(_scan_kernel_source_boundary(fixture)["edges"] == [
+            ("src/rss/new_boundary.py", 1, "Import", "main", ("main",))], "newly tracked source and Operator alias reconciled")
+        write("tools/new_helper.py", "")
+        git("add", "--", "tools/new_helper.py")
+        write("src/rss/new_boundary.py", "import new_helper\n")
+        check(_scan_kernel_source_boundary(fixture)["edges"] == [
+            ("src/rss/new_boundary.py", 1, "Import", "new_helper", ("new_helper",))], "newly tracked tool alias is forbidden")
+        write("src/rss/new_boundary.py", "invalid (\n")
+        must_refuse(lambda: _scan_kernel_source_boundary(fixture), SyntaxError, "never closed")
+        write("src/rss/new_boundary.py", "import json\n")
+        target = fixture / "src/rss/new_boundary.py"
+        real_read = Path.read_text
+
+        def unreadable(path, *args, **kwargs):
+            if path == target:
+                raise PermissionError("owned-read-refusal")
+            return real_read(path, *args, **kwargs)
+
+        with patch.object(Path, "read_text", unreadable):
+            must_refuse(lambda: _scan_kernel_source_boundary(fixture), PermissionError, "owned-read-refusal")
+        target.unlink()
+        from tools.crucible.build_input_scope import InputScopeError
+        must_refuse(lambda: _scan_kernel_source_boundary(fixture), InputScopeError, "tracked input discovery failed")
+        git("rm", "--cached", "--quiet", "--", "src/rss/new_boundary.py")
+        git("add", "--", "src/rss")
+        git("rm", "--cached", "-r", "--quiet", "--", "src/rss")
+        must_refuse(lambda: _scan_kernel_source_boundary(fixture), ValueError, "empty tracked Kernel")
+        nongit = fixture / "not-a-repository"
+        nongit.mkdir()
+        must_refuse(lambda: _scan_kernel_source_boundary(nongit), InputScopeError, "worktree top level")
+    check(not fixture.exists(), "owned static-boundary fixture removed")
+
+
 if __name__ == "__main__":
     run_module(globals())

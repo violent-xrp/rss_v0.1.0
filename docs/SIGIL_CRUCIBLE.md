@@ -27,6 +27,10 @@ translates the names without renaming code.
 
 ## Project context and map scope
 
+For the current checkpoint reconciliation, use the
+[DOCS-04 closure assessment](#docs-04-closure-assessment). Earlier maps and
+source bindings below retain their declared dates and scope.
+
 This owner maps Sigil Crucible's development and proof responsibilities. The
 [architecture reconciliation route](PROJECT_CONTROL_SURFACE.md#named-architecture-map-reconciliation)
 coordinates the wider project and runtime views through their existing owners.
@@ -265,7 +269,7 @@ repair performed by this map.
 | [run_tests](../tests/proof_support.py#L128) | harness | delegates proof effects, memory, console | Unassessed. | Resets counters, runs proofs, prints aggregate verdict and raises SystemExit on recorded failures/errors. forbid_http defaults false. |
 | [module_tests](../tests/proof_support.py#L156), [run_module](../tests/proof_support.py#L164) | harness | reflection; delegates proof effects | Unassessed. | Collects test_-named callables and runs a direct module; no forbid_http=True is supplied here. |
 | [_cleanup_db](../tests/test_support.py#L88) | harness / fixture lifecycle | file-write (deletion), process-state | Unassessed. | Deletes the supplied DB and sidecars with retries; final errors are swallowed. Ownership and refusal guarantees are not established by this helper. |
-| [TESTS](../tests/test_all.py#L252), [run_all](../tests/test_all.py#L439) | harness | delegates all registered proof effects | Unassessed. | One aggregate registry; run_all supplies forbid_http=True. Membership is reconciled by qualified name below. |
+| [TESTS](../tests/test_all.py#L253), [run_all](../tests/test_all.py#L441) | harness | delegates all registered proof effects | Unassessed. | One aggregate registry; run_all supplies forbid_http=True. Membership is reconciled by qualified name below. |
 | [explicit tooling imports](../tests/test_docs_tooling.py#L36) | test; subject tooling | process-state, temporary file-write through fixtures | Unassessed. | The proof bodies use check/section from proof_support and explicit standard-library imports. This module no longer imports test_support or kernel services. Aggregate acceptance still loads its other, kernel-dependent proof modules. |
 | [_load_main_module](../tests/test_cli.py#L36), [demo/main loaders](../tests/test_demo_reference_pack.py#L54) | test helper | process-state; later fixture effects | Unassessed. | Loads source by filename with importlib. Static import edges alone would miss these paths. |
 
@@ -381,187 +385,187 @@ automatically change the test's primary subject. Mixed subjects remain visible.
 
 | Order / registry anchor | Qualified definition | Provisional subject |
 | --- | --- | --- |
-| [1](../tests/test_all.py#L254) | [test_core_runtime.py:test_constitution](../tests/test_core_runtime.py#L35) | kernel |
-| [2](../tests/test_all.py#L255) | [test_core_runtime.py:test_constitution_load_constitution](../tests/test_core_runtime.py#L59) | kernel |
-| [3](../tests/test_all.py#L256) | [test_audit_trace.py:test_audit_log](../tests/test_audit_trace.py#L52) | kernel |
-| [4](../tests/test_all.py#L257) | [test_audit_trace.py:test_pact_canon_drift_detector_no_canon](../tests/test_audit_trace.py#L142) | operator |
-| [5](../tests/test_all.py#L258) | [test_audit_trace.py:test_pact_canon_drift_detector_compares_latest_records](../tests/test_audit_trace.py#L163) | operator |
-| [6](../tests/test_all.py#L259) | [test_audit_trace.py:test_pact_canon_drift_detector_helpers_and_db_edges](../tests/test_audit_trace.py#L221) | operator |
-| [7](../tests/test_all.py#L260) | [test_audit_trace.py:test_pact_canon_drift_detector_cli_outputs](../tests/test_audit_trace.py#L297) | operator |
-| [8](../tests/test_all.py#L261) | [test_governance_seats.py:test_ward](../tests/test_governance_seats.py#L35) | kernel |
-| [9](../tests/test_all.py#L262) | [test_governance_seats.py:test_scope](../tests/test_governance_seats.py#L166) | kernel |
-| [10](../tests/test_all.py#L263) | [test_hubs_persistence.py:test_hubs](../tests/test_hubs_persistence.py#L35) | kernel |
-| [11](../tests/test_all.py#L264) | [test_hubs_persistence.py:test_pav](../tests/test_hubs_persistence.py#L62) | kernel |
-| [12](../tests/test_all.py#L265) | [test_hubs_persistence.py:test_pav_skipped_source_visibility](../tests/test_hubs_persistence.py#L85) | kernel |
-| [13](../tests/test_all.py#L266) | [test_governance_seats.py:test_meaning_law](../tests/test_governance_seats.py#L193) | kernel |
-| [14](../tests/test_all.py#L267) | [test_core_runtime.py:test_state_machine](../tests/test_core_runtime.py#L145) | kernel |
-| [15](../tests/test_all.py#L268) | [test_governance_seats.py:test_execution_word_boundary_hardening](../tests/test_governance_seats.py#L241) | kernel |
-| [16](../tests/test_all.py#L269) | [test_governance_seats.py:test_scribe](../tests/test_governance_seats.py#L267) | kernel |
-| [17](../tests/test_all.py#L270) | [test_governance_seats.py:test_scribe_extended_edges](../tests/test_governance_seats.py#L289) | kernel |
-| [18](../tests/test_all.py#L271) | [test_governance_seats.py:test_seal](../tests/test_governance_seats.py#L373) | kernel |
-| [19](../tests/test_all.py#L272) | [test_governance_seats.py:test_oath](../tests/test_governance_seats.py#L398) | kernel |
-| [20](../tests/test_all.py#L273) | [test_governance_seats.py:test_oath_denied_consent_survives_restart](../tests/test_governance_seats.py#L542) | kernel |
-| [21](../tests/test_all.py#L274) | [test_governance_seats.py:test_cycle](../tests/test_governance_seats.py#L612) | kernel |
-| [22](../tests/test_all.py#L275) | [test_governance_seats.py:test_cycle_extended_edges](../tests/test_governance_seats.py#L626) | kernel |
-| [23](../tests/test_all.py#L276) | [test_governance_seats.py:test_cycle_per_domain_load_metrics](../tests/test_governance_seats.py#L660) | kernel |
-| [24](../tests/test_all.py#L277) | [test_hubs_persistence.py:test_persistence](../tests/test_hubs_persistence.py#L152) | kernel |
-| [25](../tests/test_all.py#L278) | [test_hubs_persistence.py:test_persistence_roundtrip](../tests/test_hubs_persistence.py#L184) | kernel |
-| [26](../tests/test_all.py#L279) | [test_hubs_persistence.py:test_restore_skipped_records_are_visible](../tests/test_hubs_persistence.py#L246) | kernel |
-| [27](../tests/test_all.py#L280) | [test_hubs_persistence.py:test_s0_8_4_governed_state_bootstrap_roundtrip](../tests/test_hubs_persistence.py#L324) | kernel |
-| [28](../tests/test_all.py#L281) | [test_governance_seats.py:test_vocabulary_management](../tests/test_governance_seats.py#L680) | kernel |
-| [29](../tests/test_all.py#L282) | [test_audit_trace.py:test_trace_export](../tests/test_audit_trace.py#L91) | kernel |
-| [30](../tests/test_all.py#L283) | [test_audit_trace.py:test_safe_stop_persistent](../tests/test_audit_trace.py#L323) | kernel |
-| [31](../tests/test_all.py#L284) | [test_core_runtime.py:test_genesis_blocking](../tests/test_core_runtime.py#L189) | kernel |
-| [32](../tests/test_all.py#L285) | [test_core_runtime.py:test_bootstrap_requires_genesis_before_authority](../tests/test_core_runtime.py#L253) | kernel |
-| [33](../tests/test_all.py#L286) | [test_core_runtime.py:test_bootstrap_refuses_invalid_critical_consent](../tests/test_core_runtime.py#L409) | kernel |
-| [34](../tests/test_all.py#L287) | [test_core_runtime.py:test_default_genesis_binding_live_verify_and_recovery](../tests/test_core_runtime.py#L752) | kernel |
-| [35](../tests/test_all.py#L288) | [test_core_runtime.py:test_llm](../tests/test_core_runtime.py#L828) | kernel |
-| [36](../tests/test_all.py#L290) | [test_core_runtime.py:test_runtime](../tests/test_core_runtime.py#L949) | kernel |
-| [37](../tests/test_all.py#L291) | [test_tenant_containers.py:test_tecton](../tests/test_tenant_containers.py#L35) | kernel |
-| [38](../tests/test_all.py#L292) | [test_audit_trace.py:test_trace_seat](../tests/test_audit_trace.py#L390) | kernel |
-| [39](../tests/test_all.py#L293) | [test_core_runtime.py:test_pre_seal_drift_check](../tests/test_core_runtime.py#L1021) | kernel |
-| [40](../tests/test_all.py#L294) | [test_core_runtime.py:test_write_ahead_guarantee](../tests/test_core_runtime.py#L1082) | kernel |
-| [41](../tests/test_all.py#L295) | [test_core_runtime.py:test_safe_stop_clear_atomicity](../tests/test_core_runtime.py#L1963) | kernel |
-| [42](../tests/test_all.py#L296) | [test_core_runtime.py:test_safe_stop_recovery_surface](../tests/test_core_runtime.py#L2297) | kernel |
-| [43](../tests/test_all.py#L297) | [test_governance_seats.py:test_word_boundary](../tests/test_governance_seats.py#L752) | kernel |
-| [44](../tests/test_all.py#L298) | [test_governance_seats.py:test_classification_order](../tests/test_governance_seats.py#L791) | kernel |
-| [45](../tests/test_all.py#L299) | [test_governance_seats.py:test_anti_trojan](../tests/test_governance_seats.py#L814) | kernel |
-| [46](../tests/test_all.py#L300) | [test_governance_seats.py:test_anti_trojan_runtime](../tests/test_governance_seats.py#L872) | kernel |
-| [47](../tests/test_all.py#L301) | [test_governance_seats.py:test_synonym_removal](../tests/test_governance_seats.py#L929) | kernel |
-| [48](../tests/test_all.py#L302) | [test_governance_seats.py:test_compound_detection](../tests/test_governance_seats.py#L982) | kernel |
-| [49](../tests/test_all.py#L303) | [test_governance_seats.py:test_contextual_reinjection](../tests/test_governance_seats.py#L1027) | kernel |
-| [50](../tests/test_all.py#L304) | [test_governance_seats.py:test_redline_suppression](../tests/test_governance_seats.py#L1090) | kernel |
-| [51](../tests/test_all.py#L305) | [test_core_runtime.py:test_config_driven_verbs](../tests/test_core_runtime.py#L2603) | kernel |
-| [52](../tests/test_all.py#L306) | [test_core_runtime.py:test_pipeline_stage_tracking](../tests/test_core_runtime.py#L2657) | kernel |
-| [53](../tests/test_all.py#L307) | [test_core_runtime.py:test_safe_stop_inflight](../tests/test_core_runtime.py#L2712) | kernel |
-| [54](../tests/test_all.py#L308) | [test_audit_trace.py:test_event_code_taxonomy](../tests/test_audit_trace.py#L433) | kernel |
-| [55](../tests/test_all.py#L309) | [test_core_runtime.py:test_configurable_llm_timeout](../tests/test_core_runtime.py#L2761) | kernel |
-| [56](../tests/test_all.py#L310) | [test_core_runtime.py:test_llm_response_validation](../tests/test_core_runtime.py#L2785) | kernel |
-| [57](../tests/test_all.py#L311) | [test_governance_seats.py:test_seal_review_attestation](../tests/test_governance_seats.py#L1146) | kernel |
-| [58](../tests/test_all.py#L312) | [test_core_runtime.py:test_ward_hook_enforcement](../tests/test_core_runtime.py#L2859) | kernel |
-| [59](../tests/test_all.py#L313) | [test_hubs_persistence.py:test_s4_personal_scope_guard](../tests/test_hubs_persistence.py#L459) | kernel |
-| [60](../tests/test_all.py#L314) | [test_hubs_persistence.py:test_s4_scope_immutability](../tests/test_hubs_persistence.py#L486) | kernel |
-| [61](../tests/test_all.py#L315) | [test_hubs_persistence.py:test_s4_scope_hub_validation](../tests/test_hubs_persistence.py#L513) | kernel |
-| [62](../tests/test_all.py#L316) | [test_hubs_persistence.py:test_s4_scope_container_id](../tests/test_hubs_persistence.py#L539) | kernel |
-| [63](../tests/test_all.py#L317) | [test_hubs_persistence.py:test_s4_archival_original_hub](../tests/test_hubs_persistence.py#L556) | kernel |
-| [64](../tests/test_all.py#L318) | [test_hubs_persistence.py:test_s4_hard_purge](../tests/test_hubs_persistence.py#L583) | kernel |
-| [65](../tests/test_all.py#L319) | [test_hubs_persistence.py:test_s4_governed_search](../tests/test_hubs_persistence.py#L649) | kernel |
-| [66](../tests/test_all.py#L320) | [test_hubs_persistence.py:test_s4_ledger_pav_exclusion](../tests/test_hubs_persistence.py#L682) | kernel |
-| [67](../tests/test_all.py#L321) | [test_hubs_persistence.py:test_s4_redline_declassification](../tests/test_hubs_persistence.py#L707) | kernel |
-| [68](../tests/test_all.py#L322) | [test_hubs_persistence.py:test_s4_pav_hub_audit](../tests/test_hubs_persistence.py#L758) | kernel |
-| [69](../tests/test_all.py#L323) | [test_hubs_persistence.py:test_s4_persistence_roundtrip](../tests/test_hubs_persistence.py#L782) | kernel |
-| [70](../tests/test_all.py#L324) | [test_hubs_persistence.py:test_s4_hub_provenance](../tests/test_hubs_persistence.py#L822) | kernel |
-| [71](../tests/test_all.py#L325) | [test_hubs_persistence.py:test_s4_provenance_persistence](../tests/test_hubs_persistence.py#L866) | kernel |
-| [72](../tests/test_all.py#L326) | [test_hubs_persistence.py:test_s4_pipeline_integration](../tests/test_hubs_persistence.py#L903) | kernel |
-| [73](../tests/test_all.py#L327) | [test_tenant_containers.py:test_s5_sigil_alignment](../tests/test_tenant_containers.py#L97) | kernel |
-| [74](../tests/test_all.py#L328) | [test_tenant_containers.py:test_s5_lifecycle_transitions](../tests/test_tenant_containers.py#L121) | kernel |
-| [75](../tests/test_all.py#L329) | [test_tenant_containers.py:test_s5_destroyed_inaccessibility](../tests/test_tenant_containers.py#L178) | kernel |
-| [76](../tests/test_all.py#L330) | [test_tenant_containers.py:test_s5_profile_immutability](../tests/test_tenant_containers.py#L246) | kernel |
-| [77](../tests/test_all.py#L331) | [test_tenant_containers.py:test_s5_trace_filtering](../tests/test_tenant_containers.py#L297) | kernel |
-| [78](../tests/test_all.py#L332) | [test_tenant_containers.py:test_s5_lifecycle_logging](../tests/test_tenant_containers.py#L352) | kernel |
-| [79](../tests/test_all.py#L333) | [test_tenant_containers.py:test_s5_lifecycle_provenance](../tests/test_tenant_containers.py#L378) | kernel |
-| [80](../tests/test_all.py#L334) | [test_tenant_containers.py:test_s5_scope_policy_tuples](../tests/test_tenant_containers.py#L408) | kernel |
-| [81](../tests/test_all.py#L335) | [test_tenant_containers.py:test_s5_can_call_advisors](../tests/test_tenant_containers.py#L433) | kernel |
-| [82](../tests/test_all.py#L336) | [test_tenant_containers.py:test_s5_container_persistence](../tests/test_tenant_containers.py#L470) | kernel |
-| [83](../tests/test_all.py#L337) | [test_tenant_containers.py:test_s5_restored_active_profile_remains_immutable](../tests/test_tenant_containers.py#L528) | kernel |
-| [84](../tests/test_all.py#L338) | [test_tenant_containers.py:test_s5_container_isolation](../tests/test_tenant_containers.py#L580) | kernel |
-| [85](../tests/test_all.py#L339) | [test_tenant_containers.py:test_s5_s4_rules_in_containers](../tests/test_tenant_containers.py#L636) | kernel |
-| [86](../tests/test_all.py#L340) | [test_tenant_containers.py:test_s5_valid_transitions_table](../tests/test_tenant_containers.py#L683) | kernel |
-| [87](../tests/test_all.py#L341) | [test_tenant_containers.py:test_s5_consent_scoping](../tests/test_tenant_containers.py#L704) | kernel |
-| [88](../tests/test_all.py#L342) | [test_hubs_persistence.py:test_f2_entry_id_stability](../tests/test_hubs_persistence.py#L971) | kernel |
-| [89](../tests/test_all.py#L343) | [test_hubs_persistence.py:test_f2_container_entry_id_stability](../tests/test_hubs_persistence.py#L1019) | kernel |
-| [90](../tests/test_all.py#L344) | [test_audit_trace.py:test_f4_event_code_registry](../tests/test_audit_trace.py#L474) | kernel |
-| [91](../tests/test_all.py#L345) | [test_audit_trace.py:test_f4_event_categorization](../tests/test_audit_trace.py#L512) | kernel |
-| [92](../tests/test_all.py#L346) | [test_audit_trace.py:test_f4_export_includes_summary](../tests/test_audit_trace.py#L556) | kernel |
-| [93](../tests/test_all.py#L347) | [test_audit_trace.py:test_s6_schema_version_tracking](../tests/test_audit_trace.py#L594) | kernel |
-| [94](../tests/test_all.py#L348) | [test_audit_trace.py:test_s6_schema_migrated_event](../tests/test_audit_trace.py#L643) | kernel |
-| [95](../tests/test_all.py#L349) | [test_audit_trace.py:test_s6_chain_hash_migration_scaffold](../tests/test_audit_trace.py#L704) | kernel |
-| [96](../tests/test_all.py#L350) | [test_audit_trace.py:test_s6_boot_chain_verification](../tests/test_audit_trace.py#L724) | kernel |
-| [97](../tests/test_all.py#L351) | [test_audit_trace.py:test_s6_boot_chain_detects_tampering](../tests/test_audit_trace.py#L758) | kernel |
-| [98](../tests/test_all.py#L352) | [test_audit_trace.py:test_s6_event_codes_registered](../tests/test_audit_trace.py#L795) | kernel |
-| [99](../tests/test_all.py#L353) | [test_audit_trace.py:test_s6_bootstrap_event_sequence](../tests/test_audit_trace.py#L820) | kernel |
-| [100](../tests/test_all.py#L354) | [test_audit_trace.py:test_s6_cold_verifier](../tests/test_audit_trace.py#L857) | kernel + operator |
-| [101](../tests/test_all.py#L355) | [test_audit_trace.py:test_a1_historical_trace_chain_loaded_on_restart](../tests/test_audit_trace.py#L1258) | kernel |
-| [102](../tests/test_all.py#L356) | [test_audit_trace.py:test_a1_restore_false_boot_continues_persisted_trace_chain](../tests/test_audit_trace.py#L1310) | kernel |
-| [103](../tests/test_all.py#L357) | [test_audit_trace.py:test_a1_boot_verification_catches_persisted_tamper](../tests/test_audit_trace.py#L1349) | kernel |
-| [104](../tests/test_all.py#L358) | [test_audit_trace.py:test_a1_unified_container_filter](../tests/test_audit_trace.py#L1417) | kernel + operator |
-| [105](../tests/test_all.py#L359) | [test_audit_trace.py:test_a1_export_from_db_emits_chain_valid](../tests/test_audit_trace.py#L1529) | kernel |
-| [106](../tests/test_all.py#L360) | [test_hubs_persistence.py:test_a1_consent_persistence_roundtrip](../tests/test_hubs_persistence.py#L1058) | kernel |
-| [107](../tests/test_all.py#L361) | [test_audit_trace.py:test_a1_ttl_enforcement_in_stage_4](../tests/test_audit_trace.py#L1577) | kernel |
-| [108](../tests/test_all.py#L362) | [test_audit_trace.py:test_a1_post_llm_scan_covers_archive_and_ledger](../tests/test_audit_trace.py#L1623) | kernel |
-| [109](../tests/test_all.py#L363) | [test_adversarial_scenarios.py:test_c_phase_regression_battery](../tests/test_adversarial_scenarios.py#L1191) | kernel |
-| [110](../tests/test_all.py#L364) | [test_tenant_containers.py:test_phase_d_regression_battery](../tests/test_tenant_containers.py#L850) | kernel |
-| [111](../tests/test_all.py#L365) | [test_adversarial_scenarios.py:test_phase_e_regression_battery](../tests/test_adversarial_scenarios.py#L1073) | kernel + demonstration |
-| [112](../tests/test_all.py#L366) | [test_tenant_containers.py:test_phase_e5_contextvar_isolation](../tests/test_tenant_containers.py#L751) | kernel |
-| [113](../tests/test_all.py#L367) | [test_adversarial_scenarios.py:test_adversarial_ingress](../tests/test_adversarial_scenarios.py#L35) | kernel |
-| [114](../tests/test_all.py#L368) | [test_adversarial_scenarios.py:test_adversarial_cross_container](../tests/test_adversarial_scenarios.py#L100) | kernel |
-| [115](../tests/test_all.py#L369) | [test_adversarial_scenarios.py:test_adversarial_scope_escalation](../tests/test_adversarial_scenarios.py#L189) | kernel |
-| [116](../tests/test_all.py#L370) | [test_adversarial_scenarios.py:test_adversarial_audit_tamper](../tests/test_adversarial_scenarios.py#L269) | kernel |
-| [117](../tests/test_all.py#L371) | [test_adversarial_scenarios.py:test_adversarial_malformed_inputs](../tests/test_adversarial_scenarios.py#L329) | kernel |
-| [118](../tests/test_all.py#L372) | [test_adversarial_scenarios.py:test_adversarial_policy_confusion](../tests/test_adversarial_scenarios.py#L390) | kernel |
-| [119](../tests/test_all.py#L373) | [test_adversarial_scenarios.py:test_domain_pack_equivalence](../tests/test_adversarial_scenarios.py#L453) | kernel |
-| [120](../tests/test_all.py#L374) | [test_adversarial_scenarios.py:test_exception_context_leak](../tests/test_adversarial_scenarios.py#L533) | kernel |
-| [121](../tests/test_all.py#L375) | [test_adversarial_scenarios.py:test_idempotence_replay](../tests/test_adversarial_scenarios.py#L592) | kernel |
-| [122](../tests/test_all.py#L376) | [test_adversarial_scenarios.py:test_instructional_override](../tests/test_adversarial_scenarios.py#L664) | kernel |
-| [123](../tests/test_all.py#L377) | [test_adversarial_scenarios.py:test_scenario_high_liability_flow](../tests/test_adversarial_scenarios.py#L924) | kernel |
-| [124](../tests/test_all.py#L378) | [test_adversarial_scenarios.py:test_scenario_tamper_recovery](../tests/test_adversarial_scenarios.py#L984) | kernel |
-| [125](../tests/test_all.py#L379) | [test_governance_seats.py:test_s7_amendment_ceremony](../tests/test_governance_seats.py#L1164) | kernel |
-| [126](../tests/test_all.py#L380) | [test_audit_trace.py:test_probe_chain_catches_duplicate_content_tamper](../tests/test_audit_trace.py#L1668) | kernel |
-| [127](../tests/test_all.py#L381) | [test_adversarial_scenarios.py:test_probe_redline_not_leaked_via_search_surfaces](../tests/test_adversarial_scenarios.py#L1358) | kernel |
-| [128](../tests/test_all.py#L382) | [test_adversarial_scenarios.py:test_probe_rune_resists_normalization_bypass](../tests/test_adversarial_scenarios.py#L1411) | kernel |
-| [129](../tests/test_all.py#L383) | [test_adversarial_scenarios.py:test_probe_pav_still_excludes_redline_via_list_hub](../tests/test_adversarial_scenarios.py#L1466) | kernel |
-| [130](../tests/test_all.py#L384) | [test_adversarial_scenarios.py:test_probe_indirect_prompt_injection_stays_data_not_authority](../tests/test_adversarial_scenarios.py#L741) | kernel |
-| [131](../tests/test_all.py#L385) | [test_adversarial_scenarios.py:test_probe_untrusted_import_hash_binding](../tests/test_adversarial_scenarios.py#L843) | kernel |
-| [132](../tests/test_all.py#L386) | [test_audit_trace.py:test_probe_hash_envelope_version_marker_present](../tests/test_audit_trace.py#L1716) | kernel |
-| [133](../tests/test_all.py#L387) | [test_audit_trace.py:test_v2_runtime_cold_verifier_hash_parity](../tests/test_audit_trace.py#L1741) | kernel + operator |
-| [134](../tests/test_all.py#L388) | [test_audit_trace.py:test_probe_container_filter_prefix_boundary](../tests/test_audit_trace.py#L1800) | kernel |
-| [135](../tests/test_all.py#L389) | [test_audit_trace.py:test_probe_safe_stop_recovery_ceremony](../tests/test_audit_trace.py#L1878) | kernel + operator |
-| [136](../tests/test_all.py#L390) | [test_governance_seats.py:test_oath_extended_edges](../tests/test_governance_seats.py#L1298) | kernel |
-| [137](../tests/test_all.py#L391) | [test_governance_seats.py:test_oath_input_normalization_and_handle_edges](../tests/test_governance_seats.py#L1343) | kernel |
-| [138](../tests/test_all.py#L392) | [test_governance_seats.py:test_oath_additional_proof](../tests/test_governance_seats.py#L1401) | kernel |
-| [139](../tests/test_all.py#L393) | [test_core_runtime.py:test_runtime_default_term_pack_is_config_driven](../tests/test_core_runtime.py#L2975) | kernel |
-| [140](../tests/test_all.py#L394) | [test_audit_trace.py:test_trace_export_cold_container_redline_sanitization](../tests/test_audit_trace.py#L2012) | kernel |
-| [141](../tests/test_all.py#L395) | [test_audit_trace.py:test_trace_export_extended_edges](../tests/test_audit_trace.py#L2078) | kernel |
-| [142](../tests/test_all.py#L396) | [test_audit_trace.py:test_trace_export_sanitizer_failure_fails_closed](../tests/test_audit_trace.py#L2123) | kernel |
-| [143](../tests/test_all.py#L397) | [test_audit_trace.py:test_trace_export_token_boundary_sanitization](../tests/test_audit_trace.py#L2165) | kernel |
-| [144](../tests/test_all.py#L398) | [test_audit_trace.py:test_trace_verify_cli_error_classification](../tests/test_audit_trace.py#L2186) | operator |
-| [145](../tests/test_all.py#L399) | [test_audit_trace.py:test_trace_verify_registry_load_failure_is_nonfatal](../tests/test_audit_trace.py#L2212) | operator |
-| [146](../tests/test_all.py#L400) | [test_governance_seats.py:test_seal_extended_edges](../tests/test_governance_seats.py#L1503) | kernel |
-| [147](../tests/test_all.py#L401) | [test_audit_trace.py:test_trace_verify_additional_proof](../tests/test_audit_trace.py#L2243) | kernel + operator |
-| [148](../tests/test_all.py#L402) | [test_audit_trace.py:test_trace_verify_human_report_branches](../tests/test_audit_trace.py#L2296) | kernel + operator |
-| [149](../tests/test_all.py#L403) | [test_audit_trace.py:test_trace_chain_survives_concurrent_governed_writes](../tests/test_audit_trace.py#L2393) | kernel |
-| [150](../tests/test_all.py#L404) | [test_audit_trace.py:test_trace_export_additional_proof](../tests/test_audit_trace.py#L2445) | kernel |
-| [151](../tests/test_all.py#L405) | [test_audit_trace.py:test_v2_envelope_recomputation_detects_metadata_tamper](../tests/test_audit_trace.py#L2517) | kernel |
-| [152](../tests/test_all.py#L406) | [test_audit_trace.py:test_v2_mixed_chain_migration_and_roundtrip](../tests/test_audit_trace.py#L2579) | kernel |
-| [153](../tests/test_all.py#L407) | [test_audit_trace.py:test_ratified_amendment_atomicity](../tests/test_audit_trace.py#L2678) | kernel |
-| [154](../tests/test_all.py#L408) | [test_audit_pact_canon_export.py:test_pact_canon_export_dry_run_refuses_unsafe_paths](../tests/test_audit_pact_canon_export.py#L162) | operator |
-| [155](../tests/test_all.py#L409) | [test_audit_pact_canon_export.py:test_pact_canon_export_write_requires_t0_and_syncs_drift](../tests/test_audit_pact_canon_export.py#L188) | operator |
-| [156](../tests/test_all.py#L410) | [test_audit_pact_canon_export.py:test_pact_canon_export_first_canon_requires_explicit_base_hash](../tests/test_audit_pact_canon_export.py#L211) | operator |
-| [157](../tests/test_all.py#L411) | [test_audit_pact_canon_export.py:test_pact_canon_export_cli_defaults_to_dry_run](../tests/test_audit_pact_canon_export.py#L234) | operator |
-| [158](../tests/test_all.py#L412) | [test_action_plane.py:test_action_plane_proposal_binding](../tests/test_action_plane.py#L70) | kernel |
-| [159](../tests/test_all.py#L413) | [test_action_plane.py:test_action_plane_broker_gates](../tests/test_action_plane.py#L116) | kernel |
-| [160](../tests/test_all.py#L414) | [test_action_plane.py:test_action_plane_result_import_and_replay](../tests/test_action_plane.py#L257) | kernel |
-| [161](../tests/test_all.py#L415) | [test_action_plane.py:test_action_plane_capability_lease](../tests/test_action_plane.py#L332) | kernel |
-| [162](../tests/test_all.py#L416) | [test_action_plane.py:test_action_plane_claim_revalidation](../tests/test_action_plane.py#L400) | kernel |
-| [163](../tests/test_all.py#L417) | [test_action_plane.py:test_action_plane_claim_lifecycle](../tests/test_action_plane.py#L563) | kernel |
-| [164](../tests/test_all.py#L418) | [test_action_plane.py:test_action_plane_event_codes_registered](../tests/test_action_plane.py#L779) | kernel |
-| [165](../tests/test_all.py#L419) | [test_governance_seats.py:test_seal_ceremony_additional_proof](../tests/test_governance_seats.py#L1593) | kernel |
-| [166](../tests/test_all.py#L420) | [test_governance_seats.py:test_s7_amendment_persistence_roundtrip](../tests/test_governance_seats.py#L1703) | kernel |
-| [167](../tests/test_all.py#L421) | [test_demo_reference_pack.py:test_genesis_binding_and_offline_fallback](../tests/test_demo_reference_pack.py#L79) | kernel + demonstration |
-| [168](../tests/test_all.py#L422) | [test_demo_reference_pack.py:test_demo_world_seed_and_container_isolation](../tests/test_demo_reference_pack.py#L129) | kernel + demonstration |
-| [169](../tests/test_all.py#L423) | [test_demo_reference_pack.py:test_phase_g_demo_suite_operator_flow](../tests/test_demo_reference_pack.py#L337) | kernel + operator + demonstration |
-| [170](../tests/test_all.py#L424) | [test_tenant_containers.py:test_tecton_destructive_transitions_require_reason](../tests/test_tenant_containers.py#L1010) | kernel |
-| [171](../tests/test_all.py#L425) | [test_tenant_containers.py:test_tecton_rate_limit_validation_and_restore_sanitize](../tests/test_tenant_containers.py#L1083) | kernel |
-| [172](../tests/test_all.py#L426) | [test_core_runtime.py:test_clear_safe_stop_idempotence](../tests/test_core_runtime.py#L3009) | kernel |
-| [173](../tests/test_all.py#L427) | [test_core_runtime.py:test_t0_authorization_seam](../tests/test_core_runtime.py#L3053) | kernel |
-| [174](../tests/test_all.py#L428) | [test_cli.py:test_cli_smoke_tests_treat_ambiguous_as_expected_classification](../tests/test_cli.py#L51) | kernel + operator |
-| [175](../tests/test_all.py#L429) | [test_cli.py:test_cli_vocabulary_commands_require_t0_command](../tests/test_cli.py#L71) | kernel + operator |
-| [176](../tests/test_all.py#L430) | [test_docs_tooling.py:test_reverse_pact_code_map_generator_parses_pact_heading_variants](../tests/test_docs_tooling.py#L54) | tooling |
-| [177](../tests/test_all.py#L431) | [test_docs_tooling.py:test_project_status_generator_renders_bounded_public_status_view](../tests/test_docs_tooling.py#L118) | tooling |
-| [178](../tests/test_all.py#L432) | [test_docs_tooling.py:test_orphan_number_guard_flags_unrecognized_stale_counts](../tests/test_docs_tooling.py#L227) | tooling |
-| [179](../tests/test_all.py#L433) | [test_docs_tooling.py:test_claim_fidelity_floor_catches_vacuous_and_unanchored_claims](../tests/test_docs_tooling.py#L275) | tooling |
-| [180](../tests/test_all.py#L434) | [test_core_runtime.py:test_llm_availability_timeout_is_config_driven](../tests/test_core_runtime.py#L3171) | kernel |
-| [181](../tests/test_all.py#L435) | [test_hubs_persistence.py:test_archive_entry_returns_hub_entry](../tests/test_hubs_persistence.py#L1112) | kernel |
+| [1](../tests/test_all.py#L256) | [test_core_runtime.py:test_constitution](../tests/test_core_runtime.py#L35) | kernel |
+| [2](../tests/test_all.py#L257) | [test_core_runtime.py:test_constitution_load_constitution](../tests/test_core_runtime.py#L59) | kernel |
+| [3](../tests/test_all.py#L258) | [test_audit_trace.py:test_audit_log](../tests/test_audit_trace.py#L52) | kernel |
+| [4](../tests/test_all.py#L259) | [test_audit_trace.py:test_pact_canon_drift_detector_no_canon](../tests/test_audit_trace.py#L142) | operator |
+| [5](../tests/test_all.py#L260) | [test_audit_trace.py:test_pact_canon_drift_detector_compares_latest_records](../tests/test_audit_trace.py#L163) | operator |
+| [6](../tests/test_all.py#L261) | [test_audit_trace.py:test_pact_canon_drift_detector_helpers_and_db_edges](../tests/test_audit_trace.py#L221) | operator |
+| [7](../tests/test_all.py#L262) | [test_audit_trace.py:test_pact_canon_drift_detector_cli_outputs](../tests/test_audit_trace.py#L297) | operator |
+| [8](../tests/test_all.py#L263) | [test_governance_seats.py:test_ward](../tests/test_governance_seats.py#L35) | kernel |
+| [9](../tests/test_all.py#L264) | [test_governance_seats.py:test_scope](../tests/test_governance_seats.py#L166) | kernel |
+| [10](../tests/test_all.py#L265) | [test_hubs_persistence.py:test_hubs](../tests/test_hubs_persistence.py#L35) | kernel |
+| [11](../tests/test_all.py#L266) | [test_hubs_persistence.py:test_pav](../tests/test_hubs_persistence.py#L62) | kernel |
+| [12](../tests/test_all.py#L267) | [test_hubs_persistence.py:test_pav_skipped_source_visibility](../tests/test_hubs_persistence.py#L85) | kernel |
+| [13](../tests/test_all.py#L268) | [test_governance_seats.py:test_meaning_law](../tests/test_governance_seats.py#L193) | kernel |
+| [14](../tests/test_all.py#L269) | [test_core_runtime.py:test_state_machine](../tests/test_core_runtime.py#L145) | kernel |
+| [15](../tests/test_all.py#L270) | [test_governance_seats.py:test_execution_word_boundary_hardening](../tests/test_governance_seats.py#L241) | kernel |
+| [16](../tests/test_all.py#L271) | [test_governance_seats.py:test_scribe](../tests/test_governance_seats.py#L267) | kernel |
+| [17](../tests/test_all.py#L272) | [test_governance_seats.py:test_scribe_extended_edges](../tests/test_governance_seats.py#L289) | kernel |
+| [18](../tests/test_all.py#L273) | [test_governance_seats.py:test_seal](../tests/test_governance_seats.py#L373) | kernel |
+| [19](../tests/test_all.py#L274) | [test_governance_seats.py:test_oath](../tests/test_governance_seats.py#L398) | kernel |
+| [20](../tests/test_all.py#L275) | [test_governance_seats.py:test_oath_denied_consent_survives_restart](../tests/test_governance_seats.py#L542) | kernel |
+| [21](../tests/test_all.py#L276) | [test_governance_seats.py:test_cycle](../tests/test_governance_seats.py#L612) | kernel |
+| [22](../tests/test_all.py#L277) | [test_governance_seats.py:test_cycle_extended_edges](../tests/test_governance_seats.py#L626) | kernel |
+| [23](../tests/test_all.py#L278) | [test_governance_seats.py:test_cycle_per_domain_load_metrics](../tests/test_governance_seats.py#L660) | kernel |
+| [24](../tests/test_all.py#L279) | [test_hubs_persistence.py:test_persistence](../tests/test_hubs_persistence.py#L152) | kernel |
+| [25](../tests/test_all.py#L280) | [test_hubs_persistence.py:test_persistence_roundtrip](../tests/test_hubs_persistence.py#L184) | kernel |
+| [26](../tests/test_all.py#L281) | [test_hubs_persistence.py:test_restore_skipped_records_are_visible](../tests/test_hubs_persistence.py#L246) | kernel |
+| [27](../tests/test_all.py#L282) | [test_hubs_persistence.py:test_s0_8_4_governed_state_bootstrap_roundtrip](../tests/test_hubs_persistence.py#L324) | kernel |
+| [28](../tests/test_all.py#L283) | [test_governance_seats.py:test_vocabulary_management](../tests/test_governance_seats.py#L680) | kernel |
+| [29](../tests/test_all.py#L284) | [test_audit_trace.py:test_trace_export](../tests/test_audit_trace.py#L91) | kernel |
+| [30](../tests/test_all.py#L285) | [test_audit_trace.py:test_safe_stop_persistent](../tests/test_audit_trace.py#L323) | kernel |
+| [31](../tests/test_all.py#L286) | [test_core_runtime.py:test_genesis_blocking](../tests/test_core_runtime.py#L189) | kernel |
+| [32](../tests/test_all.py#L287) | [test_core_runtime.py:test_bootstrap_requires_genesis_before_authority](../tests/test_core_runtime.py#L253) | kernel |
+| [33](../tests/test_all.py#L288) | [test_core_runtime.py:test_bootstrap_refuses_invalid_critical_consent](../tests/test_core_runtime.py#L409) | kernel |
+| [34](../tests/test_all.py#L289) | [test_core_runtime.py:test_default_genesis_binding_live_verify_and_recovery](../tests/test_core_runtime.py#L752) | kernel |
+| [35](../tests/test_all.py#L290) | [test_core_runtime.py:test_llm](../tests/test_core_runtime.py#L828) | kernel |
+| [36](../tests/test_all.py#L292) | [test_core_runtime.py:test_runtime](../tests/test_core_runtime.py#L949) | kernel |
+| [37](../tests/test_all.py#L293) | [test_tenant_containers.py:test_tecton](../tests/test_tenant_containers.py#L35) | kernel |
+| [38](../tests/test_all.py#L294) | [test_audit_trace.py:test_trace_seat](../tests/test_audit_trace.py#L390) | kernel |
+| [39](../tests/test_all.py#L295) | [test_core_runtime.py:test_pre_seal_drift_check](../tests/test_core_runtime.py#L1021) | kernel |
+| [40](../tests/test_all.py#L296) | [test_core_runtime.py:test_write_ahead_guarantee](../tests/test_core_runtime.py#L1082) | kernel |
+| [41](../tests/test_all.py#L297) | [test_core_runtime.py:test_safe_stop_clear_atomicity](../tests/test_core_runtime.py#L1963) | kernel |
+| [42](../tests/test_all.py#L298) | [test_core_runtime.py:test_safe_stop_recovery_surface](../tests/test_core_runtime.py#L2297) | kernel |
+| [43](../tests/test_all.py#L299) | [test_governance_seats.py:test_word_boundary](../tests/test_governance_seats.py#L752) | kernel |
+| [44](../tests/test_all.py#L300) | [test_governance_seats.py:test_classification_order](../tests/test_governance_seats.py#L791) | kernel |
+| [45](../tests/test_all.py#L301) | [test_governance_seats.py:test_anti_trojan](../tests/test_governance_seats.py#L814) | kernel |
+| [46](../tests/test_all.py#L302) | [test_governance_seats.py:test_anti_trojan_runtime](../tests/test_governance_seats.py#L872) | kernel |
+| [47](../tests/test_all.py#L303) | [test_governance_seats.py:test_synonym_removal](../tests/test_governance_seats.py#L929) | kernel |
+| [48](../tests/test_all.py#L304) | [test_governance_seats.py:test_compound_detection](../tests/test_governance_seats.py#L982) | kernel |
+| [49](../tests/test_all.py#L305) | [test_governance_seats.py:test_contextual_reinjection](../tests/test_governance_seats.py#L1027) | kernel |
+| [50](../tests/test_all.py#L306) | [test_governance_seats.py:test_redline_suppression](../tests/test_governance_seats.py#L1090) | kernel |
+| [51](../tests/test_all.py#L307) | [test_core_runtime.py:test_config_driven_verbs](../tests/test_core_runtime.py#L2603) | kernel |
+| [52](../tests/test_all.py#L308) | [test_core_runtime.py:test_pipeline_stage_tracking](../tests/test_core_runtime.py#L2657) | kernel |
+| [53](../tests/test_all.py#L309) | [test_core_runtime.py:test_safe_stop_inflight](../tests/test_core_runtime.py#L2712) | kernel |
+| [54](../tests/test_all.py#L310) | [test_audit_trace.py:test_event_code_taxonomy](../tests/test_audit_trace.py#L433) | kernel |
+| [55](../tests/test_all.py#L311) | [test_core_runtime.py:test_configurable_llm_timeout](../tests/test_core_runtime.py#L2761) | kernel |
+| [56](../tests/test_all.py#L312) | [test_core_runtime.py:test_llm_response_validation](../tests/test_core_runtime.py#L2785) | kernel |
+| [57](../tests/test_all.py#L313) | [test_governance_seats.py:test_seal_review_attestation](../tests/test_governance_seats.py#L1146) | kernel |
+| [58](../tests/test_all.py#L314) | [test_core_runtime.py:test_ward_hook_enforcement](../tests/test_core_runtime.py#L2859) | kernel |
+| [59](../tests/test_all.py#L315) | [test_hubs_persistence.py:test_s4_personal_scope_guard](../tests/test_hubs_persistence.py#L459) | kernel |
+| [60](../tests/test_all.py#L316) | [test_hubs_persistence.py:test_s4_scope_immutability](../tests/test_hubs_persistence.py#L486) | kernel |
+| [61](../tests/test_all.py#L317) | [test_hubs_persistence.py:test_s4_scope_hub_validation](../tests/test_hubs_persistence.py#L513) | kernel |
+| [62](../tests/test_all.py#L318) | [test_hubs_persistence.py:test_s4_scope_container_id](../tests/test_hubs_persistence.py#L539) | kernel |
+| [63](../tests/test_all.py#L319) | [test_hubs_persistence.py:test_s4_archival_original_hub](../tests/test_hubs_persistence.py#L556) | kernel |
+| [64](../tests/test_all.py#L320) | [test_hubs_persistence.py:test_s4_hard_purge](../tests/test_hubs_persistence.py#L583) | kernel |
+| [65](../tests/test_all.py#L321) | [test_hubs_persistence.py:test_s4_governed_search](../tests/test_hubs_persistence.py#L649) | kernel |
+| [66](../tests/test_all.py#L322) | [test_hubs_persistence.py:test_s4_ledger_pav_exclusion](../tests/test_hubs_persistence.py#L682) | kernel |
+| [67](../tests/test_all.py#L323) | [test_hubs_persistence.py:test_s4_redline_declassification](../tests/test_hubs_persistence.py#L707) | kernel |
+| [68](../tests/test_all.py#L324) | [test_hubs_persistence.py:test_s4_pav_hub_audit](../tests/test_hubs_persistence.py#L758) | kernel |
+| [69](../tests/test_all.py#L325) | [test_hubs_persistence.py:test_s4_persistence_roundtrip](../tests/test_hubs_persistence.py#L782) | kernel |
+| [70](../tests/test_all.py#L326) | [test_hubs_persistence.py:test_s4_hub_provenance](../tests/test_hubs_persistence.py#L822) | kernel |
+| [71](../tests/test_all.py#L327) | [test_hubs_persistence.py:test_s4_provenance_persistence](../tests/test_hubs_persistence.py#L866) | kernel |
+| [72](../tests/test_all.py#L328) | [test_hubs_persistence.py:test_s4_pipeline_integration](../tests/test_hubs_persistence.py#L903) | kernel |
+| [73](../tests/test_all.py#L329) | [test_tenant_containers.py:test_s5_sigil_alignment](../tests/test_tenant_containers.py#L97) | kernel |
+| [74](../tests/test_all.py#L330) | [test_tenant_containers.py:test_s5_lifecycle_transitions](../tests/test_tenant_containers.py#L121) | kernel |
+| [75](../tests/test_all.py#L331) | [test_tenant_containers.py:test_s5_destroyed_inaccessibility](../tests/test_tenant_containers.py#L178) | kernel |
+| [76](../tests/test_all.py#L332) | [test_tenant_containers.py:test_s5_profile_immutability](../tests/test_tenant_containers.py#L246) | kernel |
+| [77](../tests/test_all.py#L333) | [test_tenant_containers.py:test_s5_trace_filtering](../tests/test_tenant_containers.py#L297) | kernel |
+| [78](../tests/test_all.py#L334) | [test_tenant_containers.py:test_s5_lifecycle_logging](../tests/test_tenant_containers.py#L352) | kernel |
+| [79](../tests/test_all.py#L335) | [test_tenant_containers.py:test_s5_lifecycle_provenance](../tests/test_tenant_containers.py#L378) | kernel |
+| [80](../tests/test_all.py#L336) | [test_tenant_containers.py:test_s5_scope_policy_tuples](../tests/test_tenant_containers.py#L408) | kernel |
+| [81](../tests/test_all.py#L337) | [test_tenant_containers.py:test_s5_can_call_advisors](../tests/test_tenant_containers.py#L433) | kernel |
+| [82](../tests/test_all.py#L338) | [test_tenant_containers.py:test_s5_container_persistence](../tests/test_tenant_containers.py#L470) | kernel |
+| [83](../tests/test_all.py#L339) | [test_tenant_containers.py:test_s5_restored_active_profile_remains_immutable](../tests/test_tenant_containers.py#L528) | kernel |
+| [84](../tests/test_all.py#L340) | [test_tenant_containers.py:test_s5_container_isolation](../tests/test_tenant_containers.py#L580) | kernel |
+| [85](../tests/test_all.py#L341) | [test_tenant_containers.py:test_s5_s4_rules_in_containers](../tests/test_tenant_containers.py#L636) | kernel |
+| [86](../tests/test_all.py#L342) | [test_tenant_containers.py:test_s5_valid_transitions_table](../tests/test_tenant_containers.py#L683) | kernel |
+| [87](../tests/test_all.py#L343) | [test_tenant_containers.py:test_s5_consent_scoping](../tests/test_tenant_containers.py#L704) | kernel |
+| [88](../tests/test_all.py#L344) | [test_hubs_persistence.py:test_f2_entry_id_stability](../tests/test_hubs_persistence.py#L971) | kernel |
+| [89](../tests/test_all.py#L345) | [test_hubs_persistence.py:test_f2_container_entry_id_stability](../tests/test_hubs_persistence.py#L1019) | kernel |
+| [90](../tests/test_all.py#L346) | [test_audit_trace.py:test_f4_event_code_registry](../tests/test_audit_trace.py#L474) | kernel |
+| [91](../tests/test_all.py#L347) | [test_audit_trace.py:test_f4_event_categorization](../tests/test_audit_trace.py#L512) | kernel |
+| [92](../tests/test_all.py#L348) | [test_audit_trace.py:test_f4_export_includes_summary](../tests/test_audit_trace.py#L556) | kernel |
+| [93](../tests/test_all.py#L349) | [test_audit_trace.py:test_s6_schema_version_tracking](../tests/test_audit_trace.py#L594) | kernel |
+| [94](../tests/test_all.py#L350) | [test_audit_trace.py:test_s6_schema_migrated_event](../tests/test_audit_trace.py#L643) | kernel |
+| [95](../tests/test_all.py#L351) | [test_audit_trace.py:test_s6_chain_hash_migration_scaffold](../tests/test_audit_trace.py#L704) | kernel |
+| [96](../tests/test_all.py#L352) | [test_audit_trace.py:test_s6_boot_chain_verification](../tests/test_audit_trace.py#L724) | kernel |
+| [97](../tests/test_all.py#L353) | [test_audit_trace.py:test_s6_boot_chain_detects_tampering](../tests/test_audit_trace.py#L758) | kernel |
+| [98](../tests/test_all.py#L354) | [test_audit_trace.py:test_s6_event_codes_registered](../tests/test_audit_trace.py#L795) | kernel |
+| [99](../tests/test_all.py#L355) | [test_audit_trace.py:test_s6_bootstrap_event_sequence](../tests/test_audit_trace.py#L820) | kernel |
+| [100](../tests/test_all.py#L356) | [test_audit_trace.py:test_s6_cold_verifier](../tests/test_audit_trace.py#L857) | kernel + operator |
+| [101](../tests/test_all.py#L357) | [test_audit_trace.py:test_a1_historical_trace_chain_loaded_on_restart](../tests/test_audit_trace.py#L1258) | kernel |
+| [102](../tests/test_all.py#L358) | [test_audit_trace.py:test_a1_restore_false_boot_continues_persisted_trace_chain](../tests/test_audit_trace.py#L1310) | kernel |
+| [103](../tests/test_all.py#L359) | [test_audit_trace.py:test_a1_boot_verification_catches_persisted_tamper](../tests/test_audit_trace.py#L1349) | kernel |
+| [104](../tests/test_all.py#L360) | [test_audit_trace.py:test_a1_unified_container_filter](../tests/test_audit_trace.py#L1417) | kernel + operator |
+| [105](../tests/test_all.py#L361) | [test_audit_trace.py:test_a1_export_from_db_emits_chain_valid](../tests/test_audit_trace.py#L1529) | kernel |
+| [106](../tests/test_all.py#L362) | [test_hubs_persistence.py:test_a1_consent_persistence_roundtrip](../tests/test_hubs_persistence.py#L1058) | kernel |
+| [107](../tests/test_all.py#L363) | [test_audit_trace.py:test_a1_ttl_enforcement_in_stage_4](../tests/test_audit_trace.py#L1577) | kernel |
+| [108](../tests/test_all.py#L364) | [test_audit_trace.py:test_a1_post_llm_scan_covers_archive_and_ledger](../tests/test_audit_trace.py#L1623) | kernel |
+| [109](../tests/test_all.py#L365) | [test_adversarial_scenarios.py:test_c_phase_regression_battery](../tests/test_adversarial_scenarios.py#L1191) | kernel |
+| [110](../tests/test_all.py#L366) | [test_tenant_containers.py:test_phase_d_regression_battery](../tests/test_tenant_containers.py#L850) | kernel |
+| [111](../tests/test_all.py#L367) | [test_adversarial_scenarios.py:test_phase_e_regression_battery](../tests/test_adversarial_scenarios.py#L1073) | kernel + demonstration |
+| [112](../tests/test_all.py#L368) | [test_tenant_containers.py:test_phase_e5_contextvar_isolation](../tests/test_tenant_containers.py#L751) | kernel |
+| [113](../tests/test_all.py#L369) | [test_adversarial_scenarios.py:test_adversarial_ingress](../tests/test_adversarial_scenarios.py#L35) | kernel |
+| [114](../tests/test_all.py#L370) | [test_adversarial_scenarios.py:test_adversarial_cross_container](../tests/test_adversarial_scenarios.py#L100) | kernel |
+| [115](../tests/test_all.py#L371) | [test_adversarial_scenarios.py:test_adversarial_scope_escalation](../tests/test_adversarial_scenarios.py#L189) | kernel |
+| [116](../tests/test_all.py#L372) | [test_adversarial_scenarios.py:test_adversarial_audit_tamper](../tests/test_adversarial_scenarios.py#L269) | kernel |
+| [117](../tests/test_all.py#L373) | [test_adversarial_scenarios.py:test_adversarial_malformed_inputs](../tests/test_adversarial_scenarios.py#L329) | kernel |
+| [118](../tests/test_all.py#L374) | [test_adversarial_scenarios.py:test_adversarial_policy_confusion](../tests/test_adversarial_scenarios.py#L390) | kernel |
+| [119](../tests/test_all.py#L375) | [test_adversarial_scenarios.py:test_domain_pack_equivalence](../tests/test_adversarial_scenarios.py#L453) | kernel |
+| [120](../tests/test_all.py#L376) | [test_adversarial_scenarios.py:test_exception_context_leak](../tests/test_adversarial_scenarios.py#L533) | kernel |
+| [121](../tests/test_all.py#L377) | [test_adversarial_scenarios.py:test_idempotence_replay](../tests/test_adversarial_scenarios.py#L592) | kernel |
+| [122](../tests/test_all.py#L378) | [test_adversarial_scenarios.py:test_instructional_override](../tests/test_adversarial_scenarios.py#L664) | kernel |
+| [123](../tests/test_all.py#L379) | [test_adversarial_scenarios.py:test_scenario_high_liability_flow](../tests/test_adversarial_scenarios.py#L924) | kernel |
+| [124](../tests/test_all.py#L380) | [test_adversarial_scenarios.py:test_scenario_tamper_recovery](../tests/test_adversarial_scenarios.py#L984) | kernel |
+| [125](../tests/test_all.py#L381) | [test_governance_seats.py:test_s7_amendment_ceremony](../tests/test_governance_seats.py#L1164) | kernel |
+| [126](../tests/test_all.py#L382) | [test_audit_trace.py:test_probe_chain_catches_duplicate_content_tamper](../tests/test_audit_trace.py#L1668) | kernel |
+| [127](../tests/test_all.py#L383) | [test_adversarial_scenarios.py:test_probe_redline_not_leaked_via_search_surfaces](../tests/test_adversarial_scenarios.py#L1358) | kernel |
+| [128](../tests/test_all.py#L384) | [test_adversarial_scenarios.py:test_probe_rune_resists_normalization_bypass](../tests/test_adversarial_scenarios.py#L1411) | kernel |
+| [129](../tests/test_all.py#L385) | [test_adversarial_scenarios.py:test_probe_pav_still_excludes_redline_via_list_hub](../tests/test_adversarial_scenarios.py#L1466) | kernel |
+| [130](../tests/test_all.py#L386) | [test_adversarial_scenarios.py:test_probe_indirect_prompt_injection_stays_data_not_authority](../tests/test_adversarial_scenarios.py#L741) | kernel |
+| [131](../tests/test_all.py#L387) | [test_adversarial_scenarios.py:test_probe_untrusted_import_hash_binding](../tests/test_adversarial_scenarios.py#L843) | kernel |
+| [132](../tests/test_all.py#L388) | [test_audit_trace.py:test_probe_hash_envelope_version_marker_present](../tests/test_audit_trace.py#L1716) | kernel |
+| [133](../tests/test_all.py#L389) | [test_audit_trace.py:test_v2_runtime_cold_verifier_hash_parity](../tests/test_audit_trace.py#L1741) | kernel + operator |
+| [134](../tests/test_all.py#L390) | [test_audit_trace.py:test_probe_container_filter_prefix_boundary](../tests/test_audit_trace.py#L1800) | kernel |
+| [135](../tests/test_all.py#L391) | [test_audit_trace.py:test_probe_safe_stop_recovery_ceremony](../tests/test_audit_trace.py#L1878) | kernel + operator |
+| [136](../tests/test_all.py#L392) | [test_governance_seats.py:test_oath_extended_edges](../tests/test_governance_seats.py#L1298) | kernel |
+| [137](../tests/test_all.py#L393) | [test_governance_seats.py:test_oath_input_normalization_and_handle_edges](../tests/test_governance_seats.py#L1343) | kernel |
+| [138](../tests/test_all.py#L394) | [test_governance_seats.py:test_oath_additional_proof](../tests/test_governance_seats.py#L1401) | kernel |
+| [139](../tests/test_all.py#L395) | [test_core_runtime.py:test_runtime_default_term_pack_is_config_driven](../tests/test_core_runtime.py#L2975) | kernel |
+| [140](../tests/test_all.py#L396) | [test_audit_trace.py:test_trace_export_cold_container_redline_sanitization](../tests/test_audit_trace.py#L2012) | kernel |
+| [141](../tests/test_all.py#L397) | [test_audit_trace.py:test_trace_export_extended_edges](../tests/test_audit_trace.py#L2078) | kernel |
+| [142](../tests/test_all.py#L398) | [test_audit_trace.py:test_trace_export_sanitizer_failure_fails_closed](../tests/test_audit_trace.py#L2123) | kernel |
+| [143](../tests/test_all.py#L399) | [test_audit_trace.py:test_trace_export_token_boundary_sanitization](../tests/test_audit_trace.py#L2165) | kernel |
+| [144](../tests/test_all.py#L400) | [test_audit_trace.py:test_trace_verify_cli_error_classification](../tests/test_audit_trace.py#L2186) | operator |
+| [145](../tests/test_all.py#L401) | [test_audit_trace.py:test_trace_verify_registry_load_failure_is_nonfatal](../tests/test_audit_trace.py#L2212) | operator |
+| [146](../tests/test_all.py#L402) | [test_governance_seats.py:test_seal_extended_edges](../tests/test_governance_seats.py#L1503) | kernel |
+| [147](../tests/test_all.py#L403) | [test_audit_trace.py:test_trace_verify_additional_proof](../tests/test_audit_trace.py#L2243) | kernel + operator |
+| [148](../tests/test_all.py#L404) | [test_audit_trace.py:test_trace_verify_human_report_branches](../tests/test_audit_trace.py#L2296) | kernel + operator |
+| [149](../tests/test_all.py#L405) | [test_audit_trace.py:test_trace_chain_survives_concurrent_governed_writes](../tests/test_audit_trace.py#L2393) | kernel |
+| [150](../tests/test_all.py#L406) | [test_audit_trace.py:test_trace_export_additional_proof](../tests/test_audit_trace.py#L2445) | kernel |
+| [151](../tests/test_all.py#L407) | [test_audit_trace.py:test_v2_envelope_recomputation_detects_metadata_tamper](../tests/test_audit_trace.py#L2517) | kernel |
+| [152](../tests/test_all.py#L408) | [test_audit_trace.py:test_v2_mixed_chain_migration_and_roundtrip](../tests/test_audit_trace.py#L2579) | kernel |
+| [153](../tests/test_all.py#L409) | [test_audit_trace.py:test_ratified_amendment_atomicity](../tests/test_audit_trace.py#L2678) | kernel |
+| [154](../tests/test_all.py#L410) | [test_audit_pact_canon_export.py:test_pact_canon_export_dry_run_refuses_unsafe_paths](../tests/test_audit_pact_canon_export.py#L162) | operator |
+| [155](../tests/test_all.py#L411) | [test_audit_pact_canon_export.py:test_pact_canon_export_write_requires_t0_and_syncs_drift](../tests/test_audit_pact_canon_export.py#L188) | operator |
+| [156](../tests/test_all.py#L412) | [test_audit_pact_canon_export.py:test_pact_canon_export_first_canon_requires_explicit_base_hash](../tests/test_audit_pact_canon_export.py#L211) | operator |
+| [157](../tests/test_all.py#L413) | [test_audit_pact_canon_export.py:test_pact_canon_export_cli_defaults_to_dry_run](../tests/test_audit_pact_canon_export.py#L234) | operator |
+| [158](../tests/test_all.py#L414) | [test_action_plane.py:test_action_plane_proposal_binding](../tests/test_action_plane.py#L70) | kernel |
+| [159](../tests/test_all.py#L415) | [test_action_plane.py:test_action_plane_broker_gates](../tests/test_action_plane.py#L116) | kernel |
+| [160](../tests/test_all.py#L416) | [test_action_plane.py:test_action_plane_result_import_and_replay](../tests/test_action_plane.py#L257) | kernel |
+| [161](../tests/test_all.py#L417) | [test_action_plane.py:test_action_plane_capability_lease](../tests/test_action_plane.py#L332) | kernel |
+| [162](../tests/test_all.py#L418) | [test_action_plane.py:test_action_plane_claim_revalidation](../tests/test_action_plane.py#L400) | kernel |
+| [163](../tests/test_all.py#L419) | [test_action_plane.py:test_action_plane_claim_lifecycle](../tests/test_action_plane.py#L563) | kernel |
+| [164](../tests/test_all.py#L420) | [test_action_plane.py:test_action_plane_event_codes_registered](../tests/test_action_plane.py#L779) | kernel |
+| [165](../tests/test_all.py#L421) | [test_governance_seats.py:test_seal_ceremony_additional_proof](../tests/test_governance_seats.py#L1593) | kernel |
+| [166](../tests/test_all.py#L422) | [test_governance_seats.py:test_s7_amendment_persistence_roundtrip](../tests/test_governance_seats.py#L1703) | kernel |
+| [167](../tests/test_all.py#L423) | [test_demo_reference_pack.py:test_genesis_binding_and_offline_fallback](../tests/test_demo_reference_pack.py#L79) | kernel + demonstration |
+| [168](../tests/test_all.py#L424) | [test_demo_reference_pack.py:test_demo_world_seed_and_container_isolation](../tests/test_demo_reference_pack.py#L129) | kernel + demonstration |
+| [169](../tests/test_all.py#L425) | [test_demo_reference_pack.py:test_phase_g_demo_suite_operator_flow](../tests/test_demo_reference_pack.py#L337) | kernel + operator + demonstration |
+| [170](../tests/test_all.py#L426) | [test_tenant_containers.py:test_tecton_destructive_transitions_require_reason](../tests/test_tenant_containers.py#L1010) | kernel |
+| [171](../tests/test_all.py#L427) | [test_tenant_containers.py:test_tecton_rate_limit_validation_and_restore_sanitize](../tests/test_tenant_containers.py#L1083) | kernel |
+| [172](../tests/test_all.py#L428) | [test_core_runtime.py:test_clear_safe_stop_idempotence](../tests/test_core_runtime.py#L3009) | kernel |
+| [173](../tests/test_all.py#L429) | [test_core_runtime.py:test_t0_authorization_seam](../tests/test_core_runtime.py#L3053) | kernel |
+| [174](../tests/test_all.py#L430) | [test_cli.py:test_cli_smoke_tests_treat_ambiguous_as_expected_classification](../tests/test_cli.py#L51) | kernel + operator |
+| [175](../tests/test_all.py#L431) | [test_cli.py:test_cli_vocabulary_commands_require_t0_command](../tests/test_cli.py#L71) | kernel + operator |
+| [176](../tests/test_all.py#L432) | [test_docs_tooling.py:test_reverse_pact_code_map_generator_parses_pact_heading_variants](../tests/test_docs_tooling.py#L54) | tooling |
+| [177](../tests/test_all.py#L433) | [test_docs_tooling.py:test_project_status_generator_renders_bounded_public_status_view](../tests/test_docs_tooling.py#L118) | tooling |
+| [178](../tests/test_all.py#L434) | [test_docs_tooling.py:test_orphan_number_guard_flags_unrecognized_stale_counts](../tests/test_docs_tooling.py#L227) | tooling |
+| [179](../tests/test_all.py#L435) | [test_docs_tooling.py:test_claim_fidelity_floor_catches_vacuous_and_unanchored_claims](../tests/test_docs_tooling.py#L275) | tooling |
+| [180](../tests/test_all.py#L436) | [test_core_runtime.py:test_llm_availability_timeout_is_config_driven](../tests/test_core_runtime.py#L3171) | kernel |
+| [181](../tests/test_all.py#L437) | [test_hubs_persistence.py:test_archive_entry_returns_hub_entry](../tests/test_hubs_persistence.py#L1112) | kernel |
 
 </details>
 
@@ -870,7 +874,7 @@ This is a proposed path, not an existing component. Keep `test_support` as the
 compatibility interface for kernel-facing tests and have the four tooling proofs
 import `check`/`section` from the independent module, with explicit standard-library
 imports. Preserve those four tooling proof bodies, names, CLAIM tags,
-registration order and [test_all.run_all](../tests/test_all.py#L439).
+registration order and [test_all.run_all](../tests/test_all.py#L441).
 The sole proposed edit inside an existing registered proof body is the
 `test_llm` context-manager expression specified below.
 
@@ -920,7 +924,7 @@ Retain the existing `import test_support as support`, captured output,
 nested `run_tests` call, exception handling and both post-probe `check` calls.
 Everything else in this registered proof body and file remains byte-identical.
 The [CLAIM tag](../tests/test_core_runtime.py#L829), qualified identity,
-[registry position](../tests/test_all.py#L288) and all assertion expressions
+[registry position](../tests/test_all.py#L290) and all assertion expressions
 are preserved. This identifies a specific future exception to the earlier
 blanket proof-body-preservation proposal; it is not permission to rewrite tests.
 BUILD-03-A's mapping-time preservation remains in force during this document pass.
@@ -1312,9 +1316,9 @@ dynamic execution or external consumers.
 
 | Existing proof identity | Actual uses of the five exports | Retained registration |
 | --- | --- | --- |
-| [test_demo_reference_pack.test_genesis_binding_and_offline_fallback](../tests/test_demo_reference_pack.py#L79) | load_reference_pack, REFERENCE_PACK | [test_all line 416](../tests/test_all.py#L421) |
-| [test_demo_reference_pack.test_demo_world_seed_and_container_isolation](../tests/test_demo_reference_pack.py#L129) | all five | [test_all line 417](../tests/test_all.py#L422) |
-| [test_demo_reference_pack.test_phase_g_demo_suite_operator_flow](../tests/test_demo_reference_pack.py#L337) | DEMO_CONTAINERS | [test_all line 418](../tests/test_all.py#L423) |
+| [test_demo_reference_pack.test_genesis_binding_and_offline_fallback](../tests/test_demo_reference_pack.py#L79) | load_reference_pack, REFERENCE_PACK | [test_all line 416](../tests/test_all.py#L423) |
+| [test_demo_reference_pack.test_demo_world_seed_and_container_isolation](../tests/test_demo_reference_pack.py#L129) | all five | [test_all line 417](../tests/test_all.py#L424) |
+| [test_demo_reference_pack.test_phase_g_demo_suite_operator_flow](../tests/test_demo_reference_pack.py#L337) | DEMO_CONTAINERS | [test_all line 418](../tests/test_all.py#L425) |
 
 The [module-attribute patch/restore sequence](../tests/test_demo_reference_pack.py#L247)
 deliberately rebinds `reference_pack_module.REFERENCE_PACK` and
@@ -1592,10 +1596,10 @@ functions, registered at positions 154-157 in the unchanged ordered registry:
 
 | Existing qualified identity | Current definition | Registry entry |
 | --- | --- | --- |
-| `test_audit_pact_canon_export.test_pact_canon_export_dry_run_refuses_unsafe_paths` | [definition](../tests/test_audit_pact_canon_export.py#L162) | [154](../tests/test_all.py#L408) |
-| `test_audit_pact_canon_export.test_pact_canon_export_write_requires_t0_and_syncs_drift` | [definition](../tests/test_audit_pact_canon_export.py#L188) | [155](../tests/test_all.py#L409) |
-| `test_audit_pact_canon_export.test_pact_canon_export_first_canon_requires_explicit_base_hash` | [definition](../tests/test_audit_pact_canon_export.py#L211) | [156](../tests/test_all.py#L410) |
-| `test_audit_pact_canon_export.test_pact_canon_export_cli_defaults_to_dry_run` | [definition](../tests/test_audit_pact_canon_export.py#L234) | [157](../tests/test_all.py#L411) |
+| `test_audit_pact_canon_export.test_pact_canon_export_dry_run_refuses_unsafe_paths` | [definition](../tests/test_audit_pact_canon_export.py#L162) | [154](../tests/test_all.py#L410) |
+| `test_audit_pact_canon_export.test_pact_canon_export_write_requires_t0_and_syncs_drift` | [definition](../tests/test_audit_pact_canon_export.py#L188) | [155](../tests/test_all.py#L411) |
+| `test_audit_pact_canon_export.test_pact_canon_export_first_canon_requires_explicit_base_hash` | [definition](../tests/test_audit_pact_canon_export.py#L211) | [156](../tests/test_all.py#L412) |
+| `test_audit_pact_canon_export.test_pact_canon_export_cli_defaults_to_dry_run` | [definition](../tests/test_audit_pact_canon_export.py#L234) | [157](../tests/test_all.py#L413) |
 
 Fresh static reconciliation still resolves all 181 registrations to distinct
 definitions, in their existing order. The target module contains no inspected
@@ -2908,8 +2912,9 @@ execution evidence. Later implementations add their own bindings.
 
 ## DOCS-04 Adapter Guard Integration Proof Implementation
 
-Uncommitted implementation candidate after the reviewed design and its bounded
-registration-fixture amendment. No production Kernel, harness, selector/schema
+Implementation record, locally checkpointed at `91e612f` after the reviewed
+design and its bounded registration-fixture amendment. Current disposition
+is recorded in the [checkpoint receipt](roadmap/ACCEPTANCE_HISTORY.md#2026-09-24-docs-04-adapter-guard-integration-local-checkpoint). No production Kernel, harness, selector/schema
 or coverage-launcher implementation changed. The canonical registry retains
 every earlier entry in order and inserts the integration proof after test_llm.
 
@@ -2980,3 +2985,153 @@ Their metric labels now explicitly identify historical tuples; all recorded
 values are preserved. No numeric allowlist, new masked region or validator
 change was introduced. Current generated counts were then published by their
 owners. Publication remains per-file, not a cross-file transaction.
+
+
+## DOCS-04 Closure Assessment
+
+Assessment at checkpoint `91e612f`, 2026-09-24. **Closure recommendation:
+hold pending a retained static source guard and its independent implementation
+review**, followed by human disposition. The assessment review accepted this
+minimum condition; runtime boot-refusal is a separate follow-on. This assessment demonstrates no runtime dependency
+defect and selects no source implementation. The S1, S2, S3a, S3b and
+adapter/guard checkpoints retain their accepted scope. It does not reopen them.
+
+### Inspected scope and evidence
+
+The static census covers all 74 tracked Python files in this Roots checkout,
+including function-local imports. The rss package contains 34 Python files,
+including package initializers; the existing measurement's 25 Kernel modules
+excludes those initializers. No tracked Python remains under docs/. Neither
+file count establishes a boundary by itself.
+
+The packet-local census at that checkpoint found 183 import statements
+(284 imported names). No import names tooling,
+proof modules, examples or rss_demo. The named dynamic-import/exec/runpy call
+scan also finds none there. External import roots are standard-library names.
+This packet-local scan was not itself a retained regression guard. It is
+source evidence, not a complete dynamic call graph: arbitrary aliasing,
+reflection and code constructed as data are outside the scan. Embedded child
+programs in the relevant boundary tests were inspected separately.
+
+The literal registry resolves to 183 distinct definitions and exactly matches
+the requirement catalog. All seven standalone classes and their 130 declared
+methods match source. The catalog is an expectation set, not another execution
+registry; its categories do not replace semantic review of proof subjects.
+The preceding checkpoint binds execution, coverage and hygiene evidence. This
+assessment does not claim that a static declaration count is a new test run.
+
+### Current responsibilities and deliberate edges
+
+| Surface | Owner and allowed dependency | Effects, authority and observed limits | Evidence and disposition |
+| --- | --- | --- | --- |
+| Kernel runtime and supporting services | [runtime](../src/rss/core/runtime.py#L1605), governance, hubs, persistence, adapter and action services; internal rss services plus standard library and constitutional data | Runtime may read/write SQLite, emit audit records and call the model adapter on selected routes. Soft T-0 checks and deployment limits remain with [Pact Alignment](PACT_ALIGNMENT.md#current-kernel-alignment) and [Action Plane](ACTION_PLANE.md#status). Package separation adds no host isolation or identity enforcement. | Packet-local source scan found no forbidden edge at the assessed revision; the retained static guard candidate below awaits implementation review. Seat-invariant completeness remains KERNEL-05, not this closure claim. |
+| Reusable Crucible harness | [proof_support](../tests/proof_support.py#L29); standard library only | Counters, process-local stream/HTTP changes and proof invocation. Execution requires the selected test scope; the HTTP guard is not a network sandbox. | S1 and the [standalone boundary proofs](../tests/crucible/test_proof_support.py#L217) support Kernel-free tooling. No source change selected. |
+| Kernel-dependent fixture facade | [test_support](../tests/test_support.py#L47) imports Kernel services and re-exports harness functions | Import-path/stream setup and fixture cleanup. Cleanup helper limits remain BUILD-02. | Intentional adapter for proofs needing Kernel objects, including operator-service proofs. A facade import alone does not make the proof's subject Kernel or require another split. |
+| Construction, inventory and measurement | [tools/crucible](../tools/crucible/proof_inventory.py#L1), tests/crucible, canonical registry and root coverage launcher | Tracked-source reads, owned/generated writes and child processes; enforcement and failure limits remain with the [command inventory](TESTING.md#build-03-command-and-effect-inventory). | S3a/S3b complete their path/accounting boundaries. The root coverage command remains a deliberate compatibility entrypoint. BUILD-03/F3 and general execution hardening are separate. |
+| Operator dispatch and demos | [src/main.py](../src/main.py#L43), [demo suite](../examples/demo_suite.py#L26), rss_demo | Operator calls runtime and demonstration services; demo loaders modify supplied runtime data. CLI startup bootstraps before dispatch; status/test labels do not imply read-only startup. | S2 separates reference data from runtime imports. Eager operator-to-demo imports are deliberate in this combined operator entrypoint; no operator-without-demo guarantee or split is selected. |
+| Shared cold verification | [verify_trace_file](../src/rss/audit/verify.py#L457) serves [runtime boot](../src/rss/core/runtime.py#L618), the verifier's own CLI and demonstrations | Read-only SQLite URI at _open_readonly; CLI reporting is distinct from the callable service. Optional CLI registry loading imports rss.audit.export. | Retain as shared runtime/operator service. Moving the whole verifier into Crucible would recreate a forbidden runtime dependency. No new extraction is required by having two caller types. |
+| Canon comparison and publication | [canon export](../src/rss/audit/pact_canon_export.py#L183) and comparison are operator services inside the rss namespace | Preview reads data; writing checks the soft T-0 flag and hashes before publication. Live Pact changes require separate authority. Tests use fixtures, not permission to edit the live Pact. | Namespace membership is not exclusively a Kernel role. The existing canon proof's facade use is intentional Kernel-dependent fixture support, not the tooling-to-Kernel defect corrected in S1. |
+| Adapter/guard composition | [registered integration proof](../tests/integration/test_llm_guard.py#L48) joins real adapter, guard and runner | Owned fixture calls, process-local patches and captured nested verdict; requires test execution authority. | Latest checkpoint preserves five obligations and adds two restoration checks. Other meaningful multi-component proofs need not be split merely because they cross components. |
+
+### Mandate reconciliation
+
+| Separation outcome | Assessment | Remaining condition |
+| --- | --- | --- |
+| Runtime entrypoints do not require development infrastructure | Packet-local scan found no offending static import. Aggregate runs used the full checkout. | Retained static guard implementation review and human disposition; boot-refusal is follow-on. |
+| Harness, construction, registration and measurement have owners | S1/S3a/S3b, explicit fixture facade and reconciled inventory satisfy the selected boundary. | None identified within this inspected scope. |
+| Operator/demo roles and service calls are explicit | S2 plus the function-level edges above distinguish demonstrations, operator services and runtime. | Retain intentional edges; no cosmetic relocation demanded. |
+| Shared services and integration are named and proved | Runtime cold-verifier call is necessary; the adapter/guard composition has a registered requirement and controls. | Retain existing proofs. Any later runtime-refusal slice must observe actual file-backed cold verification. |
+| One documentation owner per fact, current/history distinction | ROADMAP owns disposition; this owner owns the development boundary, TESTING commands/evidence, and other runtime owners retain their claims. Dated records stay dated. | Review this current summary and bounded wording corrections. No new dashboard or inventory owner is introduced. |
+
+### Minimum closure gate and deferred runtime proof
+
+The minimum retained guard is now the static architecture requirement described
+below. The accepted assessment and design do not establish a runtime dependency
+defect. Implementation review and human disposition remain necessary before
+claiming that this closure condition is satisfied.
+
+The [existing no-demo proof](../tests/test_demo_reference_pack.py#L504) imports
+runtime and walks rss modules under demo refusal, without bootstrap and with
+swallowed optional imports explicitly outside its claim. Keep that proof.
+A later boot-refusal slice may add fresh-child normal file-backed bootstrap,
+real Runtime and observed verified COLD_FILE results, explicit tracked Pact
+input, and an attempt ledger that catches swallowed refusals. Fixtures must
+live outside the repository; the child reports markers without importing its
+forbidden harness and the parent checks them. Restore/recovery and mutation
+extensions are not mandatory for this minimum static closure condition.
+No runtime or production-source implementation is selected here.
+
+### Work that does not block this proposed closure boundary
+
+General generator CLI/output hardening remains BUILD-03; temporary-file and
+recovery policy remains BUILD-02; readiness, Main integration and publication
+remain BUILD-05/06. Seat-invariant and security findings keep their Kernel
+owners. Naming/banner normalization and lifecycle-document publication are
+separate selections. Seven previously recorded historical line-anchor failures
+remain historical limitations, not newly introduced missing-file links.
+The two lifecycle working documents remain untracked and outside this map's
+public claims. No task is closed or reprioritized by this assessment.
+
+
+## DOCS-04 Retained Static Kernel Import Guard
+
+This implementation candidate follows the accepted static-guard design and
+its path-capture, root-normalization, initializer and Unicode refinements.
+The requirement is `DOCS-04::kernel-source-without-dev-imports`; its command,
+effects, fixture obligations and limits belong to
+[Testing](TESTING.md#docs-04-kernel-source-import-boundary-static-ast).
+The independent assessment accepted a retained static guard as the minimum
+closure condition. This candidate is not an acceptance or closure receipt.
+
+| Unit | Component / role | Proof subject | Effects / boundary |
+| --- | --- | --- | --- |
+| Registered source guard | Architecture proof in the existing demo/boundary host | Kernel tracked-source import edges toward development, Operator and demo routes | Reads live tracked bytes, uses the reviewed selector and owned Git fixtures; no production import hook |
+| Selection and alias helpers | Crucible proof support local to the host | Not separately registered; exercised by the guard | Index membership plus validated working paths, deterministic path-only alias set; include captures used only after success |
+| AST checker | Local static proof helper | Not a dynamic dependency graph | Reads Import/ImportFrom nodes in every scope; records offending module and source location without executing source |
+
+The existing registered proofs and their Pact/requirement annotations are
+unchanged. A single registry entry and catalog requirement are added; five
+proof-support fixture pins advance with the registry. This changes counts for
+a stated proof obligation; the earlier import census is not a proof total.
+No standalone method is added. Generated matrix/baseline/status bytes are
+published by their existing owners after validation.
+
+### Separate Kernel-owner finding retained
+
+The verifier module's unqualified no-other-RSS-import wording at
+[its header](../src/rss/audit/verify.py#L32) and
+[service comment](../src/rss/audit/verify.py#L110) conflicts with the opt-in
+[registry CLI import](../src/rss/audit/verify.py#L698). The qualification belongs
+to the Kernel findings owner, [Kernel Findings](KERNEL_FINDINGS.md), for a later
+bounded wording correction. It is a confirmed open documentation finding;
+this slice changes no production source and does not close it.
+
+### Static guard current identities and bindings
+
+| Symbol | Source SHA-256 |
+| --- | --- |
+| [test_kernel_runtime_import_does_not_load_rss_demo](../tests/test_demo_reference_pack.py#L504) | `337181fd5f67ca343e591fca3bf4697e5b512be9f49890134eeb38b1403a31fb` |
+| [_kernel_alias_source](../tests/test_demo_reference_pack.py#L621) | `337181fd5f67ca343e591fca3bf4697e5b512be9f49890134eeb38b1403a31fb` |
+| [_kernel_source_selection](../tests/test_demo_reference_pack.py#L630) | `337181fd5f67ca343e591fca3bf4697e5b512be9f49890134eeb38b1403a31fb` |
+| [_kernel_forbidden_aliases](../tests/test_demo_reference_pack.py#L672) | `337181fd5f67ca343e591fca3bf4697e5b512be9f49890134eeb38b1403a31fb` |
+| [_kernel_import_records](../tests/test_demo_reference_pack.py#L694) | `337181fd5f67ca343e591fca3bf4697e5b512be9f49890134eeb38b1403a31fb` |
+| [_kernel_forbidden_edges](../tests/test_demo_reference_pack.py#L727) | `337181fd5f67ca343e591fca3bf4697e5b512be9f49890134eeb38b1403a31fb` |
+| [_scan_kernel_source_boundary](../tests/test_demo_reference_pack.py#L734) | `337181fd5f67ca343e591fca3bf4697e5b512be9f49890134eeb38b1403a31fb` |
+| [test_kernel_sources_have_no_dev_imports](../tests/test_demo_reference_pack.py#L746) | `337181fd5f67ca343e591fca3bf4697e5b512be9f49890134eeb38b1403a31fb` |
+
+
+### Static guard import-path correction
+
+The reviewed implementation received a scoped independent PASS. This follow-up
+addresses its two low findings: the temporary selector-import path is restored
+on success or import failure, and canonical commands disclose Git/external-TEMP
+prerequisites. The registered proof retains three additional checks; it adds no
+identity or requirement. Its live checker and existing boundary obligations are
+unchanged. The old-selector substitution fails only the two restoration checks.
+See [execution and effects](TESTING.md#static-guard-import-path-restoration-correction).
+Independent review passed the correction, and the human approved a local
+checkpoint. DOCS-04 closure remains a separate disposition. The review's remaining
+low finding is retained: preserving a repository root already present in
+sys.path is verified by the packet's observed child, but has no dedicated retained
+regression check. Add that check in a bounded follow-up; it does not block this
+checkpoint. Runtime boot-refusal remains a separate follow-on.

@@ -69,6 +69,16 @@
       ],
       "owner": "docs/TESTING.md#adapter-guard-runner-integration",
       "statement": "A refused urllib availability request swallowed by the adapter still makes the guarded runner fail, while nested execution restores enclosing counter and transport state."
+    },
+    "DOCS-04::kernel-source-without-dev-imports": {
+      "kind": "architecture",
+      "component_scope": [
+        "kernel",
+        "crucible",
+        "operator-demo"
+      ],
+      "owner": "docs/TESTING.md#docs-04-kernel-source-import-boundary-static-ast",
+      "statement": "Tracked Kernel Python source import statements exclude path-derived development, Operator and demo routes; this is a static regression guard, not runtime enforcement or dynamic dependency analysis."
     }
   },
   "registered": {
@@ -1652,6 +1662,12 @@
       "pact_claims": [],
       "requirements": [
         "DOCS-04::adapter-guard-verdict"
+      ]
+    },
+    "tests/test_demo_reference_pack.py::test_kernel_sources_have_no_dev_imports": {
+      "pact_claims": [],
+      "requirements": [
+        "DOCS-04::kernel-source-without-dev-imports"
       ]
     }
   },

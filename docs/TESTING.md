@@ -12,6 +12,10 @@ direct acceptance and test-created temporary files still require care.
 
 ## Canonical Runner
 
+Acceptance requires Git on PATH and a writable external TEMP directory outside
+the checkout. The registered source-boundary proof reads the Git index and
+creates an owned temporary Git repository; missing prerequisites fail the run.
+
 Use:
 
 ```bash
@@ -22,7 +26,7 @@ Current expected final line:
 
 <!-- BEGIN GENERATED: baseline · owner sync_baseline.py · do not edit by hand -->
 ```text
-RSS v0.1.0 - 183 test functions, 3021 assertions passed, 0 failed
+RSS v0.1.0 - 184 test functions, 3073 assertions passed, 0 failed
 ```
 <!-- END GENERATED -->
 
@@ -254,7 +258,7 @@ owns counters, runner/HTTP-guard helpers and Windows stream setup.
 `tests/test_support.py` re-exports those functions for kernel-facing tests and
 retains kernel imports and cleanup. Neither helper is a proof-body module.
 
-DOCS-04 S1 harness boundary (2026-09-18): `tests/proof_support.py` remains Kernel-free (no `rss.*` imports; enforced by static AST proof in `tests/crucible/test_proof_support.py`). Tooling proofs such as `tests/test_docs_tooling.py` import runners only from `proof_support`. `tests/test_support.py` stays the Kernel-fixture facade for Kernel proofs only. Discriminating proofs fail if tooling import pulls Kernel. Historical 181/3013 counts remain comparison-only; report newly measured totals with reconciliation.
+DOCS-04 S1 harness boundary (2026-09-18): `tests/proof_support.py` remains Kernel-free (no `rss.*` imports; enforced by static AST proof in `tests/crucible/test_proof_support.py`). Tooling proofs such as `tests/test_docs_tooling.py` import runners only from `proof_support`. `tests/test_support.py` stays the facade for Kernel-dependent fixtures, including proofs of operator services that need those objects; its imports do not determine a proof's subject. Discriminating proofs fail if tooling import pulls Kernel. Historical 181/3013 counts remain comparison-only; report newly measured totals with reconciliation.
 
 `tests/conftest.py` is pytest's automatic import-path shim, not a standalone
 runner and not loaded by the direct canonical command.
@@ -2000,3 +2004,136 @@ No validator exception, new masked region or numeric allowlist was added.
 The tuple wording is authored historical evidence, not a newly measured
 baseline; current measured totals remain in the generated region above.
 Final hygiene and its public-byte binding are retained separately.
+
+
+## DOCS-04 Kernel source import boundary (static AST)
+
+`DOCS-04::kernel-source-without-dev-imports` is implemented by the registered
+`test_kernel_sources_have_no_dev_imports` in
+[test_demo_reference_pack.py](../tests/test_demo_reference_pack.py). Its subject
+is the static Kernel source boundary, broader than the host's demo subject.
+It stays beside the existing registered no-demo proof to avoid making a
+standalone Crucible suite into a mixed registered/standalone host.
+
+The proof reads every tracked Python source under `src/rss/`, including package
+initializers and nested functions. It reuses `tracked_inputs` with a union
+predicate for Kernel and alias-source paths; tests-to-tools selection reuse is
+intentional. The Kernel is not permitted the same dependency. No path/count
+allowlist freezes the current inventory. Empty selection, failed discovery,
+missing/unreadable/invalid source and ambiguous relative imports fail the proof.
+
+Forbidden routes are the declared `rss_demo`, `tools`, `examples`, `tests` and
+legacy `reference_pack` roots plus aliases derived solely from tracked Python
+paths under tests/tools/examples, src outside rss, and repository-root Python
+launchers. Derivation includes bare stems and package/module routes, covering
+`main`, `integration` and `build_claim_matrix`; bare `__init__` is excluded.
+Exact or dot-prefix matching permits unrelated names such as `rss_demo2`.
+An alias colliding with `rss` or a standard-library top-level name fails closed.
+Documentation is explanatory only and cannot change the matching set.
+
+Validated include-time relative paths are used only after selection succeeds;
+their count and set must match the returned absolute paths rebound against the
+same once-normalized root. This retains the selector's NUL/strict-UTF-8 and
+index/path refusal rules. Relative resolution follows Python package semantics:
+an initializer uses its containing package, while another module uses its parent
+package. Relative/star forms are future-facing fixture coverage; the reviewed
+Kernel census contained none. Edges retain path, line, import kind, resolved
+module and imported aliases. Dynamic imports, reflection, generated/untracked
+source, runtime import enforcement and host isolation remain outside this claim.
+
+The registered proof includes positive/negative matcher cases, separate hard
+failure cases and an actual temporary Git repository outside the checkout.
+Real indexed sources exercise selection, reading, parsing, matching and edge
+reporting together. A forbidden root-initializer import is detected; its allowed
+counterpart passes. A valid Unicode filename must be selected and checked.
+Newly indexed Kernel files and new tool aliases must affect the next scan.
+The known-bad default Git pathspec `src/rss/**/*.py` is executed as a control:
+it misses root-level sources. This is Git pathspec behavior, not Windows-only
+behavior, and is distinct from `:(glob)`; the proof uses the reviewed selector.
+Syntax/read/discovery failures are not counted as successful forbidden edges.
+The owned fixture is closed and removed, and its absence is checked.
+
+```bash
+python -B tests/test_demo_reference_pack.py
+python -B tests/crucible/test_proof_support.py
+```
+
+The host command runs all its registered proofs, including pre-existing demo
+fixtures. The new proof reads tracked files, starts local Git processes, writes
+and indexes only its owned temporary repository, temporarily patches a read for
+a refusal case, and reports checks through the existing harness. It requires
+Git and an external writable TEMP; it does not run imported source strings.
+The existing no-demo import-walk requirement is unchanged. Boot-under-refusal
+remains a separate follow-on, not this static claim or a current closure gate.
+
+### Static guard implementation execution
+
+Implementation execution and preservation are bound by the review packet.
+The canonical baseline above is refreshed by its owners after measurement;
+the earlier checkpoint results remain historical. One architecture proof is
+added; Pact-tagged proofs, tags and sections are unchanged. Standalone method
+declarations remain separate from registered execution totals. The proof-support
+suite changes only its five registration-count/marker pins; no helper or other
+proof body changes there. The retained static guard candidate still requires
+independent implementation review and a separate closure disposition.
+
+
+Reviewed 2026-09-24 candidate results (historical; live working sources, not an
+owned-copy substitute). The correction below has its own measured results:
+
+| Route | Recorded result |
+| --- | --- |
+| Focused static guard | One registered function; check outcomes: 49 passed, none failed; HTTP guard reported no unexpected attempts |
+| Host from unrelated working directory | Five functions; check outcomes: 160 passed, none failed |
+| Explicit pytest prepend route | 184 passed |
+| Canonical baseline measurement | Functions / assertions / failures: **184 / 3070 / 0** |
+| Coverage launcher through baseline owner | **92.7%**; Kernel module measure **25** |
+| Static proof inventory | Registered **184**; Pact-tagged **181**; Pact tags **181**; sections **125**; non-Pact **3**, including architecture-only **2**; mixed **0** |
+| Standalone validation | Seven classes across six modules passed; the input suite initially skipped its selected-shell method, then that method passed separately with an explicit executable |
+| Root spelling observation | Long and 8.3 roots produced identical selected-source, alias-set and edge results |
+
+The new registered proof contributes the additional checks; standalone methods
+are not added to canonical totals. The first focused attempt stopped on an owned
+fixture index setup error, after successful edge checks. It is retained as a
+setup failure, not negative-control evidence; the corrected final run passes.
+Baseline publication completed without orphans, the reverse map was already
+current, and normal Project Status publication followed successful baseline
+validation. The final hygiene result and public-byte binding belong to the
+implementation packet. Historical bodies and prior receipts remain preserved.
+
+
+### Static guard import-path restoration correction
+
+The selector import now removes only the repository-root entry it inserted,
+using a finally block around the import. An existing entry and its order are
+preserved. Cleanup occurs before selection begins and also if the import fails;
+normal module-cache behavior is unchanged. This bounds the proof's path effect,
+not all process import state or the behavior of future proof modules.
+
+The registered proof adds a successful-scan path comparison, a forced selector
+import refusal with a named cause, and a path comparison after that refusal.
+The refusal control forces the absent-root branch even when a test launcher
+already exposes the root, then restores the caller's actual path object.
+An observed child also verifies the already-present-root branch. Substituting
+only the reviewed old selector into the new proof fails exactly the two path
+restoration assertions, with no setup errors; all other checks still pass.
+The canonical command section now states Git and writable external TEMP
+requirements at the point of use. Registry identities and categories do not
+change in this correction. Baseline and generated bindings are refreshed by
+their existing owners after measurement.
+
+
+Correction execution (live working sources, 2026-09-27):
+
+| Route | Result |
+| --- | --- |
+| Focused proof, observed child | 52 checks passed; path restored; existing root entry preserved |
+| Old-selector substitution | 50 passed, two expected restoration failures, zero errors |
+| Full host, unrelated working directory | Five functions; 163 checks passed |
+| Proof-support standalone suite | 17 methods passed |
+| Pytest execution | 184 passed |
+| Acceptance and coverage through baseline owner | 184 / 3073 / 0; 92.7% |
+
+The remaining standalone suites retain the reviewed implementation's execution
+records; their unchanged sources and the seven-suite/130-method inventory are
+not a claim that every standalone suite was rerun for this correction.

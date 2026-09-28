@@ -1,6 +1,6 @@
 # RSS Claim Traceability Matrix
 
-_Auto-generated from the canonical proof registry and reviewed requirements on 2026-09-24 15:25 UTC_
+_Auto-generated from the canonical proof registry and reviewed requirements on 2026-09-28 04:27 UTC_
 
 This document maps Pact sections to the test functions that prove them. Each entry cites a `# CLAIM:` tag in the test source. Regenerate with `python tools/crucible/build_claim_matrix.py`.
 
@@ -693,7 +693,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
 
 **Protocol:** reconcile each registered proof with the reviewed requirement catalog. Use an actual `# CLAIM:` tag for a Pact clause, or `# REQUIREMENT:` for an owned non-Pact requirement. Neither counts nor metadata prove semantic fidelity.
 
-**Proof inventory:** 183 registered functions; 1 architecture-only; 0 mixed; 7 standalone suites / 130 standalone methods.
+**Proof inventory:** 184 registered functions; 2 architecture-only; 0 mixed; 7 standalone suites / 130 standalone methods.
 
 <!-- BEGIN PROOF INVENTORY: 1 -->
 {
@@ -705,6 +705,15 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
       "pact_claims": [],
       "requirements": [
         "DOCS-04::kernel-without-demo-imports"
+      ]
+    },
+    {
+      "claim_descriptions": [],
+      "identity": "tests/test_demo_reference_pack.py::test_kernel_sources_have_no_dev_imports",
+      "line": 746,
+      "pact_claims": [],
+      "requirements": [
+        "DOCS-04::kernel-source-without-dev-imports"
       ]
     },
     {
@@ -3235,6 +3244,16 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
       "owner": "docs/TESTING.md#adapter-guard-runner-integration",
       "statement": "A refused urllib availability request swallowed by the adapter still makes the guarded runner fail, while nested execution restores enclosing counter and transport state."
     },
+    "DOCS-04::kernel-source-without-dev-imports": {
+      "component_scope": [
+        "kernel",
+        "crucible",
+        "operator-demo"
+      ],
+      "kind": "architecture",
+      "owner": "docs/TESTING.md#docs-04-kernel-source-import-boundary-static-ast",
+      "statement": "Tracked Kernel Python source import statements exclude path-derived development, Operator and demo routes; this is a static regression guard, not runtime enforcement or dynamic dependency analysis."
+    },
     "DOCS-04::kernel-without-demo-imports": {
       "component_scope": [
         "kernel",
@@ -3277,19 +3296,19 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
     "tests/crucible/test_build_inputs.py": "bffa90953cc72da6ad385319ce03a6696def0be2dde13a0761647b18074cd1a4",
     "tests/crucible/test_project_status.py": "5cb921e62ad437ada815cd541140be23d67fb3dab83203e4965d2a4466b8c250",
     "tests/crucible/test_proof_inventory.py": "71813a062b053fa1c8a5a34b094a5411bd2f8912975682283434c6932bb9ab72",
-    "tests/crucible/test_proof_support.py": "b3f4bdf9287a6ed2ae2ba8d1cdd6d1eedc756fadb287afd65c0582c7aae9f506",
+    "tests/crucible/test_proof_support.py": "6e7c94333338e52ca6d081f08d060cc6007316fc5a702ec9d4adf7535f9ac07f",
     "tests/crucible/test_run_coverage.py": "2f692f3b1a7acb08cb85e366b84850b2ceae55dbefb8256bfd2961c48371d86c",
     "tests/crucible/test_sync_baseline.py": "9e1dbb8e331acfdb0d51dfde453b5ecad4daeda5ddd5d9a1244e141beb0e2b18",
     "tests/integration/test_llm_guard.py": "c3568d63fae4acd075a569467ffbc4b4da0c5341d727577993ca6dd5cae08c4d",
-    "tests/proof_requirements.json": "fad9763ca6cf66f1369fced1993ebce40f9fe962b260cca081469ab6c7bb1cbc",
+    "tests/proof_requirements.json": "40e5c20c930b2f57fee644fa86b39918d34b9ada7b7725e504d948b41518c9be",
     "tests/test_action_plane.py": "f606bc1a70275f91e9c6da5a3cdc3a2c30fdddf5bab52b2c126f6e864cfe2aa2",
     "tests/test_adversarial_scenarios.py": "894955887badd150c245b34865b025ee0d278d32c51911ae75fdae6893afa741",
-    "tests/test_all.py": "de9fdec81624681d0b1c43951ac98801fc37f8e5e4b12d072b49849656759233",
+    "tests/test_all.py": "bf2deadbd59004e56164ca9e8685ca2f9079772124a5fc3d4a7a35f60dc10505",
     "tests/test_audit_pact_canon_export.py": "a554997a46911ff0994373c713a38423a3d454c6c71c38712241c92aca6acd46",
     "tests/test_audit_trace.py": "ecb6c578afb78c2ed680b2f9db545a7b425b728ca2988d357d1f7392787c7d0c",
     "tests/test_cli.py": "fe42c796ce150ca581b353f17a5ece22d333c0b55d7b9c0cb5d0c1a536cc9d90",
     "tests/test_core_runtime.py": "e08151e04e8394509c932110a035ba7fd8b36f42c24ebe291c225975a14750bc",
-    "tests/test_demo_reference_pack.py": "277ee43c5042378db7381b1ec083ac38ccdacfaf9fb6fd6301b0ced6d9281229",
+    "tests/test_demo_reference_pack.py": "337181fd5f67ca343e591fca3bf4697e5b512be9f49890134eeb38b1403a31fb",
     "tests/test_docs_tooling.py": "ec3820c5e138b006595b28c83ff0114ed9caf3982f2c564ba1230d47ca53cf30",
     "tests/test_governance_seats.py": "5fe7d0cbc76e17e060a24c0f1969af9040abd544d17055b75157380d1b0abe29",
     "tests/test_hubs_persistence.py": "083548a04975d488914523c7fcc009e32690b2480d8c53f20cbfb4d94622435a",
@@ -3884,13 +3903,13 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
     }
   ],
   "summary": {
-    "architecture_only_proofs": 1,
+    "architecture_only_proofs": 2,
     "mixed_proofs": 0,
-    "non_pact_tagged_registered_proofs": 2,
+    "non_pact_tagged_registered_proofs": 3,
     "pact_sections": 125,
     "pact_tagged_registered_proofs": 181,
     "pact_tags": 181,
-    "registered_functions": 183,
+    "registered_functions": 184,
     "standalone_methods": 130,
     "standalone_suites": 7
   }
