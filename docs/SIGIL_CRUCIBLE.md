@@ -27,9 +27,10 @@ translates the names without renaming code.
 
 ## Project context and map scope
 
-For the current checkpoint reconciliation, use the
-[DOCS-04 closure assessment](#docs-04-closure-assessment). Earlier maps and
-source bindings below retain their declared dates and scope.
+For the current closure decision, use the
+[DOCS-04 closure disposition](#docs-04-closure-disposition). The earlier
+[assessment](#docs-04-closure-assessment), maps and source bindings retain
+their declared dates and scope.
 
 This owner maps Sigil Crucible's development and proof responsibilities. The
 [architecture reconciliation route](PROJECT_CONTROL_SURFACE.md#named-architecture-map-reconciliation)
@@ -3135,3 +3136,62 @@ low finding is retained: preserving a repository root already present in
 sys.path is verified by the packet's observed child, but has no dedicated retained
 regression check. Add that check in a bounded follow-up; it does not block this
 checkpoint. Runtime boot-refusal remains a separate follow-on.
+
+
+## DOCS-04 Closure Disposition
+
+**2026-09-28; human-ratified disposition: CLOSED for the bounded separation mandate at `63482eaa`.**
+The implementation basis is local Roots checkpoint `63482ea`, with reviewed
+source and catalog unchanged since the independently passed static guard and
+import-path correction. The earlier assessment at `91e612f` required a retained
+static boundary guard and independent implementation review. Both now exist;
+its HOLD is historical, not a newly discovered runtime defect. No unresolved
+blocking finding remains within the selected DOCS-04 scope.
+
+The human ratified this bounded closure on 2026-09-28, retaining the listed
+follow-ups and limits. ROADMAP records closed/checkpointed. This disposition
+records that decision; it is not a new independent review.
+The accepted reviews concern their bound designs and implementations; they do
+not imply that the reviewer executed the recorded suites. This disposition adds
+no source, proof, catalog or generated-output changes and reuses the checkpoint's
+measured baseline rather than claiming a new implementation result.
+
+### Finite closure checklist
+
+| Mandate outcome | Satisfied basis | Closure limit |
+| --- | --- | --- |
+| Kernel dependency boundary is declared and regression-guarded | The [registered static architecture proof](../tests/test_demo_reference_pack.py#L746) checks tracked Kernel source imports using hardened selection, live alias derivation and real indexed controls. The retained no-demo module-walk proof remains distinct. Static guard and path restoration passed independent review and are checkpointed at `63482ea`. | Static source imports are guarded; arbitrary dynamic imports, swallowed runtime attempts and fresh bootstrap under the full refusal set are not established. The accepted minimum closure condition is static, not a new runtime hook. |
+| Crucible and fixture responsibilities are separated | S1 (`3be1f70`) separates reusable harness primitives from Kernel-dependent fixture adapters. S3a (`27b411a`) owns tools, registration/accounting and infrastructure proofs. S3b (`6b870fd`) completes the two-suite move into tests/crucible; no tracked Python remains under docs/. | A fixture facade may intentionally import Kernel services. Root run_coverage.py remains the named compatibility entrypoint. These are explicit edges, not omissions to repair before closure. |
+| Operator and demonstration interfaces are explicit | S2 (`0dc3970`) moves demo/reference material to rss_demo; the component map names operator dispatch, runtime calls and sample-data effects. | The combined operator entrypoint still deliberately imports demos. No operator-without-demo installation promise or new split was selected. |
+| Shared services and integration edges are justified | Cold verification stays a shared runtime/operator service. The adapter/guard integration proof at `91e612f` has its own requirement and discriminating controls, while the Kernel proof retains its Pact adapter contract. | Shared service use does not imply host isolation, whole-lifecycle atomicity or general enforcement completeness. The verifier's optional CLI import remains distinct from its verification path. |
+| Proof identities, counts and documentation ownership reconcile | The catalog and single canonical registry agree; requirement proofs are separated from Pact-tagged proofs and standalone methods. Historical bodies remain dated and preserved. ROADMAP, this owner, TESTING and existing runtime owners retain their separate jobs. | Counts are evidence with defined units, not architecture correctness by themselves. Old receipts are not rewritten into current results. |
+| Independent review and recoverable checkpoint exist | The supplied cross-family reviews passed the relevant designs, implementations and bounded corrections. Local checkpoint `63482ea` binds the final source, catalog and public evidence; landing hygiene passed without file changes. | Human closure was ratified on 2026-09-28. Checkpointing and task closure are not Main integration, push, release or independent re-execution. |
+
+The [checkpoint receipt](roadmap/ACCEPTANCE_HISTORY.md#2026-09-27-docs-04-static-source-boundary-local-checkpoint)
+and [execution owner](TESTING.md#static-guard-import-path-restoration-correction)
+hold the measured results. No arithmetic or generator update is needed for this
+closure decision. No requirement was retired to manufacture completion.
+
+### Retained follow-ups and exclusions
+
+| Item | Owner and next bounded action | Why it does not block this disposition |
+| --- | --- | --- |
+| Existing-root path invariant (remaining Low) | The static-guard proof in tests/test_demo_reference_pack.py; add a retained check that a pre-existing repository-root entry survives selection. The implementation owner above keeps the finding. | Behavior is already verified by the observed packet child; the missing retained regression check was explicitly nonblocking in independent review. It remains open, not silently waived as fixed. |
+| Runtime boot-refusal | A separate boundary-proof slice under this development/proof owner, using the preserved design and selected core-runtime host if authorized. Require an external file-backed fixture, observed verified COLD_FILE, attempt ledger and parent-checked child markers. | The accepted assessment selected the static guard as the minimum closure condition. No runtime defect was demonstrated, and expanding to a stronger guarantee is a separate choice. |
+| Verifier no-other-import wording | Kernel owner for src/rss/audit/verify.py; qualify the claim to the verification path because the optional registry CLI imports rss.audit.export. The finding is already recorded above. | A separate source-comment accuracy issue; no production edit or shared-service relocation is needed for this component boundary. |
+| General execution and cleanup hardening | BUILD-03 command/effect inventory and BUILD-02 temporary-file/recovery work. | Their broader failure, authority and recovery obligations were never accepted as this finite separation gate. |
+| Naming, lifecycle publication and historical anchors | Their existing documentation owners, under a later explicit slice; preserve the untracked lifecycle drafts and seven known historical anchor limitations. | These are disclosed documentation follow-ups, not missing component or proof migration. No new files or routes are absorbed here. |
+| Promotion and deployment claims | BUILD-05/06 and existing Kernel/security owners; SITE-01 keeps its current hold. | A local separation checkpoint does not satisfy promotion, release, authenticated ingress, isolation or seat-invariant work. |
+
+### Ratified decision
+
+DOCS-04 is closed for the selected Kernel/Crucible/Operator responsibility
+separation, physical tooling/proof moves, identity/accounting reconciliation and
+retained static import guard at `63482eaa`. Every limit and follow-up above is
+retained. The queue records closed/checkpointed and the
+[closure receipt](roadmap/ACCEPTANCE_HISTORY.md#2026-09-28-docs-04-bounded-separation-closure)
+records human disposition. The checkpoint baseline and historical evidence are
+unchanged. Runtime boot-refusal is not a retroactive prerequisite. The standing
+next workstream is BUILD-03, then BUILD-02; selecting its next bounded slice is
+distinct from implementing it. This closure authorizes no commit, push,
+promotion or new proof.

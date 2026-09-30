@@ -1661,3 +1661,34 @@ receipt text, untracked lifecycle documents and protected artifacts are preserve
 DOCS-04 remains open for explicit closure disposition. Runtime boot-refusal and
 the separately owned verifier wording correction are follow-ons. This checkpoint
 does not record Main integration, push, release or additional implementation.
+
+
+## 2026-09-28 DOCS-04 Bounded Separation Closure
+
+The human closed DOCS-04 at local Roots checkpoint `63482eaa` for the completed
+separation mandate, explicitly retaining the listed follow-ups and limits.
+The [ratified disposition](../SIGIL_CRUCIBLE.md#docs-04-closure-disposition)
+contains the finite checklist and named owners; ROADMAP records closed/checkpointed.
+
+Closure covers the named Kernel/Crucible/Operator responsibilities, harness and
+fixture separation, tooling/proof migrations, shared-service and integration
+contracts, proof identity/accounting reconciliation, documentation ownership,
+and retained static Kernel import guard. The previously accepted minimum guard
+condition and independent implementation review are satisfied at the checkpoint.
+This receipt records human disposition; it is not another implementation review
+or an independent re-execution of the retained proof records.
+
+The nonblocking existing-root regression-check finding remains open. Runtime
+boot-refusal remains a separate follow-on; the verifier wording correction keeps
+its Kernel owner. BUILD-02/03, naming/lifecycle publication, historical anchor
+limitations, deployment/security obligations and promotion work retain their
+existing scopes. No stronger dynamic-import, isolation, operator-without-demo,
+deployment-readiness or release guarantee is inferred from closure.
+
+No source, proof, catalog, generated baseline or earlier receipt changes in this
+disposition. The prior checkpoint holds the measured results. Validation of this
+documentation change is bound separately in the closure packet. BUILD-03, then
+BUILD-02, remain the standing next workstreams; new implementation requires its
+own bounded selection. Main, push, release and Git checkpoint operations are not
+authorized by this closure. Protected artifacts and untracked lifecycle drafts
+remain outside the public closure changes.
