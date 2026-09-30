@@ -1692,3 +1692,37 @@ BUILD-02, remain the standing next workstreams; new implementation requires its
 own bounded selection. Main, push, release and Git checkpoint operations are not
 authorized by this closure. Protected artifacts and untracked lifecycle drafts
 remain outside the public closure changes.
+
+
+## 2026-09-29 BUILD-03 F3 Exact-Argument Local Checkpoint
+
+Independent implementation review returned PASS with no findings. The human
+accepted the bounded slice and authorized this local Roots checkpoint.
+The reverse-map parser now requires exact long-option spellings. Three appended
+standalone methods pin help/refusal ordering and direct/module CLI behavior;
+existing methods, helpers, registry entries, F1 freshness diagnostics and F2
+publication behavior are preserved. See the [owned argument contract](../TESTING.md#build-03-reverse-map-exact-argument-contract).
+
+Builder evidence binds CPython 3.13.13 and twenty parser cases. The input suite
+passed all 63 methods without skips; status and inventory suites passed. The
+old-generator control gave twelve expected assertion failures, zero errors and
+zero skips. Thirty full-flag old/candidate comparisons preserved exit status,
+streams and destination bytes. Seven standalone classes declare 133 methods,
+separate from canonical acceptance. The measured baseline remains
+184 functions / 3073 assertions / 0 failures, 92.7% statement coverage and
+25 tracked Kernel modules. Other standalone suites and pytest were not separately
+rerun for this slice. The independent reviewer reproduced the stdlib parser
+reconstruction and inspected hash-bound project execution records.
+
+Landing changes only queue/disposition wording and this receipt; reviewed source,
+catalog and generated outputs are retained. Public hygiene is checked after
+those bookkeeping changes and bound in the local checkpoint evidence. The
+previously ratified DOCS-04 closure is recorded in a separate preceding commit;
+its checklist, limitations and historical receipt are unchanged.
+
+BUILD-03 remains open. The next proposed design addresses the public-hygiene,
+baseline and coverage child chain: invocation effects, interruption, resource
+and output ownership, failure propagation and recovery. Abbreviation in four
+other parsers remains a separately disclosed divergence. BUILD-02 keeps its
+cleanup/recovery ownership. No new execution controls, Main integration, push,
+release or whole-task acceptance are conferred by this checkpoint.

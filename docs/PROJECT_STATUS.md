@@ -18,7 +18,7 @@ canonical proof and alignment surfaces rather than replacing them.
 | Non-Pact requirement-tagged registered proofs | 3 |
 | Mixed Pact/non-Pact registered proofs | 0 |
 | Architecture-only registered proofs | 2 |
-| Standalone suites / methods | 7 / 130 |
+| Standalone suites / methods | 7 / 133 |
 | Tracked source modules | 25 |
 
 Proof categories overlap: mixed proofs occur in both tagged categories.

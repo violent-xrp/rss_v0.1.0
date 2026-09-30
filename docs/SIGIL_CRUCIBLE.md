@@ -3195,3 +3195,150 @@ unchanged. Runtime boot-refusal is not a retroactive prerequisite. The standing
 next workstream is BUILD-03, then BUILD-02; selecting its next bounded slice is
 distinct from implementing it. This closure authorizes no commit, push,
 promotion or new proof.
+
+
+## BUILD-03 Reverse-map Argument Contract Design
+
+**Design dated 2026-09-28, independently accepted; the human authorized the
+2026-09-29 implementation recorded below. This dated design is not an execution
+result or implementation acceptance.**
+After the bounded DOCS-04 closure, the recommended next BUILD-03 slice is F3:
+make the reverse-map generator's accepted long options exact, and retain proofs
+of help/error ordering before its build and output paths. This is a deliberate
+CLI compatibility decision, not a claim that argparse's present abbreviation
+behavior is a runtime defect. The broader execution-boundary design and BUILD-02
+remain separately owned; a parser correction does not establish confinement.
+
+### Live basis and proposed behavior
+
+At `63482eaa`, tools/crucible/build_pact_code_map.py::main creates an argparse
+parser with default long-option abbreviation enabled. Parsing already occurs
+before root selection, build(), check reads and publication. configure_utf8_output
+runs before parsing; module imports and their path setup also occur earlier.
+Thus help is not promised to have no process effects, only to avoid repository
+build/selection and output publication. The claim-matrix generator already uses
+allow_abbrev=False; adopting that setting here aligns the two declared command
+interfaces without changing output generation or shared parser machinery.
+
+| Invocation class | Proposed contract |
+| --- | --- |
+| No arguments | Existing atomic default publication and success reporting, unchanged |
+| Exact --stdout | Existing stdout-only generation, unchanged |
+| Exact --check | Existing missing/stale/current or operational result, unchanged |
+| Exact --stdout plus --check, either order | stdout retains precedence; no destination write or check read |
+| -h or --help | Parser SystemExit(0), help on stdout, empty stderr; no build/selection/publication |
+| Abbreviated long flags, including --std, --che and --he | Parser SystemExit(2), empty stdout, argument diagnostic on stderr; no build/selection/publication |
+| Unknown, positional, bare -- or explicit value for a boolean flag | Existing parser rejection with SystemExit(2), tested before build/selection/publication |
+| Help mixed with other arguments | Preserve argparse's existing order-sensitive behavior: --unknown --help may exit with help; --stdout=value --help fails before help; --help --stdout=value exits with help. This slice does not add a stricter pre-parser. |
+
+Parser SystemExit is distinct from main returning an operational result. No
+exit-code redesign is selected. In particular, preserve the complete missing
+and stale diagnostic strings and empty stdout expected by the F1 status caller.
+Keep the F2 publication helper byte-identical: encoding/newlines, fsync, mode
+copy, replace commit point, primary-error precedence and cleanup notes are not
+part of this change. Stream-reporting failure remains outside scope.
+
+### Footprint, identities and accounting
+
+| Path / subject | Intended change and boundary |
+| --- | --- |
+| tools/crucible/build_pact_code_map.py::main | Set allow_abbrev=False on its existing ArgumentParser; no other definition or dispatch ordering changes |
+| tests/crucible/test_build_inputs.py::BuildInputTests | Append the three methods below before the module guard; keep the existing sixty methods and all helpers AST-identical with their definition lines unchanged |
+| tests/proof_requirements.json | Add those three method names to the existing BuildInputTests standalone entry only; preserve its requirement edges, all registered entries and other suite entries |
+| docs/TESTING.md | Update the maintained reverse CLI/effect row and append measured execution/compatibility evidence; retain historical command spelling and numbers |
+| docs/SIGIL_CRUCIBLE.md | Record method identities, effects, source bindings and disposition here; revalidate any source-line targets affected by insertion |
+| ROADMAP.md / private handoff | Update BUILD-03's bounded selection and evidence state, preserving DOCS-04 closure and queue order |
+| Generated surfaces | Refresh claim matrix through its owner after source/catalog reconciliation; run sync and Status checks and publish only owner-reported changes, recording each write |
+
+Planned method identities (not yet present):
+
+- BuildInputTests.test_reverse_help_exits_before_build
+- BuildInputTests.test_reverse_invalid_arguments_refuse_before_build
+- BuildInputTests.test_reverse_cli_argument_routes_preserve_outputs
+
+These are standalone Crucible infrastructure proofs, not canonical registered
+proofs and not new Pact claims. Projection: BuildInputTests grows sixty to
+sixty-three methods; seven standalone classes grow from 130 to 133 methods.
+The single registry stays 184 with unchanged order and tags; canonical assertion
+and coverage values must be measured, not forced. Do not edit the numeric pins
+in test_proof_support.py, whose registry-size contract does not change.
+
+### Discriminating proof plan
+
+| Proof | Required observation |
+| --- | --- |
+| Help control | -h and --help, with owned present and absent repository roots, exit through the parser before any build/selection/check-read/publication. Assert flag names, streams and exit; do not pin terminal wrapping or whole generated help text. Existing source should pass this control. |
+| Refusal matrix | Exact refusal cases include --std, --che, --he, --unknown, a positional token, --stdout=value, --check=value and bare --. Also pin the three mixed-help examples above. Record calls to build/selection and publication and assert none on help/refusal. Keep output sentinel bytes and directory membership unchanged. |
+| Existing-source discriminator | Run the new methods against a retained old generator in an owned copy. Abbreviation cases must fail for accepting a forbidden spelling or reaching build, not for a missing import or fixture setup error. A controlled build return can safely expose the old path; do not let a generic tripwire exception count as sufficient negative evidence. Help, exact-mode and already-invalid controls should still pass. |
+| Real CLI routes | Copy the required generator/helper files into an owned external fixture using existing harness patterns. In a non-Git fixture without source families, direct help must still succeed and invalid arguments must still return 2, proving parsing precedes input discovery. Test direct invocation from unrelated CWD and the package route from the owned root. No live repository generator invocation for negative controls. |
+| Full-name controls | Reuse the real indexed fixture for default success, exact --stdout, exact --check and the combined flags in both orders; compare output bytes/streams with the retained old generator and preserve existing F1/F2 checks. Default output may be published only inside the owned fixture. |
+| Integration | Run the complete input suite and unchanged status suite; reconcile inventory/catalog, refresh matrix, then sync/status/reverse checks and final public hygiene. Configure the selected-shell method explicitly or report any skip rather than claiming a zero-skip run. |
+
+Future Build evidence must identify commands, interpreter/environment, fixture
+root and cleanup, source hashes before/after and actual results. Ordinary imports
+must not load the Kernel; retain the harness's existing refusal pattern. Separate
+new discriminating failures from preservation controls and setup failures. The
+parser-analysis evidence reconstructs argparse in a standard-library process;
+that reconstruction executes neither the generator nor any project proof.
+Documentation hygiene is recorded separately against the unchanged implementation;
+it does not demonstrate the proposed argument behavior.
+
+### Compatibility decision and remaining gates
+
+Recommended policy: callers must spell documented long flags in full; users of
+undocumented abbreviations must update their commands. Keep both exact flags,
+their combination and normal help/error ordering compatible. Do not change F1/F2,
+proof subject ownership, Kernel behavior, resolver inputs, historical receipts,
+host permissions, resource limits or unrelated command interfaces.
+
+Before Build, independent design review should check the bounded compatibility
+choice, catalog footprint, control discrimination and parser-versus-build effect
+boundary. Implementation requires human authorization after that review;
+neither this proposal nor a review alone closes BUILD-03. The adjacent unresolved
+work is a separately bounded execution workflow covering effects, interruption,
+output/resource ownership and recovery, followed by the already ordered BUILD-02
+work. Previously reviewed resolver/input and output-preservation slices are not
+reopened just because their older design sections still use pending language.
+
+
+### Reverse-map F3 implementation and review obligations
+
+The accepted design is implemented by setting allow_abbrev=False on the existing
+reverse-map ArgumentParser. Every other generator statement and definition,
+including F1 diagnostic literals and the F2 publisher, is unchanged. The three
+appended methods retain existing line anchors and the standalone catalog grows
+only by their entries. The canonical registry and proof-support pins are unchanged.
+
+The review obligations are explicit: parser evidence binds the acceptance
+executable and full version and is re-derived on that interpreter; the four
+unmodified parsers (Project Status, resolver, baseline sync and root coverage)
+remain a documented divergence; refusal assertions use semantic substrings as
+the claim-matrix precedent does. Only abbreviation policy is aligned, not the
+sets of accepted flags. The execution owner records results, effects and limits:
+[reverse-map argument contract](TESTING.md#build-03-reverse-map-exact-argument-contract).
+
+All following identities retain the BUILD-03 documentary prefix, test role and
+Crucible component. They require execution authority for owned external fixtures,
+Git and child processes where noted. Assertions enforce the listed boundaries;
+neither mock barriers nor TEMP placement establish host sandboxing.
+
+| Identity | Proof subject | Effects and observed enforcement |
+| --- | --- | --- |
+| [BuildInputTests.test_reverse_help_exits_before_build](../tests/crucible/test_build_inputs.py#L1894) | Help exits before build/selection/read/publication | Owned fixture setup/cleanup, captured streams and patched call recorders; no build-boundary calls permitted |
+| [BuildInputTests.test_reverse_invalid_arguments_refuse_before_build](../tests/crucible/test_build_inputs.py#L1921) | Exact spellings and interpreter-bound help/error precedence | Owned fixture files, streams and in-process patches; safe build return exposes old abbreviation acceptance without relying on a setup exception |
+| [BuildInputTests.test_reverse_cli_argument_routes_preserve_outputs](../tests/crucible/test_build_inputs.py#L1973) | Direct/module parsing in a non-Git fixture and exact-mode behavior in an indexed fixture | Owned Git membership, child processes and default publication inside TEMP; code/streams, sentinel bytes and directory membership asserted |
+
+Current F3 source bindings (2026-09-29; earlier dated tables retain their original binding):
+
+| Path | SHA-256 |
+| --- | --- |
+| `tools/crucible/build_pact_code_map.py` | `a673ed77667fee7cb2c0da6fb0d70a912d3f1182ee8154681046fe4948a66bbb` |
+| `tests/crucible/test_build_inputs.py` | `44b66061da0b2fdbe336620efcf1fc0d54771da65e4525dc46a51155ba832db6` |
+| `tests/proof_requirements.json` | `b95d0f7d66818eec70bd780fa0b35e2e1b2b1f9da1c49a86b8196e4806ee90aa` |
+
+Independent implementation review returned PASS with no findings; the human
+accepted the bounded F3 slice and authorized its local checkpoint. The
+[checkpoint receipt](roadmap/ACCEPTANCE_HISTORY.md#2026-09-29-build-03-f3-exact-argument-local-checkpoint)
+records scope, evidence and exclusions. BUILD-03 stays open for its remaining
+execution contract; DOCS-04 remains closed. No Main integration, push, release
+or broader execution-boundary acceptance is implied.

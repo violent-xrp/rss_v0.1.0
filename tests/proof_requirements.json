@@ -1775,7 +1775,10 @@
         "test_reverse_unlink_failure_keeps_primary_error_and_names_retained_temp",
         "test_reverse_close_failure_does_not_mask_partial_write_error",
         "test_reverse_raw_fd_close_failure_does_not_mask_fdopen_error",
-        "test_reverse_publication_uses_closed_sibling_then_stops_cleanup"
+        "test_reverse_publication_uses_closed_sibling_then_stops_cleanup",
+        "test_reverse_help_exits_before_build",
+        "test_reverse_invalid_arguments_refuse_before_build",
+        "test_reverse_cli_argument_routes_preserve_outputs"
       ],
       "requirements": [
         "BUILD-03::input-and-output-contracts"

@@ -1891,5 +1891,160 @@ class BuildInputTests(unittest.TestCase):
                                  self.sentinels[self.root / "docs/claim_matrix.md"])
 
 
+    def test_reverse_help_exits_before_build(self):
+        with self.fixture():
+            members = set(self.root.rglob("*"))
+            for root in (self.root, self.parent / "absent checkout"):
+                for flag in ("-h", "--help"):
+                    out, err = StringIO(), StringIO()
+                    with self.subTest(root=root, flag=flag), \
+                            patch.object(reverse, "__file__", str(root / "tools/crucible/build_pact_code_map.py")), \
+                            patch.object(sys, "argv", ["build_pact_code_map.py"]), \
+                            patch.object(reverse, "build") as builder, \
+                            patch.object(reverse, "tracked_inputs") as selector, \
+                            patch.object(reverse, "_publish_text") as publisher, \
+                            patch.object(Path, "read_text") as reader, \
+                            redirect_stdout(out), redirect_stderr(err):
+                        with self.assertRaises(SystemExit) as stopped:
+                            reverse.main([flag])
+                        self.assertEqual(stopped.exception.code, 0)
+                        self.assertEqual(err.getvalue(), "")
+                        self.assertIn("usage:", out.getvalue())
+                        for name in ("--stdout", "--check", "--help"):
+                            self.assertIn(name, out.getvalue())
+                        for boundary in (builder, selector, publisher, reader):
+                            boundary.assert_not_called()
+                    self.preserved_outputs()
+                    self.assertEqual(set(self.root.rglob("*")), members)
+                    self.assertFalse((self.parent / "absent checkout").exists())
+
+    def test_reverse_invalid_arguments_refuse_before_build(self):
+        # Like the claim CLI, match the semantic diagnostic fragment, not the
+        # interpreter's whole message or line wrapping. Flag sets remain distinct.
+        cases = (
+            (("--std",), 2, "unrecognized arguments: --std"),
+            (("--che",), 2, "unrecognized arguments: --che"),
+            (("--he",), 2, "unrecognized arguments: --he"),
+            (("--unknown",), 2, "unrecognized arguments: --unknown"),
+            (("tailtoken",), 2, "unrecognized arguments: tailtoken"),
+            (("--stdout=value",), 2, "argument --stdout: ignored explicit argument"),
+            (("--check=value",), 2, "argument --check: ignored explicit argument"),
+            (("--",), 2, "unrecognized arguments: --"),
+            (("--stdout", "--unknown"), 2, "unrecognized arguments: --unknown"),
+            (("--", "--check"), 2, "unrecognized arguments: -- --check"),
+            (("--unknown", "--help"), 0, "--stdout"),
+            (("--stdout=value", "--help"), 2, "argument --stdout: ignored explicit argument"),
+            (("--help", "--stdout=value"), 0, "--check"),
+        )
+        with self.fixture():
+            members = set(self.root.rglob("*"))
+            for root in (self.root, self.parent / "absent checkout"):
+                for args, expected, fragment in cases:
+                    out, err = StringIO(), StringIO()
+                    # A safe recorded build return makes old abbreviation
+                    # acceptance observable without confusing it with setup.
+                    with self.subTest(root=root, args=args), \
+                            patch.object(reverse, "__file__", str(root / "tools/crucible/build_pact_code_map.py")), \
+                            patch.object(sys, "argv", ["build_pact_code_map.py"]), \
+                            patch.object(reverse, "build", return_value="owned parser control\n") as builder, \
+                            patch.object(reverse, "tracked_inputs") as selector, \
+                            patch.object(reverse, "_publish_text") as publisher, \
+                            patch.object(Path, "read_text", return_value="owned parser control\n") as reader, \
+                            redirect_stdout(out), redirect_stderr(err):
+                        try:
+                            observed = ("return", reverse.main(list(args)))
+                        except SystemExit as stopped:
+                            observed = ("parser-exit", stopped.code)
+                        self.assertEqual(observed, ("parser-exit", expected),
+                                         f"args={args!r}; build_calls={builder.call_count}")
+                        if expected == 2:
+                            self.assertEqual(out.getvalue(), "")
+                            self.assertIn("usage:", err.getvalue())
+                            self.assertIn(fragment, err.getvalue())
+                        else:
+                            self.assertEqual(err.getvalue(), "")
+                            self.assertIn(fragment, out.getvalue())
+                        for boundary in (builder, selector, publisher, reader):
+                            boundary.assert_not_called()
+                    self.preserved_outputs()
+                    self.assertEqual(set(self.root.rglob("*")), members)
+                    self.assertFalse((self.parent / "absent checkout").exists())
+
+    def test_reverse_cli_argument_routes_preserve_outputs(self):
+        source = Path(__file__).resolve().parents[2] / "tools/crucible"
+        # A real child without Git or source families must still parse first.
+        for indexed in (False, True):
+            with self.subTest(indexed=indexed), self.fixture(initialize_git=indexed):
+                _ensure_crucible_pkg(self.root)
+                for name in ("build_pact_code_map.py", "build_input_scope.py"):
+                    target = self.root / "tools/crucible" / name
+                    target.write_bytes((source / name).read_bytes())
+                    if indexed:
+                        self.git("add", "--", target.relative_to(self.root).as_posix())
+                if not indexed:
+                    for name in ("tests/test_owned.py", "src/rss/owned.py", "pact/pact_section1.md"):
+                        (self.root / name).unlink()
+                env = dict(self.git_env, PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8")
+                env.pop("PYTHONPATH", None)
+                routes = (
+                    ([sys.executable, "-S", "-B", str(self.root / "tools/crucible/build_pact_code_map.py")], self.parent),
+                    ([sys.executable, "-S", "-B", "-m", "tools.crucible.build_pact_code_map"], self.root),
+                )
+                target = self.root / "docs/pact_code_map.md"
+                members = set(self.root.rglob("*"))
+                if not indexed:
+                    cases = (
+                        (("-h",), 0, "--check"), (("--help",), 0, "--stdout"),
+                        (("--std",), 2, "unrecognized arguments: --std"),
+                        (("--che",), 2, "unrecognized arguments: --che"),
+                        (("--he",), 2, "unrecognized arguments: --he"),
+                        (("--unknown",), 2, "unrecognized arguments: --unknown"),
+                        (("--",), 2, "unrecognized arguments: --"),
+                        (("--unknown", "--help"), 0, "--stdout"),
+                        (("--stdout=value", "--help"), 2, "argument --stdout: ignored explicit argument"),
+                        (("--help", "--stdout=value"), 0, "--check"),
+                    )
+                    for command, cwd in routes:
+                        for args, expected, fragment in cases:
+                            with self.subTest(route=command[-1], args=args):
+                                result = subprocess.run([*command, *args], cwd=cwd, env=env, capture_output=True)
+                                self.assertEqual(result.returncode, expected,
+                                                 result.stderr.decode("utf-8", errors="replace"))
+                                self.assertEqual(result.stderr if expected == 0 else result.stdout, b"")
+                                self.assertIn(fragment, (result.stdout if expected == 0 else result.stderr).decode("utf-8"))
+                                self.preserved_outputs()
+                                self.assertEqual(set(self.root.rglob("*")), members)
+                    continue
+                outputs = []
+                for command, cwd in routes:
+                    target.write_bytes(self.sentinels[target])
+                    emitted = subprocess.run([*command, "--stdout"], cwd=cwd, env=env, capture_output=True)
+                    self.assertEqual((emitted.returncode, emitted.stderr), (0, b""))
+                    self.assertIn(b"# RSS Reverse Pact-Code Map", emitted.stdout)
+                    outputs.append(emitted.stdout)
+                    self.preserved_outputs()
+                    for args in (("--stdout", "--check"), ("--check", "--stdout")):
+                        result = subprocess.run([*command, *args], cwd=cwd, env=env, capture_output=True)
+                        self.assertEqual((result.returncode, result.stdout, result.stderr), (0, emitted.stdout, b""))
+                        self.preserved_outputs()
+                    stale = subprocess.run([*command, "--check"], cwd=cwd, env=env, capture_output=True)
+                    self.assertEqual((stale.returncode, stale.stdout), (1, b""))
+                    self.assertEqual(stale.stderr.decode("utf-8").splitlines(), [
+                        "build_pact_code_map: docs/pact_code_map.md is stale; run python tools/crucible/build_pact_code_map.py"])
+                    self.preserved_outputs()
+                    published = subprocess.run(command, cwd=cwd, env=env, capture_output=True)
+                    self.assertEqual((published.returncode, published.stderr), (0, b""))
+                    self.assertIn(b"[pact-code-map] wrote ", published.stdout)
+                    # print(markdown) adds exactly one platform newline beyond
+                    # the same text writer used for the published document.
+                    self.assertEqual(target.read_bytes() + os.linesep.encode(), emitted.stdout)
+                    current = subprocess.run([*command, "--check"], cwd=cwd, env=env, capture_output=True)
+                    self.assertEqual((current.returncode, current.stderr), (0, b""))
+                    self.assertEqual(current.stdout.decode("utf-8").splitlines(), ["[pact-code-map] docs/pact_code_map.md is current"])
+                    self.assertEqual((self.root / "docs/claim_matrix.md").read_bytes(), self.sentinels[self.root / "docs/claim_matrix.md"])
+                    self.assertEqual(set(self.root.rglob("*")), members)
+                self.assertEqual(outputs[0], outputs[1])
+
+
 if __name__ == "__main__":
     unittest.main()

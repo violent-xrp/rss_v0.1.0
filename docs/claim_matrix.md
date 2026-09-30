@@ -1,6 +1,6 @@
 # RSS Claim Traceability Matrix
 
-_Auto-generated from the canonical proof registry and reviewed requirements on 2026-09-28 04:27 UTC_
+_Auto-generated from the canonical proof registry and reviewed requirements on 2026-09-29 15:47 UTC_
 
 This document maps Pact sections to the test functions that prove them. Each entry cites a `# CLAIM:` tag in the test source. Regenerate with `python tools/crucible/build_claim_matrix.py`.
 
@@ -693,7 +693,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
 
 **Protocol:** reconcile each registered proof with the reviewed requirement catalog. Use an actual `# CLAIM:` tag for a Pact clause, or `# REQUIREMENT:` for an owned non-Pact requirement. Neither counts nor metadata prove semantic fidelity.
 
-**Proof inventory:** 184 registered functions; 2 architecture-only; 0 mixed; 7 standalone suites / 130 standalone methods.
+**Proof inventory:** 184 registered functions; 2 architecture-only; 0 mixed; 7 standalone suites / 133 standalone methods.
 
 <!-- BEGIN PROOF INVENTORY: 1 -->
 {
@@ -3293,14 +3293,14 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
     "pact/pact_section5_tenant_containers.md": "6b37ee6e13ea05d0a300fe7803d5acaf6e4d45398b794ddac8d60f2a064f6903",
     "pact/pact_section6_persistence_&_audit.md": "7f4fbc6773468c44be67813d34b7a4d732673f344dc5fcfcb66f69109cef30fa",
     "pact/pact_section7_amendment_evolution.md": "9b702611340a4e7363de8989ab2d4b13e0597dcd669255006bd2d2053ff542fd",
-    "tests/crucible/test_build_inputs.py": "bffa90953cc72da6ad385319ce03a6696def0be2dde13a0761647b18074cd1a4",
+    "tests/crucible/test_build_inputs.py": "44b66061da0b2fdbe336620efcf1fc0d54771da65e4525dc46a51155ba832db6",
     "tests/crucible/test_project_status.py": "5cb921e62ad437ada815cd541140be23d67fb3dab83203e4965d2a4466b8c250",
     "tests/crucible/test_proof_inventory.py": "71813a062b053fa1c8a5a34b094a5411bd2f8912975682283434c6932bb9ab72",
     "tests/crucible/test_proof_support.py": "6e7c94333338e52ca6d081f08d060cc6007316fc5a702ec9d4adf7535f9ac07f",
     "tests/crucible/test_run_coverage.py": "2f692f3b1a7acb08cb85e366b84850b2ceae55dbefb8256bfd2961c48371d86c",
     "tests/crucible/test_sync_baseline.py": "9e1dbb8e331acfdb0d51dfde453b5ecad4daeda5ddd5d9a1244e141beb0e2b18",
     "tests/integration/test_llm_guard.py": "c3568d63fae4acd075a569467ffbc4b4da0c5341d727577993ca6dd5cae08c4d",
-    "tests/proof_requirements.json": "40e5c20c930b2f57fee644fa86b39918d34b9ada7b7725e504d948b41518c9be",
+    "tests/proof_requirements.json": "b95d0f7d66818eec70bd780fa0b35e2e1b2b1f9da1c49a86b8196e4806ee90aa",
     "tests/test_action_plane.py": "f606bc1a70275f91e9c6da5a3cdc3a2c30fdddf5bab52b2c126f6e864cfe2aa2",
     "tests/test_adversarial_scenarios.py": "894955887badd150c245b34865b025ee0d278d32c51911ae75fdae6893afa741",
     "tests/test_all.py": "bf2deadbd59004e56164ca9e8685ca2f9079772124a5fc3d4a7a35f60dc10505",
@@ -3559,6 +3559,18 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
         {
           "line": 1834,
           "name": "test_reverse_publication_uses_closed_sibling_then_stops_cleanup"
+        },
+        {
+          "line": 1894,
+          "name": "test_reverse_help_exits_before_build"
+        },
+        {
+          "line": 1921,
+          "name": "test_reverse_invalid_arguments_refuse_before_build"
+        },
+        {
+          "line": 1973,
+          "name": "test_reverse_cli_argument_routes_preserve_outputs"
         }
       ],
       "requirements": [
@@ -3910,7 +3922,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
     "pact_tagged_registered_proofs": 181,
     "pact_tags": 181,
     "registered_functions": 184,
-    "standalone_methods": 130,
+    "standalone_methods": 133,
     "standalone_suites": 7
   }
 }

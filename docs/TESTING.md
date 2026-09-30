@@ -1242,7 +1242,7 @@ destination. A `--json` flag is not uniformly a file-output option.
 | Entrypoint | Invocation and modes | Effects, outputs and exit/cleanup limits |
 | --- | --- | --- |
 | `tools/crucible/build_claim_matrix.py` | `python -B tools/crucible/build_claim_matrix.py`; `--stdout`; `--floor-only`; `-h/--help` | Strict parser precedes generator work: help 0, usage 2; imports/stream setup still occur. Valid modes reconcile the indexed canonical registry, reviewed requirement catalog, actual comment metadata, owner/Pact edges and standalone identities. Default writes human Pact mapping plus the versioned machine inventory to docs/claim_matrix.md. Floor-only precedes stdout; both avoid that write. Input/accounting/floor failure 1; success 0. No proof execution, semantic-fidelity guarantee or confinement. |
-| `tools/crucible/build_pact_code_map.py` | `python -B tools/crucible/build_pact_code_map.py`; `--check`; `--stdout` | Git index selects source/Pact data; live reads and UTF-8 streams. Default publishes `docs/pact_code_map.md` through a sibling temp, flush/fsync, close, existing permission-bit copy and replacement. Check compares only; stdout precedes check. Current 0; handled input/output I/O or missing/stale check 1, with freshness strings unchanged. Cleanup may leave a reported temp; post-publication print failures do not roll back. Git children, no proof children; no output confinement or crash-durability claim. See [F2 contract](#build-03-reverse-map-output-preservation). Lower-level parsers retain their fixture-only API. |
+| `tools/crucible/build_pact_code_map.py` | `python -B tools/crucible/build_pact_code_map.py`; exact `--check`; exact `--stdout`; `-h`/`--help` | Abbreviated long flags are refused. Help exits 0; argument errors exit 2 before build/selection/publication; ordinary argparse help ordering is retained. UTF-8 stream configuration precedes parsing. Git index selects source/Pact data; live reads and UTF-8 streams. Default publishes `docs/pact_code_map.md` through a sibling temp, flush/fsync, close, existing permission-bit copy and replacement. Check compares only; stdout precedes check. Current 0; handled input/output I/O or missing/stale check 1, with freshness strings unchanged. Cleanup may leave a reported temp; post-publication print failures do not roll back. Git children, no proof children; no output confinement or crash-durability claim. See [argument contract](#build-03-reverse-map-exact-argument-contract) and [F2 contract](#build-03-reverse-map-output-preservation). Lower-level parsers retain their fixture-only API. |
 | `tools/crucible/build_project_status.py` | `python -B tools/crucible/build_project_status.py`; `--check`; `--stdout`; internal `--assume-gates-passed` | Default runs baseline/map children and writes docs/PROJECT_STATUS.md; check/stdout suppress that write, not children. Both normal and assumed-green documentation routes validate machine accounting against current source bindings and registered-count agreement; missing, stale, malformed or explicitly failed accounting refuses before rendering/write with caught exit 2. Assumed-green remains an internal post-gate shortcut, not fresh execution. Other child failures can render RED/YELLOW. Reverse freshness classification and magnitude wording are unchanged; see the [caller contract](#build-03-reverse-map-status-classification). Own freshness failure 1; no Git-cleanliness guarantee. |
 | `tools/crucible/check_contact_surface.py` | `python -B tools/crucible/check_contact_surface.py` | Read-only Git enumeration and tracked-content checks; console output. Pass 0, findings 1; no proof children or intended file writes. |
 | `tools/crucible/check_public_hygiene.py` | `python -B tools/crucible/check_public_hygiene.py` | Runs baseline `--check --require-clean`, contact, claim floor, map check, assumed-green status check and resolver check, then name/callsign scans. Acceptance/coverage children create fixtures and owned coverage data. All steps run despite earlier failures; final aggregate 0/1. Own scans use the shared index selector and report input refusal. This wrapper is not read-only or a sandbox. |
@@ -2137,3 +2137,79 @@ Correction execution (live working sources, 2026-09-27):
 The remaining standalone suites retain the reviewed implementation's execution
 records; their unchanged sources and the seven-suite/130-method inventory are
 not a claim that every standalone suite was rerun for this correction.
+
+
+### BUILD-03 Reverse-map Exact Argument Contract
+
+Implemented 2026-09-29; scoped implementation review is pending. The reverse-map
+CLI accepts complete --stdout and --check spellings, with -h/--help. Abbreviated
+long flags such as --std, --che and --he are refused with parser exit 2 before
+build, input selection, check reads or publication. Help exits 0 on stdout;
+invalid-argument diagnostics go to stderr with empty stdout. configure_utf8_output
+and module setup precede parsing, so help is not described as effect-free.
+
+Only abbreviation policy aligns with the claim matrix; the flag sets differ:
+the claim matrix rejects --check, while the reverse map accepts it. Tests mirror
+the existing claim-CLI precedent by checking semantic diagnostic substrings,
+not the full version-sensitive text or help wrapping. Mixed help follows the
+acceptance interpreter's argparse behavior: --unknown --help exits 0,
+--stdout=value --help exits 2, and --help --stdout=value exits 0. Bare -- is
+also a refusal on the bound interpreter. These are measured interpreter-specific
+expectations, not a promise across untested Python versions.
+
+The acceptance executable and complete sys.version are recorded in the packet
+and per-run records. This Build independently re-derived all twenty parser
+cases on CPython 3.13.13 before validation rather than inheriting the design
+reconstruction or the reviewer's different interpreter. Exact modes preserve
+their old behavior, including stdout precedence in either combined-flag order,
+missing/stale freshness messages and the F2 publication helper.
+
+Deliberately deferred divergence: build_project_status.py, resolve_pact_sections.py,
+sync_baseline.py and run_coverage.py retain default long-option abbreviation.
+This slice changes no parser policy for those commands and claims no global
+CLI consistency or host confinement.
+
+Three appended BuildInputTests methods cover help, argument refusal and real CLI
+routes. The existing methods/helpers and their line anchors remain unchanged.
+The standalone catalog adds those methods without changing its prior ordering,
+requirement edges or registered entries. Inventory now declares 63 input methods
+and 133 methods across seven standalone classes. They are not added to canonical
+acceptance totals; proof-support registry-count pins remain unchanged.
+
+The candidate's three new methods passed. Against only the retained old generator,
+the same methods produced twelve expected failures across the refusal and CLI
+methods, zero errors and no skips; the help method passed. Six in-process failures
+show four build returns and two help exits where parser refusal was required.
+Six child-route failures show four input-discovery returns after accepting a
+prefix and two help exits. Those non-Git fixtures are deliberately missing source
+families: reaching discovery demonstrates failed parser ordering, not a fixture
+setup error. The positive candidate refuses them before that boundary.
+
+A separate owned indexed fixture compares thirty full-spelling cases across
+direct/module routes and absent/stale/current output states. Old and candidate
+process codes, stdout, stderr and destination bytes are identical in every case;
+fixture cleanup is verified. The input suite also protects the other generated
+sentinel and directory membership. No negative-control write targets Roots.
+
+The first full input-suite pass ran 63 methods without skips, including the
+explicitly selected PowerShell method. Status and inventory suites also passed.
+Final runs and owner-generated accounting/publication are recorded separately
+below, bound to the final source/catalog. The initial catalog serialization had
+sorted the existing method list; its order was restored before final validation.
+No existing method or requirement was removed to obtain a passing result.
+
+Final validation used the final source and catalog bytes: 63 input methods and
+14 inventory methods passed without errors or skips. The status suite's 16
+methods also passed against the unchanged status implementation. The intentional
+old-generator retry retained twelve failures, zero errors and zero skips.
+Canonical acceptance measured **184 functions / 3073 assertions / 0 failures**,
+with **92.7%** statement coverage and **25** tracked Kernel source modules.
+The synchronizer rebuilt the matrix and found no baseline-document changes or
+orphans. Other standalone suites were not separately rerun in this slice; their
+methods remain declared in the catalog, not added to these execution totals.
+
+The reverse map checked current without publication. Project Status first
+reported stale accounting, then its ordinary generator republished the page.
+The final public hygiene gate checks that generated page and the final authored
+bytes together; per-run snapshots distinguish expected staleness from refusal
+controls and retain the publication footprint.

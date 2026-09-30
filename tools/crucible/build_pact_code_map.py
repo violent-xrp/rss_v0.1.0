@@ -293,7 +293,7 @@ def _publish_text(out_path: Path, markdown: str) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     configure_utf8_output()
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--stdout", action="store_true", help="Print the generated map.")
     parser.add_argument("--check", action="store_true", help="Fail if docs/pact_code_map.md is stale.")
     args = parser.parse_args(argv)
