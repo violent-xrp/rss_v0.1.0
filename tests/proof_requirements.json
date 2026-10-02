@@ -79,6 +79,14 @@
       ],
       "owner": "docs/TESTING.md#docs-04-kernel-source-import-boundary-static-ast",
       "statement": "Tracked Kernel Python source import statements exclude path-derived development, Operator and demo routes; this is a static regression guard, not runtime enforcement or dynamic dependency analysis."
+    },
+    "BUILD-03::acceptance-outcome-before-publication": {
+      "kind": "development",
+      "component_scope": [
+        "crucible"
+      ],
+      "owner": "docs/TESTING.md#build-03-acceptance-outcome-before-publication",
+      "statement": "Baseline owner work requires a successful clean acceptance stdout verdict; failures refuse downstream publication, with the current normal Status stream-refusal behavior explicitly proved."
     }
   },
   "registered": {
@@ -1801,11 +1809,13 @@
         "test_docs_only_route_rejects_missing_malformed_or_stale_inventory",
         "test_count_disagreement_refuses_normal_and_docs_only_snapshots",
         "test_invalid_accounting_stops_default_and_check_before_render_or_write",
-        "test_normal_and_docs_only_summaries_agree_without_combining_totals"
+        "test_normal_and_docs_only_summaries_agree_without_combining_totals",
+        "test_acceptance_evidence_failure_refuses_status_publication"
       ],
       "requirements": [
         "BUILD-03::reverse-status-classification",
-        "DOCS-04::static-proof-accounting"
+        "DOCS-04::static-proof-accounting",
+        "BUILD-03::acceptance-outcome-before-publication"
       ]
     },
     "tests/crucible/test_proof_inventory.py::ProofInventoryTests": {
@@ -1854,6 +1864,17 @@
       "requirements": [
         "BUILD-04::baseline-evidence-ownership",
         "DOCS-04::static-proof-accounting"
+      ]
+    },
+    "tests/crucible/test_sync_baseline.py::AcceptanceOutcomeTests": {
+      "methods": [
+        "test_acceptance_evidence_requires_successful_child_and_single_stdout_verdict",
+        "test_acceptance_failure_blocks_downstream_and_publication",
+        "test_acceptance_success_preserves_sync_modes",
+        "test_acceptance_cli_failure_preserves_owned_outputs"
+      ],
+      "requirements": [
+        "BUILD-03::acceptance-outcome-before-publication"
       ]
     }
   }

@@ -188,7 +188,7 @@ python tools/crucible/sync_baseline.py --check
 python tools/crucible/sync_baseline.py --check --require-clean
 ```
 
-By default, `sync_baseline.py` requires `run_coverage.py` to succeed and emit a parseable `TOTAL` line. Use `--no-cov` only for an explicit local skip, not as a release-gate substitute; it does not bypass the runtime-data preflight or acceptance execution.
+By default, `sync_baseline.py` requires `run_coverage.py` to succeed and emit a parseable `TOTAL` line. Use `--no-cov` only for an explicit local skip, not as a release-gate substitute; it does not bypass the runtime-data preflight or acceptance outcome validation. Clean acceptance is mandatory with or without the compatibility flag `--require-clean`.
 
 Public contact/license-header hygiene:
 
@@ -867,7 +867,7 @@ host confinement. No `--check` freshness mode is introduced.
 #### Compatibility and identified proof
 
 The hygiene wrapper's [floor call](../tools/crucible/check_public_hygiene.py#L281), baseline's
-[no-flag writer](../tools/crucible/sync_baseline.py#L505) and canonical
+[no-flag writer](../tools/crucible/sync_baseline.py#L519) and canonical
 [direct floor proof](../tests/test_docs_tooling.py#L308) retain their interfaces.
 Unsupported arguments becoming errors is intentional. Untracked/external
 callers were not inventoried. Matrix rebuild failure now refuses without an old-file or stdout-summary fallback; the fixture-level floor API remains available.
@@ -1247,13 +1247,13 @@ destination. A `--json` flag is not uniformly a file-output option.
 | `tools/crucible/check_contact_surface.py` | `python -B tools/crucible/check_contact_surface.py` | Read-only Git enumeration and tracked-content checks; console output. Pass 0, findings 1; no proof children or intended file writes. |
 | `tools/crucible/check_public_hygiene.py` | `python -B tools/crucible/check_public_hygiene.py` | Runs baseline `--check --require-clean`, contact, claim floor, map check, assumed-green status check and resolver check, then name/callsign scans. Acceptance/coverage children create fixtures and owned coverage data. All steps run despite earlier failures; final aggregate 0/1. Own scans use the shared index selector and report input refusal. This wrapper is not read-only or a sandbox. |
 | `tools/crucible/resolve_pact_sections.py` | `python -B tools/crucible/resolve_pact_sections.py --check`; optional `--repo PATH`, `--pact PATH`, `--json PATH` | Reference and Pact inputs use validated Git-index membership with live working bytes; named untracked resolver candidates refuse. `--pact` selects a same-checkout subtree relative to `--repo`. `--check` plus `--json` refuses before scanning or report creation, exit 1; report-only mode creates parent directories and writes the requested report. Exit 1 also denotes input failure, with a distinct stderr prefix. Scan results: 0 clean, 2 phantom-only, 3 structure-only, 4 both; argparse usage also exits 2. No report-mode output-path confinement. |
-| `tools/crucible/sync_baseline.py` | `python -B tools/crucible/sync_baseline.py`; `--check`, `--no-cov`, `--no-claim`, `--require-clean`, `--json` | Ownership, runtime-path and static-inventory preflight precede acceptance, module discovery, coverage and matrix handling. Both modes reconcile identities, edges, source stability and measured registration count; no stale-matrix or stdout-summary fallback. Default regenerates matrix, then prepares all CURRENT_DOCS and refuses any orphan before their publication; check suppresses these writes, not proof execution. No-cov skips only coverage; no-claim skips matrix regeneration/comparison but still validates inventory and acceptance (Status refuses skipped reconciliation). TESTING and archives use owned atomic per-file writes; ordinary documents retain direct writes, with no cross-file transaction. Require-clean concerns parsed failures, not Git state; the inherited acceptance-child-status limitation remains. Accounting/stale/orphan failure 1; specified ownership/runtime/proof failures 2; JSON includes the validated record. |
+| `tools/crucible/sync_baseline.py` | `python -B tools/crucible/sync_baseline.py`; `--check`, `--no-cov`, `--no-claim`, `--require-clean`, `--json` | Ownership, runtime-path and static-inventory preflight precede acceptance, module discovery, coverage and matrix handling. Both modes reconcile identities, edges, source stability and measured registration count; no stale-matrix or stdout-summary fallback. Default regenerates matrix, then prepares all CURRENT_DOCS and refuses any orphan before their publication; check suppresses these writes, not proof execution. No-cov skips only coverage; no-claim skips matrix regeneration/comparison but still validates inventory and acceptance (Status refuses skipped reconciliation). TESTING and archives use owned atomic per-file writes; ordinary documents retain direct writes, with no cross-file transaction. Clean acceptance now requires exit zero and exactly one complete clean stdout verdict before downstream owner work in every mode; require-clean is compatibility syntax, not a Git-state check. Rejected acceptance returns 2 before module counting, coverage, matrix handling or publication. Accounting/stale/orphan failure 1; specified ownership/runtime/proof failures 2; JSON includes the validated record. |
 | `tests/crucible/test_run_coverage.py` | `python -B tests/crucible/test_run_coverage.py` | Separate unittest infrastructure proof; real owned temporary files/SQLite/link fixtures with mocked child dispatch. No live coverage/baseline pipeline. Unittest verdict; context-managed cleanup, with deliberate failure injection. Not canonical registration. |
-| `tests/crucible/test_sync_baseline.py` | `python -B tests/crucible/test_sync_baseline.py` | Standalone infrastructure suites: two retained archive methods plus ten mixed-current/accounting methods. Real owned temporary writes, patched roots and mocked children; ownership/fence/orphan refusal, history preservation, prepare-before-publication and matrix parity. No live synchronizer pipeline; unittest verdict, owned cleanup, no canonical registration. |
+| `tests/crucible/test_sync_baseline.py` | `python -B tests/crucible/test_sync_baseline.py` | Standalone infrastructure suites: two archive, ten mixed-current/accounting and four acceptance-outcome methods. Ownership/history/publication checks retain explicit fixtures. E1 adds real acceptance child processes through observed sync main with explicit inventory/downstream-owner stubs, stream/cause checks and raw byte preservation; no live whole-repository pipeline. Unittest verdict, owned cleanup, no canonical registration. |
 | `tests/crucible/test_proof_inventory.py` | `python -B tests/crucible/test_proof_inventory.py -v` | Fourteen standalone methods on owned synthetic Git fixtures; exact identity/requirement loss detection, schema and source binding, supported discovery refusal, metadata-token distinctions, and a guarded import child with positive control. No proof-source or Kernel imports by the collector; no live registry execution. |
 | `tests/crucible/test_build_inputs.py` | `python -B tests/crucible/test_build_inputs.py`; optional explicitly selected `RSS_PROOF_POWERSHELL` environment variable | Candidate unittest infrastructure proof. Owns temporary source/Git fixtures, runs Git init/add/index commands there, invokes generator/resolver CLIs in copied fixtures and hygiene scan functions without the wrapper, and optionally a chosen PowerShell with synthetic Python children. Fixture base refuses Git-checkout ancestry and linked/reparse ancestry. Filesystem fixtures, output sentinels and failure injection; visible cleanup errors. No kernel registration or host configuration change. Selector Git discovery retains host configuration dependence. Shell selection, Windows platform/8.3 availability and symlink privileges can cause explicit skips; record each skip and TEMP spelling. |
 | `tests/crucible/test_proof_support.py` | `python -B tests/crucible/test_proof_support.py -v` | Standalone Crucible harness contract suite, separate from canonical counts. Captures console and patches counter/environment/urllib state; launches fresh Python children from the current checkout, including facade/kernel import checks and a child that refuses kernel imports while exercising the four tooling proofs. The two DOCS-04 cases additionally refuse the facade's reference-pack import and verify explicit demo object/alias identity plus ordered registration. Tooling proofs create/remove owned temporary files. Children have a 90-second timeout; timeout can terminate that owned child. This is not host or output confinement. Windows UTF-8 case skips off Windows; record skips. No live model service or host configuration change is required. |
-| `tests/crucible/test_project_status.py` | `python -B tests/crucible/test_project_status.py -v` | Standalone caller and accounting proof: sixteen methods, synthetic child results, subprocess tripwire and owned temporary documentation/machine-record fixtures. Checks freshness classification, rendered agreement and invalid-accounting refusal on normal/documentation routes. Imports tooling, not kernel; no live generator children or canonical registration. Unittest verdict; no host confinement. |
+| `tests/crucible/test_project_status.py` | `python -B tests/crucible/test_project_status.py -v` | Standalone caller/accounting proof: seventeen methods. Earlier methods retain synthetic child results and subprocess tripwires. E1 obtains actual observed sync stdout/stderr with an owned acceptance child, then pins normal Status JSON-extraction refusal before rendering or publication for existing/absent pages. Imports tooling, not Kernel; no live gate or canonical registration. Unittest verdict; no host confinement. |
 | `examples/demo_suite.py` | `python -B examples/demo_suite.py --offline`; alternate `--live-llm`, `--db PATH`, `--keep-db`, `--artifacts DIR`, `--artifact-prefix NAME` | CLI defaults **live** if neither mode is supplied; report helper defaults offline. Creates/updates SQLite and TRACE; artifact options write JSON/Markdown/TRACE outputs. Cleans only its own auto-created DB unless retained, never caller-supplied DB; close/cleanup errors can be swallowed. Live contacts configured model endpoint. Normal CLI exit is currently 0 for PASS **or ATTENTION**; inspect report predicates, not exit alone. |
 | `examples/demo_llm.py` | `python -B examples/demo_llm.py`; compatibility entrypoint, no supported flags | Calls demo `run(live_llm=True)` unconditionally; `--offline` is not parsed or forwarded. Same live network, DB and cleanup effects; no verdict-to-exit mapping. Prefer the canonical demo CLI for explicit mode selection. |
 | `run_coverage.py` | `python -B run_coverage.py`; `--html` | Runtime-path refusal precedes children/temp creation. Runs canonical coverage and report using the same interpreter/CWD; strips inherited `COVERAGE_*` redirection. Owns a unique temporary config/data/report directory. Default/failure cleans it; successful HTML retains it and prints paths. Preserves child failure; output/cleanup failures surface nonzero. Root `.coverage` is not refreshed. No filesystem/network sandbox for tests. |
@@ -2213,3 +2213,92 @@ reported stale accounting, then its ordinary generator republished the page.
 The final public hygiene gate checks that generated page and the final authored
 bytes together; per-run snapshots distinguish expected staleness from refusal
 controls and retain the publication footprint.
+
+
+### BUILD-03 Acceptance Outcome Before Publication
+
+Implemented candidate, 2026-09-30; independent implementation review pending.
+The synchronizer accepts evidence only from a child that exited zero and emitted
+exactly one complete canonical stdout verdict with no failures or positive
+ERRORS suffix. Missing, malformed, embedded, duplicate and stderr-only verdicts
+are refused. Ordinary log lines, Unicode logs, LF/CRLF, a final line without a
+newline and an explicit zero ERRORS suffix remain compatible. Stderr is never
+the source of counts. No claim is made against a malicious child forging output.
+
+Rejected evidence returns exit 2 with a sync_baseline diagnostic. The --json
+payload includes acceptance_error reason/child_exit, baseline null, validated
+proof_inventory, empty results, stale_or_changed null, check and
+claim_matrix_skipped. Launch/read OSError has no invented child exit. This stops
+module counting, coverage, matrix read/write and document preparation/publication;
+owned-region/runtime/inventory preflight still precedes acceptance. A child's
+own writes are not rolled back. Capture limits, timeouts and cancellation remain
+outside this slice; KeyboardInterrupt is not converted to completed evidence.
+
+Clean acceptance is mandatory in default write mode as well as check mode.
+--require-clean stays accepted for compatibility, with revised help; the
+unreachable flag-only branch and blocked_by_require_clean payload are removed.
+Other parser policies are unchanged. Coverage runs acceptance a second time,
+so that second run cannot establish the first run's outcome; E1 checks the first
+run directly, including late guard errors that leave its counts looking clean.
+
+Normal Status currently concatenates stdout and stderr before JSON extraction.
+The required diagnostic after the JSON therefore yields exactly
+"could not parse sync_baseline JSON payload (exit 2)", before the missing-baseline
+or structured-error checks. The consumer proof retains both real streams and
+pins that refusal plus exit 2/no rendering/no publication for existing and absent
+page destinations. It does not claim successful structured-error interpretation.
+The same parsing limitation for accounting/coverage diagnostics remains a separate
+Status-owned BUILD-03 follow-up. No Status production function changes here.
+
+Requirement BUILD-03::acceptance-outcome-before-publication is development-kind
+and Crucible-scoped. Its catalog owner is this heading. A class-level requirement
+link means the class contains at least one proof of that requirement; it does not
+claim every method proves it. The four new AcceptanceOutcomeTests methods and one
+new ProjectStatusTests method are standalone infrastructure proofs. Current
+declaration: eight standalone classes / 138 methods, separate from canonical
+registered proofs; no canonical registration or registration-count pin changes.
+
+Fixtures cover all check/require-clean/no-cov/no-claim combinations, existing and
+absent output paths, named rejection causes and valid controls. Observed sync-main
+children use real preflight and the unchanged acceptance subprocess helper, with
+explicit inventory/downstream-owner stubs; they do not claim a live production
+checkout run. Kernel/demo imports are refused in those observed children. Status's
+new method temporarily releases its inherited synthetic-only child tripwire to
+obtain those real streams, then guards the Status-consumption phase separately.
+External owned TEMP, recorded interpreter and a test-only watchdog are fixture
+requirements, not a production supervision guarantee. Setup errors/timeouts never
+count as negative evidence. The ordinary document owner continues to leave missing
+non-owned targets absent; E1 does not introduce document creation behavior.
+
+
+E1 execution evidence (2026-09-30, CPython 3.13.13):
+
+| Route | Recorded outcome |
+| --- | --- |
+| Sync standalone, observed entrypoint | 16 methods passed; zero Kernel import attempts |
+| Status standalone, observed entrypoint | 17 methods passed; zero Kernel import attempts |
+| Inventory standalone | 14 methods passed; zero Kernel import attempts |
+| Coverage-launcher compatibility | 11 methods passed; zero Kernel import attempts |
+| Old synchronizer, real-child method | Eight expected assertion failures; zero errors or skips |
+| Old synchronizer, Status consumer method | One expected assertion failure; zero errors or skips |
+| Baseline prewrite check | Exit 1 for the old matrix's changed requirement/suite/source/summary record; no file change |
+| Baseline owner write | Exit 0; only claim_matrix.md changed |
+| Reverse-map check | Exit 0; no publication |
+| Status prewrite check | Expected stale exit 1 for changed standalone accounting |
+| Normal Status owner write | Exit 0 after its real baseline/reverse checks; only PROJECT_STATUS.md changed |
+
+The baseline owner measured **184 functions / 3073 assertions / 0 failures**,
+**92.7%** statement coverage and **25** tracked Kernel modules. The canonical
+registry and its count pins are unchanged. The generated inventory declares
+eight standalone classes / 138 methods, 181 Pact-tagged registered proofs and
+three non-Pact registered proofs; categories are not summed. No separate pytest,
+input-suite or proof-support rerun is claimed for E1; their source bytes are
+unchanged, and the normal acceptance/coverage path ran through the baseline owner.
+
+The final public hygiene gate binds the final authored and generated bytes;
+only the private handoff is updated afterward. Per-run records retain commands,
+interpreter, environment overrides, streams, exits and before/after file manifests.
+The negative-control verifier's corrected expected freshness exit is packet
+tooling only; both original negative logs and their source composition remain.
+No source fix, stream-stripping workaround or changed assertion was needed to
+obtain the E1 pass. No staging, checkpoint, push or promotion is implied.

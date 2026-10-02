@@ -327,17 +327,17 @@ This does not exclude dynamic or external consumers.
 - [Coverage orchestration](../run_coverage.py#L66) runs the combined canonical
   suite with `--source=rss`. That is package line coverage under combined
   acceptance, not proof that only kernel-subject tests contributed.
-- [Module counting](../tools/crucible/sync_baseline.py#L351) counts tracked non-marker Python
+- [Module counting](../tools/crucible/sync_baseline.py#L469) counts tracked non-marker Python
   modules below `src/rss`. The static inventory matches the inherited 26-module
   scope; the baseline tool was not executed.
 - `reference_pack.py`, the audit CLI portions and the incidental Cycle example
   are within that package scope. The reusable audit verifier is also called by
   the runtime, so it must not be treated as wholly non-kernel merely because its
   file includes a CLI.
-- [Coverage display labels](../tools/crucible/sync_baseline.py#L133) include reference_pack, drift
+- [Coverage display labels](../tools/crucible/sync_baseline.py#L140) include reference_pack, drift
   and verify. Keep counting rules and public numbers unchanged pending an
   explicit reporting decision.
-- [Verdict parsing](../tools/crucible/sync_baseline.py#L106) consumes the canonical final line.
+- [Verdict parsing](../tools/crucible/sync_baseline.py#L113) consumes the canonical final line.
   Standalone `docs/test_*.py` suites use different reporting units; do not add
   their unittest counts to the custom runner's assertion total.
 
@@ -357,9 +357,9 @@ membership and package-file counts above do not remeasure execution or coverage.
 | [demo source-reading proof](../tests/test_adversarial_scenarios.py#L1118) | three fixed demo_llm.py candidates | Move planning must preserve or deliberately reconcile this source-text check. |
 | [pytest path shim](../tests/conftest.py#L41), [direct-run path shim](../tests/test_support.py#L47) | sibling src directory | Pytest and direct invocation have distinct setup paths. Keep both in any future import migration. |
 | [CLI source loader](../tests/test_cli.py#L38), [tool source loaders](../tests/test_docs_tooling.py#L39) | src/main.py and named tools/crucible/*.py paths | importlib loads by filesystem path; module import searches alone are incomplete. |
-| [coverage launcher](../run_coverage.py#L66), [baseline orchestration](../tools/crucible/sync_baseline.py#L335) | tests/test_all.py / run_coverage.py | Both command paths and final-line semantics are compatibility surfaces. |
+| [coverage launcher](../run_coverage.py#L66), [baseline orchestration](../tools/crucible/sync_baseline.py#L826) | tests/test_all.py / run_coverage.py | Both command paths and final-line semantics are compatibility surfaces. |
 | [combined hygiene children](../tools/crucible/check_public_hygiene.py#L273) | baseline, contact surface, claim, reverse map, status, resolver | A helper classification does not make the combined wrapper a read-only fixture check. |
-| [reverse-map scope](../tools/crucible/build_pact_code_map.py#L131), [module scope](../tools/crucible/sync_baseline.py#L353) | src/rss and Pact/source patterns | A move can change both traceability and reported scope without changing behavior. |
+| [reverse-map scope](../tools/crucible/build_pact_code_map.py#L131), [module scope](../tools/crucible/sync_baseline.py#L469) | src/rss and Pact/source patterns | A move can change both traceability and reported scope without changing behavior. |
 | [TESTING](TESTING.md), [BUILD_DISCIPLINE](BUILD_DISCIPLINE.md), [receipts](roadmap/ACCEPTANCE_HISTORY.md) | documented commands, links and historical paths | Current routes need reconciliation; historical receipt bytes remain preserved, not mass-renamed. |
 
 The edges above justify targeted decisions, not a full reorganization. No
@@ -951,7 +951,7 @@ HTTP attempts, restoration, exit status and these exact output fragments:
 - `0 assertions passed, 0 failed, 1 ERRORS`
 
 These are verdict-format consumers alongside
-[sync_baseline.parse_acceptance](../tools/crucible/sync_baseline.py#L334). Retain the dated
+[sync_baseline.parse_acceptance](../tools/crucible/sync_baseline.py#L444). Retain the dated
 registration appendix and its earlier kernel-only subject label as historical
 mapping; this paragraph is the explicit mixed-subject correction. The new
 standalone suite must add boundary evidence for option A and leave this existing
@@ -2178,10 +2178,10 @@ dated earlier maps and receipts remain evidence of their own revisions.
 | [tools/crucible/proof_inventory.py::read_matrix_inventory](../tools/crucible/proof_inventory.py#L490) | DOCS-04 | Generated-record parser / Crucible | — | memory | caller-supplied text; strict schema and version |
 | [tools/crucible/proof_inventory.py::compare_matrix_inventory](../tools/crucible/proof_inventory.py#L509) | DOCS-04 | Record reconciliation / Crucible | — | memory | validated records; full identity/edge/binding equality |
 | [tools/crucible/build_claim_matrix.py::main](../tools/crucible/build_claim_matrix.py#L200) | DOCS-04 | Generator / Crucible | — | Git child; file reads; stream setup; default-mode matrix write | operator checkout access; parser before selection, reconciled inventory before publication |
-| [tools/crucible/sync_baseline.py::testing_regions](../tools/crucible/sync_baseline.py#L247) | DOCS-04 | Ownership parser / Crucible | — | memory | strict marker, fence and configured-region validation |
-| [tools/crucible/sync_baseline.py::prepare_sync_one](../tools/crucible/sync_baseline.py#L731) | DOCS-04 | Document preparation / Crucible | — | file reads; memory | operator checkout read; owned-region rewriting and original-line orphan diagnostics |
-| [tools/crucible/sync_baseline.py::publish_prepared](../tools/crucible/sync_baseline.py#L784) | DOCS-04 | Document publication / Crucible | — | file write; owned temporary/replacement for region-owned documents | operator write; validated plan, per-file atomic publication only |
-| [tools/crucible/sync_baseline.py::main](../tools/crucible/sync_baseline.py#L807) | DOCS-04 | Orchestration / Crucible | — | child processes; file reads/writes; console | operator execution/write; ownership and inventory preflight, accounting parity, prepare-all-before-publish |
+| [tools/crucible/sync_baseline.py::testing_regions](../tools/crucible/sync_baseline.py#L250) | DOCS-04 | Ownership parser / Crucible | — | memory | strict marker, fence and configured-region validation |
+| [tools/crucible/sync_baseline.py::prepare_sync_one](../tools/crucible/sync_baseline.py#L750) | DOCS-04 | Document preparation / Crucible | — | file reads; memory | operator checkout read; owned-region rewriting and original-line orphan diagnostics |
+| [tools/crucible/sync_baseline.py::publish_prepared](../tools/crucible/sync_baseline.py#L803) | DOCS-04 | Document publication / Crucible | — | file write; owned temporary/replacement for region-owned documents | operator write; validated plan, per-file atomic publication only |
+| [tools/crucible/sync_baseline.py::main](../tools/crucible/sync_baseline.py#L826) | DOCS-04 | Orchestration / Crucible | — | child processes; file reads/writes; console | operator execution/write; ownership and inventory preflight, accounting parity, prepare-all-before-publish |
 | [tools/crucible/build_project_status.py::ProjectSnapshot.from_sync_payload](../tools/crucible/build_project_status.py#L104) | DOCS-04 | Status snapshot / Crucible | — | memory | validates the supplied record and measured-count agreement; the outer collector performs current inventory selection; no zero fallback |
 | [tools/crucible/build_project_status.py::snapshot_from_synced_docs](../tools/crucible/build_project_status.py#L276) | DOCS-04 | Status document route / Crucible | — | file reads; current inventory selection | validated current matrix, bindings and acceptance-count agreement |
 | [tests/test_docs_tooling.py::_fixture_proof_inventory](../tests/test_docs_tooling.py#L120) | DOCS-04 | Fixture helper / Crucible | report rendering | memory | explicit synthetic records; fixture hashes are not live provenance |
@@ -3342,3 +3342,375 @@ accepted the bounded F3 slice and authorized its local checkpoint. The
 records scope, evidence and exclusions. BUILD-03 stays open for its remaining
 execution contract; DOCS-04 remains closed. No Main integration, push, release
 or broader execution-boundary acceptance is implied.
+
+
+## BUILD-03 Gate-Chain Execution Contract Design
+
+**Design candidate, 2026-09-30; no execution controls implemented by this record.**
+The human resumed Roots work before Main/Lab pushes or cleanup. DOCS-04 remains
+closed. F1, F2 and F3 retain their accepted scope. The four deferred parser
+policies, BUILD-05 promotion blockers and Lab/Taproot work remain separate.
+This section owns the development-boundary design; TESTING remains the command
+and execution-evidence owner. ROADMAP selects work and records disposition.
+
+### Representative workflow and actual effect boundaries
+
+The selected workflow is the public-hygiene command, its baseline child and the
+coverage/acceptance descendants. Include the separate normal Project Status
+route so that a caller cannot turn unavailable proof into a fresh page. This is
+a source-inspected call map, not a complete dynamic process inventory.
+
+| Edge and source | Current command / execution context | Effects and limits |
+| --- | --- | --- |
+| [Hygiene main](../tools/crucible/check_public_hygiene.py#L269) through [run_step](../tools/crucible/check_public_hygiene.py#L146) | Same sys.executable; repository CWD; inherited environment and standard streams; argv list, no shell | Runs baseline check/require-clean, contact, claim floor, reverse check, Status check/assume-gates-passed, resolver check, then local scans. Counts failures but continues later gates. No explicit deadline. |
+| [Baseline run_command](../tools/crucible/sync_baseline.py#L424) and [main](../tools/crucible/sync_baseline.py#L826) | Same interpreter for Python children; repository CWD; inherited environment; captures both streams, UTF-8 with replacement | Preflights owned regions/runtime paths and inventory, runs acceptance, counts modules, optionally measures coverage, reconciles inventory/matrix, then prepares documents. Capture and waits have no explicit bounds. |
+| [Acceptance parsing](../tools/crucible/sync_baseline.py#L444) | sys.executable tests/test_all.py | Searches concatenated stdout/stderr for one matching substring; does not inspect child returncode. The [runner](../tests/proof_support.py#L128) appends an ERRORS count and exits nonzero for errors, while the parser captures only assertion failures. |
+| [Module counting](../tools/crucible/sync_baseline.py#L469) and index selection | Bare git through baseline run_command; inventory also uses [tracked_inputs](../tools/crucible/build_input_scope.py#L90) | Distinct Git routes: the shared selector strips inherited GIT variables and validates NUL-delimited index paths; module counting currently does not reuse that contract. Git can read host configuration. Selection is not a lock against later changes. |
+| [Coverage launcher](../run_coverage.py#L44) | Same interpreter, -B -m coverage; repository CWD; removes inherited COVERAGE variables and supplies owned configuration/data plus src path and UTF-8 settings | Runs acceptance again, then report, optionally HTML. Stops after a failed child. Owns a unique TEMP directory; keeps successful requested HTML, otherwise attempts cleanup and reports failure. No explicit child deadline; descendants are not a proven process containment boundary. |
+| [Matrix rebuild](../tools/crucible/sync_baseline.py#L519) | Same interpreter and captured-output helper; write-mode sync only | Writes claim_matrix.md before current-document preparation/publication. Check mode validates the existing record. A later failure does not roll back a rebuilt matrix. |
+| [Document publication](../tools/crucible/sync_baseline.py#L803) | In the baseline parent after preparation | TESTING and the two archive owners use per-file replacement; other current owners use ordinary writes. No cross-file transaction, crash-durability or universal rollback claim. |
+| [Normal Status collection](../tools/crucible/build_project_status.py#L192) | Captures baseline --check --require-clean --json, then reverse check; same interpreter/repository CWD | Validates a baseline payload before rendering. The hygiene-only assume-gates-passed route avoids repeated measurement. Its invocation after an earlier failed hygiene gate needs later prerequisite-aware scheduling, not a claim that those prerequisites passed. |
+
+All processes inherit available host authority. The acceptance urllib guard is
+not a host network boundary. A data-free checkout preflight, external TEMP and
+argv lists are specific safeguards, not filesystem/process/network confinement.
+Current commands and output ownership remain in the
+[maintained inventory](TESTING.md#build-03-command-and-effect-inventory).
+
+### Proposed order: outcome integrity before supervision
+
+1. **E1, selected first design:** acceptance outcome validation before downstream
+   work or publication. Small correction to the existing synchronizer, with
+   standalone proofs and a Status-consumer refusal proof; no timeout machinery.
+2. **E2, later design gate:** owned-child supervision, time/output budgets and
+   interruption. Select and prove the supported platform/process-tree mechanism
+   before enforcing deadlines; a direct-child timeout alone is insufficient.
+3. **E3, later design gate:** dependency-aware hygiene scheduling. In particular,
+   do not invoke the assumed-green Status route when its prerequisite gates failed.
+   Decide which independent diagnostics may still run; preserve an overall failure.
+4. **BUILD-02 boundary:** owned temporary-file cleanup, retained evidence and
+   recovery after interruption. Keep primary failure and cleanup failure distinct.
+
+These are slices within existing ownership, not new workstreams or permission
+for implementation. E1 does not close BUILD-03 or supply supervision guarantees.
+
+### E1 observed gap and selected behavior
+
+Source reading establishes that a nonzero acceptance exit can currently yield a
+Baseline when its captured text contains a matching verdict. In particular,
+`0 failed, 1 ERRORS` matches the existing substring regex as zero failures.
+Coverage supplies a check on a second, separate acceptance execution; it does
+not validate the first run's published counts. An error in the first run followed
+by a clean coverage run can therefore pass today even with coverage enabled;
+--no-cov bypasses that second check entirely. A late HTTP-guard error can leave
+the first run's counts looking clean while its ERRORS suffix and exit report the
+failure. E1 carries that runner outcome through the baseline consumer.
+This is a statically identified path; this design has not executed a fault or
+observed an incorrect generated page. No existing green run is reclassified.
+
+**Proposed barrier:** parse_acceptance must return a Baseline only for a completed
+child with exit zero and exactly one complete canonical verdict line on stdout,
+with zero failures and no positive ERRORS suffix. Main handles an explicit
+AcceptanceEvidenceError before count_source_modules, coverage, matrix work,
+document preparation or publication. Catch launch/read OSError in this stage
+and report it as unavailable acceptance evidence. Do not catch KeyboardInterrupt
+or BaseException and pretend the child completed; cancellation belongs to E2.
+
+| Observed acceptance outcome | Proposed sync result, all flag combinations | Required later effects |
+| --- | --- | --- |
+| Exit zero, one complete clean stdout verdict | Existing valid Baseline; registry-count reconciliation still applies | Existing selected flow continues |
+| Nonzero exit, even with plausible clean counts | Exit 2, acceptance evidence unavailable | No module-count child, coverage, matrix rebuild/read, current-doc preparation or publication after this barrier |
+| Spawn/read OSError | Exit 2 with named cause | Same barrier; no fabricated child exit code |
+| Missing, duplicate, ambiguous, partial or malformed verdict; verdict only on stderr | Exit 2 with specific reason | Same barrier |
+| Exit zero but nonzero assertion failures or positive ERRORS suffix | Exit 2, contradictory/failed evidence | Same barrier, even without --require-clean |
+
+Use the existing version/numeric grammar as the starting point, but require a
+whole-line match, not substring search. Select verdict candidates from stdout
+lines beginning `RSS v` and containing `test functions`; require exactly one,
+then full-match the canonical numeric sentence with optional `, N ERRORS`.
+Accept LF/CRLF, a final line without newline, and ordinary surrounding log lines.
+Reject extra trailing text, an embedded quoted verdict, duplicate matching lines
+and a valid verdict accompanied by another malformed verdict candidate. Stderr
+is diagnostic only; do not obtain counts from it. A zero ERRORS suffix may be
+accepted; a positive suffix never supplies a Baseline. The real runner's clean
+line has no suffix. This does not authenticate child output against a malicious
+child or add strict decoding to the existing shared capture helper.
+
+Compatibility is deliberately narrowed: unsuccessful acceptance is never used
+for synchronization, even in default write mode without --require-clean.
+Retain --require-clean as a compatibility spelling: clean acceptance is mandatory
+with or without it. In Build, update its help and the module docstring's usage/
+exit descriptions to say so; remove the unreachable require-clean-only branch
+and its blocked_by_require_clean payload. All rejected acceptance follows the
+new acceptance-error path. Keep the argument accepted by existing callers.
+Do not silently change the other parser policies or the F1 reverse-map classifier.
+No stale matrix fallback, stale Baseline fallback or fabricated zero counts.
+
+With --json, emit one final payload carrying `acceptance_error` with a reason
+and `child_exit` (null for launch failure), `baseline: null`, the already validated
+`proof_inventory`, `results: []`, `stale_or_changed: null`, `check`, and
+`claim_matrix_skipped` reflecting the request. Use the existing return-2
+unavailable-proof category, a `sync_baseline:` stderr diagnostic and no current/
+synced success banner. Ordinary progress output can precede JSON as today.
+Normal Status collection must refuse the real stdout/stderr pair before rendering
+or publication. Its current collector appends stderr to stdout before JSON
+extraction, so the required diagnostic after the JSON causes extraction to fail:
+"could not parse sync_baseline JSON payload (exit 2)". The missing-baseline check
+is not reached on that stream pair. Pin this actual cause in the consumer proof;
+do not strip stderr or claim that structured acceptance_error was consumed.
+The Status-owned stderr-plus-JSON extraction gap is a separate follow-up under
+BUILD-03, also affecting current accounting/coverage diagnostics. Its repair and
+end-to-end structured-error checks need their own bounded slice; E1 neither
+fixes it nor makes a new Status production edit.
+
+Preflight reads and inventory Git children already occur before acceptance;
+this barrier does not claim zero prior effects. A child can itself write files:
+E1 promises no downstream owner publication after rejected acceptance, not
+rollback of arbitrary child writes or whole-checkout immutability.
+
+### E1 discriminating proof plan and footprint
+
+Append a direct unittest.TestCase class, AcceptanceOutcomeTests, in the existing
+sync standalone file. Its four methods are proposed identities, not live proofs:
+
+| Proposed method | Positive and negative obligations |
+| --- | --- |
+| test_acceptance_evidence_requires_successful_child_and_single_stdout_verdict | CompletedProcess fixtures: clean success, CRLF/Unicode log noise; nonzero plus valid verdict; error suffix; inconsistent zero exit; missing, stderr-only, embedded, malformed and duplicate verdicts; launch OSError. Assert named cause and status, not merely an exception. |
+| test_acceptance_failure_blocks_downstream_and_publication | Drive main through parse_acceptance; matrix/current-doc sentinels and absent targets; check/write, --require-clean present/absent, --no-cov and --no-claim combinations. Record every downstream call. Preflight/inventory fixtures must succeed. Require the error payload and no later owner effects. |
+| test_acceptance_success_preserves_sync_modes | Clean acceptance proceeds through count/inventory reconciliation and chosen modes; preserve missing/stale/current document behavior, skip flags and accounting mismatch refusal. Valid controls distinguish the barrier from a broken fixture. |
+| test_acceptance_cli_failure_preserves_owned_outputs | Actual fresh child scripts print verdicts and exit with named statuses through the unchanged subprocess helper, then drive sync main in an owned external checkout fixture. Keep fixtures for preflight/inventory explicit; do not stub parse_acceptance or the acceptance subprocess. Compare raw streams, child status, JSON, sentinel bytes and call order. |
+
+Append one method to ProjectStatusTests:
+`test_acceptance_evidence_failure_refuses_status_publication`. Feed the actual
+sync child's actual stdout and stderr produced by the fixture (not a guessed
+payload or stderr-free surrogate) through normal Status collection/main, with
+existing and missing page destinations. Require exit 2, the exact extraction
+refusal cause above, no render/publication and preserved bytes/absence. This
+proves refusal of that real stream shape, not structured-error interpretation. Keep all F1
+classification methods unchanged. Do not confuse this with the hygiene-only
+assumed-green route, which is expressly reserved for E3.
+
+The fixture child must neither import Kernel/demo code nor invoke services.
+Use the accepted interpreter with external Unicode TEMP; record executable,
+version, command, CWD, environment overrides and source hashes. Parent observations
+and fixture patches are builder evidence, not confinement. Keep a terminal test
+watchdog separate from the claimed production behavior and disclose any timeout;
+a timed-out or setup-failed control never counts as a negative success.
+
+Old-source controls substitute only the old acceptance parser/main as needed,
+with composition recorded. Require failure for accepting nonzero/error-bearing
+or stderr/ambiguous evidence or for entering a recorded downstream call. Safe
+fixture return values must make the wrongly reached path observable; do not
+count a generic tripwire crash as discrimination. Include real child exit-zero
+and nonzero controls under the same fixture to prove the assembled path.
+
+Proposed Build footprint:
+- tools/crucible/sync_baseline.py: dedicated error type, acceptance parser and
+  main's acceptance-stage handler/documented exit behavior, compatibility help
+  and removal of the unreachable require-clean-only branch. Shared run_command,
+  module selection, coverage, matrix, region and publisher behavior unchanged.
+- tests/crucible/test_sync_baseline.py: append the four-method class; existing
+  two classes and twelve methods, helpers and definition lines preserved.
+- tests/crucible/test_project_status.py: append the one consumer proof; existing
+  sixteen methods and F1 cases preserved.
+- tests/proof_requirements.json: add one development requirement,
+  `BUILD-03::acceptance-outcome-before-publication`, scope crucible, owner the
+  later TESTING execution-contract heading; add the new standalone class and
+  method, attaching the requirement to the affected standalone classes. Existing
+  registered identities and requirement edges are retained. Create the TESTING
+  owner heading before catalog reconciliation. Document that a class-level
+  requirement link means the class contains at least one proof of it, not that
+  every method proves it.
+- TESTING command/effect and new requirement-owned contract, this responsibility
+  owner and affected anchors/bindings, ROADMAP BUILD-03 cells, private handoff.
+  Matrix through its owner; Status only if owner check shows it stale. Declare
+  any additional publication before running it. No production Status edit,
+  harness/registry edit, coverage-launcher edit or hygiene scheduling change.
+
+Projection only: sync standalone methods twelve to sixteen, Status sixteen to
+seventeen; eight classes and 138 methods overall. Canonical registration remains
+184; no registration pins change. Actual execution totals and coverage must be
+measured, not forced to remain equal. Existing standalone catalog order stays.
+Run both affected suites, inventory and coverage-launcher compatibility suites,
+then owner checks and final public hygiene in a later authorized Build. Preserve
+all twelve TESTING historical bodies and dated receipts; re-resolve affected
+source anchors to their constructs, and retain the seven known historical
+anchor failures as the existing baseline rather than broadening this slice.
+
+### E2-E3 time, output and interruption decisions to settle later
+
+| Control | Proposed requirement for the later design | Evidence needed before implementation acceptance |
+| --- | --- | --- |
+| Invocation profile | Exact approved argv, same bound interpreter, explicit repository CWD and recorded environment policy per edge. Preserve coverage's owned settings and selector's Git stripping. No shell command synthesis or guessing unknown help flags. | Arg/env/CWD recorder and wrong-root/hostile-environment fixtures; identify retained inherited authority. |
+| Deadline | Per-stage and total monotonic budgets, including shutdown; choose concrete values from recorded runs plus owned slow-child controls. No unexplained universal timeout. | Cooperative and unresponsive child, descendant and inherited-pipe cases; prove observed exit/termination before any cleanup. |
+| Output | Finite raw-byte budget for each stream and combined retention, bounded readers/drain, explicit incomplete-evidence result. Cap exhaustion must not parse a valid-looking prefix into success. | Large stdout, stderr flood, alternating streams, no-newline and partial UTF-8 cases; bounded memory/storage and no blocked pipe. |
+| Cancellation | Stop dependent dispatch; preserve the primary reason, report secondary shutdown failures and return nonzero. Never kill unrelated processes by name. | Cancellation before spawn, during each child stage, after output and during cleanup; owned-child membership and liveness evidence. |
+| Publication | Accept complete validated evidence before parent publication. Record per-file commit points and earlier side effects; no rollback claim for already published matrix/files. | Failure before/after each existing publication boundary and sentinel/absence comparisons. |
+| Recovery / BUILD-02 | Cleanup only owned artifacts after writers are confirmed stopped; report retained paths when cleanup fails. Preserve primary failure and review evidence. | Forced cleanup failure plus original child failure, reopenability and safe retry; no repository-root data deletion. |
+| Hygiene scheduling | Distinguish prerequisite failures from independent diagnostic failures; skip assumed-green Status after failed baseline/reverse prerequisites. | Explicit call-order table and fail-each-stage controls, while overall failure cannot become success. |
+
+No numeric production budgets, termination backend, persistent execution journal
+or universal runner framework is selected here. E2 must first resolve the
+supported-platform child-tree and bounded-reader mechanisms; unavailable ownership
+or shutdown evidence must refuse the supervised claim, not fall back silently.
+This is the next design gate after E1, not unimplemented acceptance criteria for
+E1. No ACL, service, shell installation, OS policy or host-isolation change.
+
+### Design disposition and source binding
+
+This pass changes only this appended design, BUILD-03's queue wording and the
+private handoff. Source/code, catalog, generated artifacts, prior evidence and
+DOCS-04 closure remain unchanged. The current finding is supported by source
+reading and stdlib-only reconstruction, not a failing live gate or a demonstrated
+published false page. Existing deterministic document validation can run; new
+fixture execution, mutation controls and implementation require their own Build
+scope after independent design review and human disposition.
+
+Independent design review returned PASS with the consumer-mechanism amendment
+required before Build. This correction records that mechanism, the compatibility
+flag disposition and the distinction between the two acceptance executions;
+no further design review was requested. Implementation still requires human
+authorization and its own evidence/review.
+
+Review questions: Is E1's compatibility narrowing explicit and sufficient? Does
+the normal Status proof assert the actual refusal cause without a new page? Do the
+controls discriminate old behavior while preserving existing proof categories?
+Are the E2/E3 and BUILD-02 boundaries clear enough to avoid hidden supervision or
+cleanup claims? Main/Lab pushes and cleanup remain deferred by current direction.
+
+Source bindings at the design base (working bytes, SHA-256):
+
+| Path | SHA-256 |
+| --- | --- |
+| `tools/crucible/check_public_hygiene.py` | `3e6c5a92682e27070bf48087bbf22ceffb3ee680bf7276863a8bd82b86288455` |
+| `tools/crucible/sync_baseline.py` | `1a69ee45971a873a3751ba417a6d6552c2e7ee9c007fc967d83aae3d1c4c6959` |
+| `tools/crucible/build_project_status.py` | `f7117a7726521475eb78c627c51396e5c69996dd0b749f36707b9cc0257129be` |
+| `tools/crucible/build_input_scope.py` | `529922e288e32e54bf9ca35129694e0f78cb7cac426a6bd066920a6b8bcd81a7` |
+| `tools/crucible/proof_inventory.py` | `fd264f0628660268c61650e0b80466097370b89802cc7f67ce38a0387ad6f352` |
+| `run_coverage.py` | `9a98af33a4594fa0b6fdbe1041dcdadd99cc89c235c0e3b3587c5edfca24c769` |
+| `tests/proof_support.py` | `172f1385976000074aeae0501d7d8c23a54290862418728cb2c4defc72f54a36` |
+| `tests/test_all.py` | `bf2deadbd59004e56164ca9e8685ca2f9079772124a5fc3d4a7a35f60dc10505` |
+| `tests/crucible/test_sync_baseline.py` | `9e1dbb8e331acfdb0d51dfde453b5ecad4daeda5ddd5d9a1244e141beb0e2b18` |
+| `tests/crucible/test_project_status.py` | `5cb921e62ad437ada815cd541140be23d67fb3dab83203e4965d2a4466b8c250` |
+| `tests/crucible/test_run_coverage.py` | `2f692f3b1a7acb08cb85e366b84850b2ceae55dbefb8256bfd2961c48371d86c` |
+| `tests/proof_requirements.json` | `b95d0f7d66818eec70bd780fa0b35e2e1b2b1f9da1c49a86b8196e4806ee90aa` |
+
+
+## BUILD-03 E1 Acceptance Outcome Barrier Implementation
+
+Implemented candidate, 2026-09-30; independent implementation review pending.
+This implements the reviewed execution-contract design and its consumer-stream
+amendment. The preceding design's source bindings and before-state call map are
+dated evidence; refreshed links locate current constructs without making earlier
+hashes or behavior claims current. No E2 supervision, E3 scheduling or Status
+stream-parsing repair is included. DOCS-04 remains closed.
+
+The synchronizer now requires a successful acceptance child and one full clean
+stdout verdict. AcceptanceEvidenceError carries the rejection reason and child
+exit, or no exit for launch/read failure. Main catches it before module counting,
+coverage, matrix work or document preparation/publication, reports unavailable
+evidence at exit 2, and emits the specified error record with --json. Ordinary
+preflight/inventory effects remain before the barrier. Shared run_command,
+coverage and publication helpers are unchanged; capture and waits stay unbounded.
+The compatibility --require-clean flag remains accepted, while its unreachable
+branch is removed. Defaults can no longer publish a failed acceptance baseline.
+
+Five appended standalone methods carry one new development requirement, with no
+canonical registration change. Existing methods/helpers retain their bodies and
+definition lines. The Status suite's module description now distinguishes the
+new observed child route from its earlier synthetic-only methods. Requirement
+links are class-level: presence means at least one method covers the requirement,
+not that all methods do. The current declaration is eight classes / 138 methods;
+canonical execution counts are measured separately by the existing owner.
+
+The new sync class uses real ownership/runtime preflight with explicit inventory
+and downstream-owner fixtures. Failure cases assert exactly inventory then
+acceptance in the call ledger, preserve existing or absent destinations and pin
+the error schema. Success controls retain mode-specific publication and the
+existing ordinary-owner behavior for absent files. Real observed main children
+launch actual acceptance fixture scripts through the unchanged capture helper;
+the fixture includes successful counterparts and refuses Kernel/demo imports.
+Those owner stubs mean this is pipeline-boundary evidence, not a live full-source
+sync failure or a claim of process containment. Parent observation captures child
+status, both streams, interpreter and call order; the timeout is test-only.
+
+Status consumes the actual observed sync stdout/stderr without removing the
+diagnostic. The asserted refusal is JSON extraction at exit 2, not downstream
+missing-baseline or structured-error validation. Existing and absent page
+destinations are preserved, with no rendering or writing. Status production
+source and F1 classification are unchanged. The parsing limitation remains a
+separately owned BUILD-03 follow-up, including accounting/coverage diagnostics.
+
+Against an owned copy whose Python/catalog differ only in the old synchronizer, the real-child
+method produced eight expected assertion failures and the consumer method one,
+with zero errors or skips. Old write paths returned success after reaching owner
+work; old check paths reached stale-document status instead of refusing acceptance.
+All child ledgers and recorded source composition are retained. The evidence
+verifier initially expected success for the old check-mode Status fixture; its
+actual stale exit was correct for the old behavior. That metadata expectation was
+corrected without changing the test/generator or rerunning the negative controls.
+
+Final source validation passed: sync standalone 16 methods, Status 17, inventory
+14 and coverage-launcher compatibility 11. Entry points were observed under a
+Kernel-import refusal finder with zero attempts and zero Kernel modules loaded.
+Those suite units are not added to canonical acceptance totals. Owner-generated
+measurement and final public gate results are recorded below after execution.
+
+### E1 responsibility and proof identities
+
+| Construct | Role and boundary |
+| --- | --- |
+| [AcceptanceEvidenceError](../tools/crucible/sync_baseline.py#L436) | Unavailable acceptance cause and observed exit; no invented completion |
+| [parse_acceptance](../tools/crucible/sync_baseline.py#L444) | Validate child completion plus complete stdout verdict |
+| [main](../tools/crucible/sync_baseline.py#L826) | Stop downstream owners on unavailable acceptance; preflight remains earlier |
+| [tests/crucible/test_sync_baseline.py::AcceptanceOutcomeTests.test_acceptance_evidence_requires_successful_child_and_single_stdout_verdict](../tests/crucible/test_sync_baseline.py#L791) | standalone development requirement; fixture and refusal contract in [TESTING](TESTING.md#build-03-acceptance-outcome-before-publication) |
+| [tests/crucible/test_sync_baseline.py::AcceptanceOutcomeTests.test_acceptance_failure_blocks_downstream_and_publication](../tests/crucible/test_sync_baseline.py#L828) | standalone development requirement; fixture and refusal contract in [TESTING](TESTING.md#build-03-acceptance-outcome-before-publication) |
+| [tests/crucible/test_sync_baseline.py::AcceptanceOutcomeTests.test_acceptance_success_preserves_sync_modes](../tests/crucible/test_sync_baseline.py#L867) | standalone development requirement; fixture and refusal contract in [TESTING](TESTING.md#build-03-acceptance-outcome-before-publication) |
+| [tests/crucible/test_sync_baseline.py::AcceptanceOutcomeTests.test_acceptance_cli_failure_preserves_owned_outputs](../tests/crucible/test_sync_baseline.py#L909) | standalone development requirement; fixture and refusal contract in [TESTING](TESTING.md#build-03-acceptance-outcome-before-publication) |
+| [tests/crucible/test_project_status.py::ProjectStatusTests.test_acceptance_evidence_failure_refuses_status_publication](../tests/crucible/test_project_status.py#L440) | standalone development requirement; fixture and refusal contract in [TESTING](TESTING.md#build-03-acceptance-outcome-before-publication) |
+
+Source bindings for this implementation candidate (SHA-256):
+
+| Path | SHA-256 |
+| --- | --- |
+| `tools/crucible/sync_baseline.py` | `77000be391784de5c0dd5a0924ff6d049b5d53e581f72ef58d89aea5416540ea` |
+| `tests/crucible/test_sync_baseline.py` | `2c36372c0aa6f5905151ec25c84ba056e715342b563beaea25fcde105096695a` |
+| `tests/crucible/test_project_status.py` | `6f8713d44682cfff09443b949117b5737d8d8a896534a368663a2bd101d65d0c` |
+| `tests/proof_requirements.json` | `406f0eab3caf378aa6216117a24e58c6778eec40937f6bdf0123c15cbeb3eeac` |
+
+
+Owner validation measured unchanged canonical totals and coverage, refreshed only
+claim_matrix.md and PROJECT_STATUS.md, and checked the reverse map current. The
+[execution record](TESTING.md#build-03-acceptance-outcome-before-publication) names
+the passed suites, expected old-source failures and prewrite staleness. Final
+public hygiene binds these bytes before the private handoff; independent
+implementation acceptance and any checkpoint decision remain separate.
+
+
+### E1 landing disposition and E2 design direction
+
+On 2026-10-01 the human accepted the independently reviewed E1 implementation
+and authorized its local checkpoint. The reviewed source, standalone proofs,
+catalog and generated outputs are retained without further implementation edits.
+BUILD-03 remains open; DOCS-04 remains closed.
+
+Windows Job Objects are selected as the direction for the first E2 design,
+with sync_baseline.run_command as the proposed initial integration boundary.
+This is a design selection, not an implemented supervision guarantee. The
+completed contract and independent review remain prerequisites to implementation.
+There is no silent direct-child fallback when job ownership cannot be established.
+POSIX process-group supervision is outside this selected Windows design slice.
+
+The design must specify suspended creation, job assignment and thread resumption;
+process, thread, job and pipe handle ownership; cleanup after assignment/resume
+failure; and completion when a direct child exits but descendants or pipes remain.
+It must distinguish ownership-only experiments from enforced time/output/drain
+limits, make the late-assignment negative control deterministic, and define how
+supervision failures reach every caller without weakening E1. Inventory discovery
+has a separate Git invocation outside this helper; the helper does not supervise
+the entire hygiene chain. No production budgets are selected by this disposition.
+
+Status stream parsing and E3 prerequisite scheduling retain their separate scopes.
+BUILD-02 retains cleanup/recovery ownership. The deferred parser policies and
+DOCS-04 follow-ups remain recorded with their existing owners. Main/Lab promotion,
+push and cleanup remain deferred.

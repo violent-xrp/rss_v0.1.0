@@ -704,5 +704,247 @@ class MixedCurrentBaselineTests(unittest.TestCase):
                         self.assertEqual(self.files(root), before)
 
 
+class AcceptanceOutcomeTests(unittest.TestCase):
+    """BUILD-03: outcome integrity before owner work, not child confinement."""
+
+    VERDICT = "RSS v0.1.0 - 172 test functions, 1655 assertions passed, 0 failed"
+
+    def seed(self, root):
+        MixedCurrentBaselineTests().seed(root)
+        (root / "docs/claim_matrix.md").write_bytes(b"matrix sentinel\x00")
+        (root / "tests").mkdir(exist_ok=True)
+
+    def invoke(self, root, args=(), result=None):
+        from contextlib import ExitStack, redirect_stderr, redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+        inventory = MixedCurrentBaselineTests().inventory()
+        calls, children = [], []
+        original_command = sb.run_command
+        original_prepare, original_publish = sb.prepare_sync_one, sb.publish_prepared
+
+        def observe(name, value):
+            def call(*args, **kwargs):
+                calls.append(name)
+                return value(*args, **kwargs) if callable(value) else value
+            return call
+
+        def command(args):
+            calls.append("acceptance")
+            if isinstance(result, OSError):
+                raise result
+            child = original_command(args) if result is None else result
+            children.append({"args": args, "returncode": child.returncode,
+                             "stdout": child.stdout, "stderr": child.stderr})
+            return child
+
+        out, err = StringIO(), StringIO()
+        with ExitStack() as stack:
+            stack.enter_context(patch.object(sb, "REPO_ROOT", root))
+            stack.enter_context(patch.object(sb, "CURRENT_DOCS", ["README.md", "docs/TESTING.md"]))
+            for name, value in {
+                "collect_inventory": observe("inventory", inventory),
+                "run_command": command,
+                "count_source_modules": observe("modules", 25),
+                "parse_coverage": observe("coverage", (87.0, {})),
+                "rebuild_claim_matrix": observe("matrix-write", (60, 171, 171)),
+                "read_claim_inventory": observe("matrix-read", inventory),
+                "compare_matrix_inventory": lambda left, right: [] if left == right else ["fixture mismatch"],
+                "prepare_sync_one": observe("prepare", original_prepare),
+                "publish_prepared": observe("publish", original_publish),
+            }.items():
+                stack.enter_context(patch.object(sb, name, side_effect=value))
+            stack.enter_context(redirect_stdout(out)); stack.enter_context(redirect_stderr(err))
+            code = sb.main(list(args))
+        return code, calls, out.getvalue(), err.getvalue(), children
+
+    def run_fixture_child(self, root, args):
+        """Observed main route: real preflight/acceptance child, explicit owner stubs."""
+        import json
+        import subprocess
+        import sys
+        source = Path(__file__).resolve()
+        program = root / "sync_observer.py"
+        program.write_text(
+            "import importlib.util,json,pathlib,sys\n"
+            "import importlib.abc\n"
+            "class RefuseKernel(importlib.abc.MetaPathFinder):\n"
+            " def find_spec(self, fullname, path=None, target=None):\n"
+            "  if fullname.split('.')[0] in {'rss','rss_demo','examples'}:\n"
+            "   raise RuntimeError('unexpected Kernel import: '+fullname)\n"
+            "sys.meta_path.insert(0, RefuseKernel())\n"
+            f"spec=importlib.util.spec_from_file_location('e1_fixture_suite', {str(source)!r})\n"
+            "module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n"
+            f"root=pathlib.Path({str(root)!r})\n"
+            f"code,calls,out,err,children=module.AcceptanceOutcomeTests().invoke(root,{list(args)!r})\n"
+            "(root/'observation.json').write_text(json.dumps({'code':code,'calls':calls,"
+            "'children':children,'executable':sys.executable,'version':sys.version,"
+            "'source':module.sb.__file__}),encoding='utf-8')\n"
+            "sys.stdout.write(out);sys.stderr.write(err);raise SystemExit(code)\n",
+            encoding="utf-8")
+        # Test watchdog only; production run_command still has no deadline.
+        result = subprocess.run([sys.executable, "-B", str(program)], cwd=root,
+                                capture_output=True, text=True, encoding="utf-8", timeout=30)
+        observation = json.loads((root / "observation.json").read_text(encoding="utf-8"))
+        return result, observation
+
+    def test_acceptance_evidence_requires_successful_child_and_single_stdout_verdict(self):
+        import subprocess
+        from unittest.mock import patch
+        clean = self.VERDICT
+        for stdout in (clean, clean + "\n", "café Ω\r\n" + clean + "\r\nlog\r\n",
+                       clean + ", 0 ERRORS\n"):
+            with self.subTest(positive=stdout), patch.object(sb, "run_command", return_value=
+                    subprocess.CompletedProcess([], 0, stdout, "diagnostic only\n")):
+                baseline = sb.parse_acceptance()
+                self.assertEqual((baseline.test_functions, baseline.assertions, baseline.failures), (172, 1655, 0))
+        cases = (
+            (1, clean, "", "acceptance child exited 1"),
+            (23, clean, "", "acceptance child exited 23"),
+            (1, clean + ", 1 ERRORS", "", "acceptance child exited 1"),
+            (0, clean + ", 1 ERRORS", "", "reports failures or ERRORS"),
+            (0, clean.replace("0 failed", "1 failed"), "", "reports failures or ERRORS"),
+            (0, "", "", "found 0"),
+            (0, "", clean, "found 0"),
+            (0, "quoted: " + clean, "", "found 0"),
+            (0, clean + " trailing", "", "malformed"),
+            (0, clean.removesuffix(" failed"), "", "malformed"),
+            (0, clean + "\n" + clean, "", "found 2"),
+            (0, clean + "\nRSS v0.1.0 - broken test functions", "", "found 2"),
+        )
+        for code, stdout, stderr, cause in cases:
+            with self.subTest(code=code, stdout=stdout, stderr=stderr), \
+                    patch.object(sb, "run_command", return_value=subprocess.CompletedProcess([], code, stdout, stderr)):
+                with self.assertRaises(sb.AcceptanceEvidenceError) as raised:
+                    sb.parse_acceptance()
+                self.assertIn(cause, str(raised.exception))
+                self.assertEqual(raised.exception.child_exit, code)
+        with patch.object(sb, "run_command", side_effect=OSError("owned launch refusal")):
+            with self.assertRaisesRegex(sb.AcceptanceEvidenceError, "launch/read failed.*owned launch refusal") as raised:
+                sb.parse_acceptance()
+            self.assertIsNone(raised.exception.child_exit)
+            self.assertIsInstance(raised.exception.__cause__, OSError)
+
+    def test_acceptance_failure_blocks_downstream_and_publication(self):
+        import itertools
+        import json
+        import subprocess
+        outcomes = (
+            subprocess.CompletedProcess([], 1, self.VERDICT, "fixture error\n"),
+            subprocess.CompletedProcess([], 0, self.VERDICT + ", 1 ERRORS", ""),
+            subprocess.CompletedProcess([], 0, "", self.VERDICT),
+            subprocess.CompletedProcess([], 0, self.VERDICT + "\n" + self.VERDICT, ""),
+            OSError("owned launch refusal"),
+        )
+        with tempfile.TemporaryDirectory(prefix="rss_e1_barrier_") as directory:
+            root = Path(directory)
+            for flags in itertools.product((False, True), repeat=4):
+                args = [flag for enabled, flag in zip(flags, ("--check", "--require-clean", "--no-cov", "--no-claim")) if enabled]
+                for absent in (False, True):
+                    for outcome in outcomes:
+                        with self.subTest(args=args, absent=absent, outcome=repr(outcome)):
+                            self.seed(root)
+                            if absent:
+                                (root / "README.md").unlink(); (root / "docs/claim_matrix.md").unlink()
+                            before = MixedCurrentBaselineTests().files(root)
+                            code, calls, out, err, _children = self.invoke(root, args + ["--json"], outcome)
+                            self.assertEqual(code, 2, (calls, out, err))
+                            self.assertEqual(calls, ["inventory", "acceptance"])
+                            self.assertEqual(MixedCurrentBaselineTests().files(root), before)
+                            payload = json.loads(out[out.index("{"):])
+                            self.assertIsNone(payload["baseline"])
+                            self.assertEqual(payload["results"], [])
+                            self.assertIsNone(payload["stale_or_changed"])
+                            self.assertEqual(payload["proof_inventory"], MixedCurrentBaselineTests().inventory())
+                            self.assertEqual(payload["check"], flags[0])
+                            self.assertEqual(payload["claim_matrix_skipped"], flags[3])
+                            self.assertEqual(payload["acceptance_error"]["child_exit"],
+                                             None if isinstance(outcome, OSError) else outcome.returncode)
+                            self.assertIn("sync_baseline: " + payload["acceptance_error"]["reason"], err)
+                            self.assertNotIn("RESULT:", out)
+                            self.assertNotIn("Traceback", err)
+
+    def test_acceptance_success_preserves_sync_modes(self):
+        import itertools
+        import subprocess
+        from unittest.mock import patch
+        result = subprocess.CompletedProcess([], 0, self.VERDICT, "")
+        with tempfile.TemporaryDirectory(prefix="rss_e1_success_") as directory:
+            root = Path(directory)
+            for flags in itertools.product((False, True), repeat=4):
+                args = [flag for enabled, flag in zip(flags, ("--check", "--require-clean", "--no-cov", "--no-claim")) if enabled]
+                for absent in (False, True):
+                    self.seed(root)
+                    if absent:
+                        (root / "README.md").unlink()
+                    before = MixedCurrentBaselineTests().files(root)
+                    code, calls, _out, err, _children = self.invoke(root, args, result)
+                    self.assertEqual((code, err), (1 if flags[0] else 0, ""), (args, calls))
+                    self.assertEqual(calls[:3], ["inventory", "acceptance", "modules"])
+                    self.assertEqual("coverage" in calls, not flags[2])
+                    self.assertEqual("matrix-write" in calls, not flags[0] and not flags[3])
+                    self.assertEqual("matrix-read" in calls, not flags[3])
+                    self.assertEqual(calls.count("prepare"), 2)
+                    if flags[0]:
+                        self.assertNotIn("publish", calls)
+                        self.assertEqual(MixedCurrentBaselineTests().files(root), before)
+                    else:
+                        self.assertEqual(calls.count("publish"), 2)
+                        if absent:
+                            self.assertFalse((root / "README.md").exists())
+                        else:
+                            self.assertIn(b"172 test functions", (root / "README.md").read_bytes())
+                        current, current_calls, _out, err, _children = self.invoke(root, args + ["--check"], result)
+                        self.assertEqual((current, err), (0, ""))
+                        self.assertNotIn("publish", current_calls)
+            wrong = subprocess.CompletedProcess([], 0, self.VERDICT.replace("172 test", "173 test"), "")
+            code, calls, _out, err, _children = self.invoke(root, (), wrong)
+            self.assertEqual(code, 1)
+            self.assertEqual(calls, ["inventory", "acceptance"])
+            self.assertIn("executed acceptance function count", err)
+            with patch.object(sb, "run_command", side_effect=KeyboardInterrupt):
+                with self.assertRaises(KeyboardInterrupt):
+                    sb.parse_acceptance()
+
+    def test_acceptance_cli_failure_preserves_owned_outputs(self):
+        import json
+        repo = Path(__file__).resolve().parents[2]
+        cases = ((1, self.VERDICT, "", "acceptance child exited 1"),
+                 (0, self.VERDICT + ", 1 ERRORS", "", "reports failures or ERRORS"),
+                 (0, "", self.VERDICT, "found 0"),
+                 (0, self.VERDICT + "\n" + self.VERDICT, "", "found 2"))
+        with tempfile.TemporaryDirectory(prefix="rss_e1_child_Ω_") as directory:
+            root = Path(directory).resolve()
+            self.assertFalse(root.is_relative_to(repo))
+            for check in (False, True):
+                for child_exit, stdout, stderr, cause in cases:
+                    with self.subTest(check=check, child_exit=child_exit, cause=cause):
+                        self.seed(root)
+                        script = root / "tests/test_all.py"
+                        script.write_text(f"import sys\nsys.stdout.write({stdout!r})\nsys.stderr.write({stderr!r})\nraise SystemExit({child_exit})\n", encoding="utf-8")
+                        sentinels = {n: (root / n).read_bytes() for n in ("README.md", "docs/TESTING.md", "docs/claim_matrix.md", "preserved.bin")}
+                        args = ["--json"] + (["--check"] if check else [])
+                        result, observed = self.run_fixture_child(root, args)
+                        self.assertEqual(result.returncode, 2, (result.stdout, result.stderr, observed))
+                        self.assertEqual(observed["calls"], ["inventory", "acceptance"])
+                        self.assertEqual(len(observed["children"]), 1)
+                        child = observed["children"][0]
+                        self.assertEqual((child["returncode"], child["stdout"], child["stderr"]), (child_exit, stdout, stderr))
+                        payload = json.loads(result.stdout[result.stdout.index("{"):])
+                        self.assertIn(cause, payload["acceptance_error"]["reason"])
+                        self.assertEqual(payload["acceptance_error"]["child_exit"], child_exit)
+                        for name, content in sentinels.items():
+                            self.assertEqual((root / name).read_bytes(), content)
+            # The same assembled path succeeds; setup refusal cannot count as a negative.
+            self.seed(root)
+            (root / "tests/test_all.py").write_text(f"print({self.VERDICT!r})\n", encoding="utf-8")
+            positive, observed = self.run_fixture_child(root, ["--json"])
+            self.assertEqual(positive.returncode, 0, positive.stderr)
+            self.assertIn("publish", observed["calls"])
+            self.assertEqual(observed["children"][0]["returncode"], 0)
+            self.assertIn(b"172 test functions", (root / "README.md").read_bytes())
+        self.assertFalse(root.exists())
+
+
 if __name__ == "__main__":
     unittest.main()

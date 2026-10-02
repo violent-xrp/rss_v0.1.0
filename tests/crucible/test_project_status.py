@@ -28,7 +28,7 @@
 """BUILD-03: standalone Sigil Crucible status-caller proofs, not kernel totals.
 
 Run from the repository root: python -B tests/crucible/test_project_status.py -v
-Child results are synthetic. No live gate, generator CLI or runtime is run.
+Earlier methods use synthetic children; E1 observes sync main and an owned acceptance child, not a live gate or Kernel runtime.
 """
 from pathlib import Path as _S3aPath
 import sys as _S3aSys
@@ -435,6 +435,63 @@ class ProjectStatusTests(unittest.TestCase):
         self.assertEqual(normal.claim_tests, 2)
         self.assertEqual(normal.accounting_summary["standalone_methods"], 2)
         self.assertNotIn("| Registered acceptance functions | 5 |", normal_page)
+
+
+    def test_acceptance_evidence_failure_refuses_status_publication(self):
+        import importlib.util
+        from pathlib import Path
+        # The earlier methods are synthetic-only. This method first obtains real
+        # observed sync stdout/stderr; restore setUp's child tripwire for that run.
+        self.doCleanups()
+        suite_path = Path(__file__).with_name("test_sync_baseline.py")
+        spec = importlib.util.spec_from_file_location("e1_sync_fixture", suite_path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        fixture = module.AcceptanceOutcomeTests()
+        with tempfile.TemporaryDirectory(prefix="rss_e1_status_Ω_") as directory:
+            root = Path(directory).resolve()
+            self.assertFalse(root.is_relative_to(Path(__file__).resolve().parents[2]))
+            fixture.seed(root)
+            (root / "tests/test_all.py").write_text(
+                f"print({fixture.VERDICT!r})\nraise SystemExit(1)\n", encoding="utf-8")
+            result, observed = fixture.run_fixture_child(root, ["--check", "--require-clean", "--json"])
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertEqual(observed["calls"], ["inventory", "acceptance"])
+            self.assertEqual(observed["children"][0]["returncode"], 1)
+            payload = status.extract_json_payload(result.stdout)
+            self.assertIsNone(payload["baseline"])
+            self.assertEqual(payload["acceptance_error"]["child_exit"], 1)
+            self.assertIn("sync_baseline: acceptance child exited 1", result.stderr)
+            self.assertIsNone(status.extract_json_payload(result.stdout + "\n" + result.stderr))
+            page = root / "docs/PROJECT_STATUS.md"
+            for absent in (False, True):
+                if absent:
+                    page.unlink()
+                else:
+                    page.write_bytes(b"status sentinel\x00")
+                for args in ([], ["--check"], ["--stdout"]):
+                    with self.subTest(absent=absent, args=args), \
+                            patch.object(status, "REPO_ROOT", root), \
+                            patch.object(status, "run_command", return_value=result) as command, \
+                            patch.object(status.ProjectSnapshot, "from_sync_payload") as parse, \
+                            patch.object(status, "render_markdown") as render, \
+                            patch.object(status.Path, "write_text") as write, \
+                            patch.object(subprocess, "Popen", side_effect=AssertionError("unexpected Status child")) as child, \
+                            contextlib.redirect_stdout(io.StringIO()) as out, \
+                            contextlib.redirect_stderr(io.StringIO()) as err:
+                        self.assertEqual(status.main(args), 2)
+                        self.assertEqual(out.getvalue(), "")
+                        self.assertEqual(err.getvalue(),
+                            "build_project_status: could not parse sync_baseline JSON payload (exit 2)\n")
+                        command.assert_called_once_with([
+                            status.sys.executable, "tools/crucible/sync_baseline.py",
+                            "--check", "--require-clean", "--json"])
+                        parse.assert_not_called(); render.assert_not_called()
+                        write.assert_not_called(); child.assert_not_called()
+                        self.assertEqual(page.exists(), not absent)
+                        if not absent:
+                            self.assertEqual(page.read_bytes(), b"status sentinel\x00")
+        self.assertFalse(root.exists())
 
 
 if __name__ == "__main__":

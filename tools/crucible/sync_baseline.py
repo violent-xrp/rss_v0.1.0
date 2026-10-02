@@ -14,11 +14,14 @@ Usage:
     python tools/crucible/sync_baseline.py --json
     python tools/crucible/sync_baseline.py --no-cov --no-claim
 
+Clean acceptance is mandatory in every mode. --require-clean remains accepted
+for compatibility; it does not enable a weaker default mode.
+
 Exit codes:
     0  docs are synced and the acceptance runner is clean
     1  stale docs, unexplained numeric claims, or invalid proof accounting
-    2  acceptance runner reported failures, required coverage proof is unavailable,
-       --require-clean blocked sync, or archive ownership preflight failed
+    2  acceptance evidence is unsuccessful or unavailable, required coverage
+       proof is unavailable, or archive ownership preflight failed
 
 Use the repo venv on Windows:
     .\\.venv\\Scripts\\python.exe tools\\crucible\\sync_baseline.py
@@ -109,7 +112,7 @@ class Baseline:
 
 VERDICT_RE = re.compile(
     r"RSS\s+v[\d.]+\s*-\s*(\d+)\s+test\s+functions,\s+"
-    r"(\d+)\s+assertions\s+passed,\s+(\d+)\s+failed"
+    r"(\d+)\s+assertions\s+passed,\s+(\d+)\s+failed(?:,\s+(\d+)\s+ERRORS)?"
 )
 
 COVERAGE_TOTAL_RE = re.compile(
@@ -430,16 +433,32 @@ def run_command(args: list[str]) -> subprocess.CompletedProcess[str]:
     )
 
 
+class AcceptanceEvidenceError(RuntimeError):
+    """The acceptance child did not supply one successful, clean stdout verdict."""
+
+    def __init__(self, reason: str, child_exit: int | None):
+        super().__init__(reason)
+        self.child_exit = child_exit
+
+
 def parse_acceptance() -> Baseline:
-    result = run_command([sys.executable, "tests/test_all.py"])
-    output = f"{result.stdout}\n{result.stderr}"
-    match = VERDICT_RE.search(output)
-    if not match:
-        tail = "\n".join(output.splitlines()[-30:])
-        raise SystemExit(
-            "sync_baseline: could not parse tests/test_all.py verdict.\n"
-            f"Last 30 lines:\n{tail}"
-        )
+    try:
+        result = run_command([sys.executable, "tests/test_all.py"])
+    except OSError as exc:
+        raise AcceptanceEvidenceError(f"acceptance child launch/read failed: {exc}", None) from exc
+    if result.returncode != 0:
+        raise AcceptanceEvidenceError(
+            f"acceptance child exited {result.returncode}", result.returncode)
+    candidates = [line for line in result.stdout.splitlines()
+                  if line.startswith("RSS v") and "test functions" in line]
+    if len(candidates) != 1:
+        raise AcceptanceEvidenceError(
+            f"expected exactly one acceptance stdout verdict; found {len(candidates)}", 0)
+    match = VERDICT_RE.fullmatch(candidates[0])
+    if match is None:
+        raise AcceptanceEvidenceError("malformed acceptance stdout verdict", 0)
+    if int(match.group(3)) or int(match.group(4) or 0):
+        raise AcceptanceEvidenceError("acceptance verdict reports failures or ERRORS", 0)
     return Baseline(
         test_functions=int(match.group(1)),
         assertions=int(match.group(2)),
@@ -813,7 +832,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument(
         "--require-clean",
         action="store_true",
-        help="Abort before doc sync if the acceptance runner reports failures.",
+        help="Compatibility flag: clean acceptance is mandatory in every mode.",
     )
     args = parser.parse_args(argv)
 
@@ -852,7 +871,18 @@ def main(argv: Optional[list[str]] = None) -> int:
     print("=" * 60)
 
     print("[1/3] Running canonical acceptance runner...")
-    baseline = parse_acceptance()
+    try:
+        baseline = parse_acceptance()
+    except AcceptanceEvidenceError as exc:
+        print(f"sync_baseline: {exc}", file=sys.stderr)
+        if args.json:
+            print(json.dumps({
+                "acceptance_error": {"reason": str(exc), "child_exit": exc.child_exit},
+                "baseline": None, "proof_inventory": inventory, "results": [],
+                "stale_or_changed": None, "check": args.check,
+                "claim_matrix_skipped": args.no_claim,
+            }, indent=2, sort_keys=True))
+        return 2
     print(
         f"      {baseline.test_functions} test functions, "
         f"{baseline.assertions} assertions, {baseline.failures} failures"
@@ -864,21 +894,6 @@ def main(argv: Optional[list[str]] = None) -> int:
         )
     baseline.source_modules = count_source_modules()
     print(f"      {baseline.source_modules} tracked src/rss modules")
-
-    if args.require_clean and not baseline.clean:
-        print()
-        print("RESULT: acceptance runner is not clean; doc sync blocked by --require-clean.")
-        payload = {
-            "baseline": asdict(baseline),
-            "proof_inventory": inventory,
-            "results": [],
-            "check": args.check,
-            "stale_or_changed": None,
-            "blocked_by_require_clean": True,
-        }
-        if args.json:
-            print(json.dumps(payload, indent=2, sort_keys=True))
-        return 2
 
     if args.no_cov:
         print("[2/3] Coverage skipped")
