@@ -1756,3 +1756,32 @@ separately in the local checkpoint packet. Earlier historical receipt text stays
 unchanged. Windows Job Objects are selected for E2 design only; implementation
 awaits the completed contract and independent review. BUILD-03 stays open and
 DOCS-04 stays closed. No Main/Lab promotion, push, release or cleanup is included.
+
+
+## 2026-10-03 BUILD-03 E2 Ownership Local Checkpoint
+
+Independent implementation review returned PASS; the human authorized a local
+Roots checkpoint with the catalog boundary wording corrected and the disclosed
+unassociated-child shutdown limitation retained. See the
+[ownership contract](../TESTING.md#build-03-run-command-ownership) and
+[landing disposition](../SIGIL_CRUCIBLE.md#e2-ownership-local-checkpoint-disposition).
+
+The helper establishes Windows Job Object ownership before child resumption,
+observes descendant completion and preserves text-mode newline behavior.
+Module-count Git uses the helper; inventory-discovery Git remains outside it.
+The reviewed source and proof bytes are unchanged at landing. Only the catalog
+statement, owner-generated records and checkpoint bookkeeping change after review.
+
+Retained correction evidence on CPython 3.13.13 records the ownership suite,
+full synchronizer suite, Status and inventory checks passing. An isolated
+old-helper control exposes the newline regression with an assertion failure,
+while unchanged acceptance-outcome proofs remain green on the corrected helper.
+Fresh landing execution and preservation evidence are bound separately in the
+local checkpoint packet; earlier receipts and execution scopes remain intact.
+
+This slice does not establish time limits, output caps, bounded memory or bounded
+shutdown. Failed termination of a never-associated suspended child can still
+block exit observation or reader joins; kill-on-close cannot reach that child.
+BUILD-03 remains open for supervision budgets, prerequisite scheduling and Status
+stream parsing. BUILD-02 keeps cleanup/recovery; DOCS-04 remains closed.
+No Main/Lab promotion, push, tag, release or cleanup is included.

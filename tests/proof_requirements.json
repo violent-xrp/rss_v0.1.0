@@ -87,6 +87,14 @@
       ],
       "owner": "docs/TESTING.md#build-03-acceptance-outcome-before-publication",
       "statement": "Baseline owner work requires a successful clean acceptance stdout verdict; failures refuse downstream publication, with the current normal Status stream-refusal behavior explicitly proved."
+    },
+    "BUILD-03::run-command-job-ownership": {
+      "kind": "development",
+      "component_scope": [
+        "crucible"
+      ],
+      "owner": "docs/TESTING.md#build-03-run-command-ownership",
+      "statement": "sync_baseline.run_command owns Windows Job Object child trees with suspend-assign-resume, observed terminate-or-unconfirmed shutdown, F2/K1 idle membership, concurrent pipes, nested-job K4 fixture success, and visible ChildSupervisionError refusal off Windows; module-count Git stays on this helper."
     }
   },
   "registered": {
@@ -1875,6 +1883,25 @@
       ],
       "requirements": [
         "BUILD-03::acceptance-outcome-before-publication"
+      ]
+    },
+    "tests/crucible/test_sync_baseline.py::RunCommandOwnershipTests": {
+      "methods": [
+        "test_platform_gate_refuse_message",
+        "test_off_windows_refuse_via_os_name_gate",
+        "test_happy_path_ownership_idle_and_streams",
+        "test_pipe_readers_do_not_deadlock_on_both_streams",
+        "test_assign_fail_uses_terminate_process_not_job",
+        "test_truncated_pid_list_does_not_claim_idle",
+        "test_k4_nested_outer_job_assign_into_empty_inner",
+        "test_run_command_waits_for_in_job_descendant",
+        "test_late_assign_escaped_grandchild_negative",
+        "test_old_subprocess_run_returns_while_descendant_alive",
+        "test_child_supervision_error_str_preserves_primary_and_secondary",
+        "test_module_count_git_stays_on_run_command"
+      ],
+      "requirements": [
+        "BUILD-03::run-command-job-ownership"
       ]
     }
   }

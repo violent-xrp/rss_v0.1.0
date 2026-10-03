@@ -15,6 +15,9 @@ direct acceptance and test-created temporary files still require care.
 Acceptance requires Git on PATH and a writable external TEMP directory outside
 the checkout. The registered source-boundary proof reads the Git index and
 creates an owned temporary Git repository; missing prerequisites fail the run.
+The baseline synchronizer, full public hygiene gate and normal Project Status
+generation additionally require Windows for the E2 Job Object helper. This
+restriction does not make the direct canonical acceptance command Windows-only.
 
 Use:
 
@@ -867,7 +870,7 @@ host confinement. No `--check` freshness mode is introduced.
 #### Compatibility and identified proof
 
 The hygiene wrapper's [floor call](../tools/crucible/check_public_hygiene.py#L281), baseline's
-[no-flag writer](../tools/crucible/sync_baseline.py#L519) and canonical
+[no-flag writer](../tools/crucible/sync_baseline.py#L1215) and canonical
 [direct floor proof](../tests/test_docs_tooling.py#L308) retain their interfaces.
 Unsupported arguments becoming errors is intentional. Untracked/external
 callers were not inventoried. Matrix rebuild failure now refuses without an old-file or stdout-summary fallback; the fixture-level floor API remains available.
@@ -2254,8 +2257,9 @@ Requirement BUILD-03::acceptance-outcome-before-publication is development-kind
 and Crucible-scoped. Its catalog owner is this heading. A class-level requirement
 link means the class contains at least one proof of that requirement; it does not
 claim every method proves it. The four new AcceptanceOutcomeTests methods and one
-new ProjectStatusTests method are standalone infrastructure proofs. Current
-declaration: eight standalone classes / 138 methods, separate from canonical
+new ProjectStatusTests method are standalone infrastructure proofs. At the
+2026-09-30 E1 snapshot, eight standalone classes / 138 methods were declared,
+separate from canonical
 registered proofs; no canonical registration or registration-count pin changes.
 
 Fixtures cover all check/require-clean/no-cov/no-claim combinations, existing and
@@ -2289,8 +2293,9 @@ E1 execution evidence (2026-09-30, CPython 3.13.13):
 
 The baseline owner measured **184 functions / 3073 assertions / 0 failures**,
 **92.7%** statement coverage and **25** tracked Kernel modules. The canonical
-registry and its count pins are unchanged. The generated inventory declares
-eight standalone classes / 138 methods, 181 Pact-tagged registered proofs and
+registry and its count pins are unchanged. At that 2026-09-30 E1 snapshot,
+the generated inventory declared eight standalone classes / 138 methods,
+181 Pact-tagged registered proofs and
 three non-Pact registered proofs; categories are not summed. No separate pytest,
 input-suite or proof-support rerun is claimed for E1; their source bytes are
 unchanged, and the normal acceptance/coverage path ran through the baseline owner.
@@ -2302,3 +2307,49 @@ The negative-control verifier's corrected expected freshness exit is packet
 tooling only; both original negative logs and their source composition remain.
 No source fix, stream-stripping workaround or changed assertion was needed to
 obtain the E1 pass. No staging, checkpoint, push or promotion is implied.
+
+### BUILD-03 Run Command Ownership
+
+Independently reviewed BUILD-03 E2 child ownership on `sync_baseline.run_command`, accepted for local checkpoint on 2026-10-03.
+Windows Job Object supervision uses CREATE_SUSPENDED, AssignProcessToJobObject,
+membership check, and ResumeThread. Assign-fail requests TerminateProcess and
+observes exit. After association, TerminateJobObject results are checked. A
+failed request uses a non-blocking direct-exit check and a complete job-membership
+query; a dead direct child alone does not confirm shutdown. Query failure or
+non-idle membership records shutdown_unconfirmed. Unconfirmed associated shutdown
+closes hJob (KILL_ON_JOB_CLOSE) before reader joins; post-resume job-query errors
+follow the same close-before-join ordering and preserve the primary diagnostic.
+L1 has no production deadline, output byte cap, bounded memory or bounded-shutdown
+guarantee. In particular, failed TerminateProcess on the never-associated suspended
+child can leave the infinite exit wait or reader joins blocked. Kill-on-close
+cannot reach that child; cancellable reader I/O and time bounds remain follow-up.
+Idle is
+complete F2/K1 PID-list membership, not WaitForSingleObject(hJob). Off Windows,
+run_command raises ChildSupervisionError (ownership unavailable). Module-count
+git ls-files stays on this helper. Standalone RunCommandOwnershipTests prove
+happy-path streams, pipe concurrency, assign-fail observation, truncated-list
+non-idle, K4 nested outer-job via a fresh child (not the test runner), in-job
+descendant wait, late-assign escaped-grandchild cleanup (rows 2c/4), and an
+old-source subprocess.run comparison. Requirement
+BUILD-03::run-command-job-ownership is development-kind and Crucible-scoped; its
+catalog owner is this heading. The E2 declaration is nine standalone classes /
+150 methods, separate from the unchanged canonical registration. The existing
+truncated-list method also covers failed termination with live/unknown membership
+and post-resume query failure with job close before reader joins. K4 classifies
+inner-job creation and limit-setting failures as setup; assignment and membership
+failures remain red. The old-runner comparison uses marker absence rather than a
+subsecond elapsed-time requirement.
+
+
+E2 correction validation (2026-10-02, CPython 3.13.13): the ownership class passed
+all 12 methods, the full synchronizer suite passed 28, Status passed 17 and
+inventory passed 14. These overlapping executions are not added as proof totals.
+The first full synchronizer run exposed two unchanged E1 assertions failing on
+raw CRLF output. The helper now preserves the earlier text-mode universal-newline
+behavior for both streams, pinned against subprocess.run(text=True). Restoring
+only the prior Windows helper in an isolated process produces one expected
+assertion failure with zero errors or skips. Existing E1 assertions are unchanged.
+The earlier 3.14.3 summary remains historical evidence, not an acceptance-
+interpreter run. Per-run commands, environment, source hashes, streams and exits
+are retained in the correction packet. Owner-generated refresh and final hygiene
+are recorded there separately. Independent implementation review subsequently returned PASS; the human authorized the local checkpoint with the catalog wording corrected and the disclosed unassociated-child shutdown limitation retained.

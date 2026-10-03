@@ -32,7 +32,9 @@ _S3A_ROOT = _S3aPath(__file__).resolve().parents[2]
 if str(_S3A_ROOT) not in _S3aSys.path:
     _S3aSys.path.insert(0, str(_S3A_ROOT))
 import tempfile
+import sys
 import unittest
+import unittest.mock
 from pathlib import Path
 
 from tools.crucible import sync_baseline as sb
@@ -944,6 +946,538 @@ class AcceptanceOutcomeTests(unittest.TestCase):
             self.assertEqual(observed["children"][0]["returncode"], 0)
             self.assertIn(b"172 test functions", (root / "README.md").read_bytes())
         self.assertFalse(root.exists())
+
+
+
+class RunCommandOwnershipTests(unittest.TestCase):
+    """BUILD-03 E2 ownership proofs for sync_baseline.run_command (contract K1-K4 / C1-C3)."""
+
+    @classmethod
+    def setUpClass(cls):
+        import tools.crucible.sync_baseline as sb_mod
+        cls.sb = sb_mod
+        cls.repo_root = str(_S3A_ROOT)
+
+    def test_platform_gate_refuse_message(self):
+        # L2: refuse path must not require WinAPI load; primary is ownership-unavailable.
+        sb = self.sb
+        with unittest.mock.patch.object(sb, "_platform_supports_job_ownership", return_value=False):
+            with self.assertRaises(sb.ChildSupervisionError) as ctx:
+                sb.run_command([sys.executable, "-c", "pass"])
+            self.assertIn("ownership unavailable on this platform", str(ctx.exception))
+            self.assertEqual(ctx.exception.primary, "ownership unavailable on this platform")
+
+    def test_off_windows_refuse_via_os_name_gate(self):
+        sb = self.sb
+        with unittest.mock.patch.object(sb, "_platform_supports_job_ownership", return_value=False):
+            with self.assertRaises(sb.ChildSupervisionError) as ctx:
+                sb.run_command(["git", "--version"])
+            exc = ctx.exception
+            self.assertIsInstance(exc, OSError)
+            self.assertIsInstance(exc, sb.ChildSupervisionError)
+            self.assertIn("unavailable on this platform", exc.primary)
+
+        # Also exercise the real gate function against os.name.
+        with unittest.mock.patch.object(sb.os, "name", "posix"):
+            self.assertFalse(sb._platform_supports_job_ownership())
+            with self.assertRaises(sb.ChildSupervisionError):
+                sb.run_command([sys.executable, "-c", "pass"])
+
+    def test_happy_path_ownership_idle_and_streams(self):
+        sb = self.sb
+        result = sb.run_command([
+            sys.executable, "-c",
+            "import sys; sys.stdout.write('OUT-OK\\n'); sys.stderr.write('ERR-OK\\n')",
+        ])
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("OUT-OK", result.stdout)
+        self.assertIn("ERR-OK", result.stderr)
+        self.assertTrue(sb._windows_apis_loaded())
+
+        script = "import os; os.write(1, b'A\\r\\nB\\rC\\n'); os.write(2, b'D\\r\\nE\\rF\\n')"
+        expected = sb.subprocess.run(
+            [sys.executable, "-c", script], capture_output=True, text=True,
+            encoding="utf-8", errors="replace", check=False,
+        )
+        actual = sb.run_command([sys.executable, "-c", script])
+        self.assertEqual((actual.returncode, actual.stdout, actual.stderr),
+                         (expected.returncode, expected.stdout, expected.stderr))
+        self.assertEqual(actual.stdout, "A\nB\nC\n")
+        self.assertEqual(actual.stderr, "D\nE\nF\n")
+
+    def test_pipe_readers_do_not_deadlock_on_both_streams(self):
+        sb = self.sb
+        # Child writes large volumes to both stdout and stderr concurrently.
+        script = (
+            "import sys\n"
+            "chunk = b'X' * 4096\n"
+            "for _ in range(64):\n"
+            "    sys.stdout.buffer.write(chunk)\n"
+            "    sys.stderr.buffer.write(chunk)\n"
+            "    sys.stdout.buffer.flush()\n"
+            "    sys.stderr.buffer.flush()\n"
+        )
+        result = sb.run_command([sys.executable, "-c", script])
+        self.assertEqual(result.returncode, 0, (result.stdout[:80], result.stderr[:80]))
+        self.assertEqual(result.stdout.count("X"), 64 * 4096)
+        self.assertEqual(result.stderr.count("X"), 64 * 4096)
+
+    def test_assign_fail_uses_terminate_process_not_job(self):
+        sb = self.sb
+        api = sb._get_winapi()
+        kernel32 = api["kernel32"]
+        calls = {"TerminateProcess": 0, "TerminateJobObject": 0, "Assign": 0}
+        observed = []
+        real_assign = kernel32.AssignProcessToJobObject
+        real_tp = kernel32.TerminateProcess
+        real_tj = kernel32.TerminateJobObject
+        real_obs = sb._observe_process_exit
+
+        def assign_fail(h_job, h_process):
+            calls["Assign"] += 1
+            api["ctypes"].set_last_error(5)  # ACCESS_DENIED
+            return 0
+
+        def tp(h, code):
+            calls["TerminateProcess"] += 1
+            return real_tp(h, code)
+
+        def tj(h, code):
+            calls["TerminateJobObject"] += 1
+            return real_tj(h, code)
+
+        def obs(api_arg, h_process, secondary):
+            ok = real_obs(api_arg, h_process, secondary)
+            observed.append(ok)
+            return ok
+
+        kernel32.AssignProcessToJobObject = assign_fail
+        kernel32.TerminateProcess = tp
+        kernel32.TerminateJobObject = tj
+        sb._observe_process_exit = obs
+        try:
+            with self.assertRaises(sb.ChildSupervisionError) as ctx:
+                sb.run_command([sys.executable, "-c", "import time; time.sleep(30)"])
+            exc = ctx.exception
+            self.assertIn("AssignProcessToJobObject failed", exc.primary)
+            self.assertGreaterEqual(calls["Assign"], 1)
+            self.assertGreaterEqual(calls["TerminateProcess"], 1)
+            self.assertEqual(calls["TerminateJobObject"], 0)
+            # Observed exit required (not call-order alone).
+            self.assertTrue(observed, "assign-fail must observe process exit")
+            self.assertTrue(observed[0], f"assign-fail exit not observed: {exc.secondary}")
+            self.assertFalse(
+                any("STILL_ACTIVE" in s for s in exc.secondary),
+                exc.secondary,
+            )
+        finally:
+            kernel32.AssignProcessToJobObject = real_assign
+            kernel32.TerminateProcess = real_tp
+            kernel32.TerminateJobObject = real_tj
+            sb._observe_process_exit = real_obs
+
+    def test_truncated_pid_list_does_not_claim_idle(self):
+        sb = self.sb
+        # Unit-test the idle helper: truncated (complete=False) must not be idle,
+        # even if the truncated view shows zero PIDs in the list buffer.
+        with unittest.mock.patch.object(
+            sb, "query_job_process_id_list", return_value=(False, 3, [])
+        ):
+            self.assertFalse(sb.job_membership_idle(object()))
+        with unittest.mock.patch.object(
+            sb, "query_job_process_id_list", return_value=(True, 0, [])
+        ):
+            self.assertTrue(sb.job_membership_idle(object()))
+        with unittest.mock.patch.object(
+            sb, "query_job_process_id_list", return_value=(True, 2, [1, 2])
+        ):
+            self.assertFalse(sb.job_membership_idle(object()))
+
+        # Direct-child exit alone cannot establish job shutdown.
+        with unittest.mock.patch.object(sb, "_request_terminate_job", return_value=False), \
+             unittest.mock.patch.object(sb, "_observe_process_exit_nonblocking", return_value=True):
+            for idle in (False, True):
+                notes = []
+                with unittest.mock.patch.object(sb, "job_membership_idle", return_value=idle):
+                    self.assertEqual(sb._shutdown_after_job_terminate({}, 1, 2, notes), idle)
+                if not idle:
+                    self.assertIn("shutdown_unconfirmed", " ".join(notes))
+            notes = []
+            with unittest.mock.patch.object(sb, "job_membership_idle", side_effect=OSError("query-refused")):
+                self.assertFalse(sb._shutdown_after_job_terminate({}, 1, 2, notes))
+            self.assertIn("query-refused", " ".join(notes))
+        with unittest.mock.patch.object(sb, "_request_terminate_job", return_value=True), \
+             unittest.mock.patch.object(sb, "_observe_process_exit", return_value=True), \
+             unittest.mock.patch.object(sb, "_wait_job_idle", side_effect=OSError("query-refused")):
+            notes = []
+            self.assertFalse(sb._shutdown_after_job_terminate({}, 1, 2, notes))
+            self.assertIn("shutdown_unconfirmed", " ".join(notes))
+        # Pin job close before reader joins on the post-resume query failure.
+        events = []
+        close = sb._close_handle
+        join = sb.threading.Thread.join
+        def observed_close(api, handle):
+            events.append("close")
+            return close(api, handle)
+        def query_failure(api, handle):
+            events.append("query-failed")
+            raise OSError("post-resume-query-refused")
+        def observed_join(thread, *args, **kwargs):
+            events.append("join")
+            return join(thread, *args, **kwargs)
+        with unittest.mock.patch.object(sb, "_wait_job_idle", side_effect=query_failure), \
+             unittest.mock.patch.object(sb, "_close_handle", side_effect=observed_close), \
+             unittest.mock.patch.object(sb.threading.Thread, "join", new=observed_join):
+            with self.assertRaises(sb.ChildSupervisionError) as ctx:
+                sb.run_command([sys.executable, "-c", "print('finished')"])
+        self.assertEqual(ctx.exception.primary, "job idle observation failed")
+        self.assertIn("post-resume-query-refused", str(ctx.exception))
+        tail = events[events.index("query-failed") + 1:]
+        self.assertEqual(tail[0], "close")
+        self.assertIn("join", tail)
+
+    def test_k4_nested_outer_job_assign_into_empty_inner(self):
+        """K4: fresh child joins an outer job then calls run_command.
+
+        Do NOT AssignProcessToJobObject on the test-runner process.
+        SETUP_FAIL only if that child cannot establish the outer job or empty inner job.
+        Nested-assign failure after valid setup scores red (not skip).
+        """
+        import json
+        import os
+        import subprocess
+
+        helper = r"""
+import json, os, sys
+sys.path.insert(0, os.environ["RSS_REPO_ROOT"])
+from tools.crucible import sync_baseline as sb
+api = sb._get_winapi()
+ctypes = api["ctypes"]
+wintypes = api["wintypes"]
+kernel32 = api["kernel32"]
+h_outer = kernel32.CreateJobObjectW(None, None)
+if not h_outer:
+    print(json.dumps({"status": "SETUP_FAIL", "reason": "CreateJobObjectW outer"}))
+    raise SystemExit(0)
+try:
+    kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+    kernel32.GetCurrentProcess.argtypes = []
+    cur = kernel32.GetCurrentProcess()
+    if not kernel32.AssignProcessToJobObject(h_outer, cur):
+        err = ctypes.get_last_error()
+        print(json.dumps({
+            "status": "SETUP_FAIL",
+            "reason": f"AssignProcessToJobObject outer err={err}",
+        }))
+        raise SystemExit(0)
+    try:
+        result = sb.run_command([sys.executable, "-c", "print('K4-NEST-OK')"])
+    except sb.ChildSupervisionError as exc:
+        setup = exc.primary.startswith((
+            "CreateJobObjectW failed:",
+            "SetInformationJobObject(KILL_ON_JOB_CLOSE) failed:",
+        ))
+        status = "SETUP_FAIL" if setup else "NEST_FAIL"
+        print(json.dumps({"status": status, "reason": exc.primary, "error": str(exc)}))
+        raise SystemExit(0)
+    print(json.dumps({
+        "status": "OK",
+        "returncode": result.returncode,
+        "stdout": result.stdout,
+    }))
+finally:
+    kernel32.CloseHandle(h_outer)
+"""
+        env = os.environ.copy()
+        env["RSS_REPO_ROOT"] = self.repo_root
+        proc = subprocess.run(
+            [sys.executable, "-c", helper],
+            cwd=self.repo_root,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        if proc.returncode != 0 and not proc.stdout.strip():
+            self.fail(f"K4 helper crashed: rc={proc.returncode} stderr={proc.stderr[:500]}")
+        try:
+            payload = json.loads(proc.stdout.strip().splitlines()[-1])
+        except Exception as exc:
+            self.fail(f"K4 helper bad stdout: {proc.stdout!r} / {proc.stderr!r} ({exc})")
+        if payload.get("status") == "SETUP_FAIL":
+            self.skipTest(f"SETUP_FAIL: {payload.get('reason')}")
+        if payload.get("status") == "NEST_FAIL":
+            self.fail(f"nested assign/run failed after valid outer setup: {payload.get('error')}")
+        self.assertEqual(payload.get("status"), "OK", payload)
+        self.assertEqual(payload.get("returncode"), 0)
+        self.assertIn("K4-NEST-OK", payload.get("stdout", ""))
+
+    def test_run_command_waits_for_in_job_descendant(self):
+        """Descendant that outlives the direct child: run_command must not return early."""
+        import os
+        import time
+
+        sb = self.sb
+        with tempfile.TemporaryDirectory() as tmp:
+            marker = os.path.join(tmp, "grandchild_done.txt")
+            # Grandchild DEVNULL stdio so pipe EOF is not the waiter; job idle is.
+            # os._exit so interpreter shutdown does not wait on Popen.
+            script = (
+                "import os, subprocess, sys\n"
+                f"marker = {marker!r}\n"
+                "code = (\n"
+                "    'import time, pathlib\\n'\n"
+                "    'time.sleep(1.2)\\n'\n"
+                "    'pathlib.Path(%r).write_text(\"done\")' % marker\n"
+                ")\n"
+                "subprocess.Popen(\n"
+                "    [sys.executable, '-c', code],\n"
+                "    stdin=subprocess.DEVNULL,\n"
+                "    stdout=subprocess.DEVNULL,\n"
+                "    stderr=subprocess.DEVNULL,\n"
+                ")\n"
+                "print('CHILD-EXIT', flush=True)\n"
+                "os._exit(0)\n"
+            )
+            t0 = time.monotonic()
+            result = sb.run_command([sys.executable, "-c", script])
+            elapsed = time.monotonic() - t0
+            self.assertEqual(result.returncode, 0, (result.stdout, result.stderr))
+            self.assertTrue(
+                os.path.exists(marker),
+                "run_command returned before in-job descendant finished",
+            )
+            self.assertGreaterEqual(
+                elapsed, 1.0,
+                f"returned too fast ({elapsed:.3f}s); descendant not awaited",
+            )
+
+    def test_late_assign_escaped_grandchild_negative(self):
+        """Rows 2c/4: READY->SPAWN_NOW->GRANDCHILD_STARTED then late assign; grandchild outside job.
+
+        Setup failure is not a passing negative. Escaped grandchild needs owned-handle cleanup
+        and observed exit (job terminate is not its cleanup).
+        """
+        import os
+        import subprocess
+        import time
+
+        sb = self.sb
+        api = sb._get_winapi()
+        ctypes = api["ctypes"]
+        wintypes = api["wintypes"]
+        kernel32 = api["kernel32"]
+
+        PROCESS_TERMINATE = 0x0001
+        SYNCHRONIZE = 0x00100000
+        PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+        PROCESS_SET_QUOTA = 0x0100
+        gc_access = PROCESS_TERMINATE | SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION
+        child_access = PROCESS_SET_QUOTA | PROCESS_TERMINATE | SYNCHRONIZE
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ready = os.path.join(tmp, "READY")
+            spawn_now = os.path.join(tmp, "SPAWN_NOW")
+            started = os.path.join(tmp, "GRANDCHILD_STARTED")
+            release = os.path.join(tmp, "RELEASE")
+            child_script = (
+                "import os, subprocess, sys, time\n"
+                f"ready, spawn_now, started, release = {ready!r}, {spawn_now!r}, {started!r}, {release!r}\n"
+                "with open(ready, 'w') as f: f.write('1')\n"
+                "deadline = time.time() + 20\n"
+                "while not os.path.exists(spawn_now):\n"
+                "    if time.time() > deadline:\n"
+                "        raise SystemExit('SETUP_FAIL handshake SPAWN_NOW')\n"
+                "    time.sleep(0.05)\n"
+                "gc_code = (\n"
+                "    'import os, time\\n'\n"
+                "    'r = %r\\n'\n"
+                "    'd = time.time() + 30\\n'\n"
+                "    'while not os.path.exists(r):\\n'\n"
+                "    '    if time.time() > d: break\\n'\n"
+                "    '    time.sleep(0.05)'\n"
+                ") % release\n"
+                "g = subprocess.Popen(\n"
+                "    [sys.executable, '-c', gc_code],\n"
+                "    stdin=subprocess.DEVNULL,\n"
+                "    stdout=subprocess.DEVNULL,\n"
+                "    stderr=subprocess.DEVNULL,\n"
+                ")\n"
+                "with open(started, 'w') as f: f.write(str(g.pid))\n"
+                "deadline = time.time() + 30\n"
+                "while not os.path.exists(release):\n"
+                "    if time.time() > deadline:\n"
+                "        break\n"
+                "    time.sleep(0.05)\n"
+            )
+
+            h_job = kernel32.CreateJobObjectW(None, None)
+            if not h_job:
+                self.skipTest("SETUP_FAIL: could not create job for late-assign fixture")
+            h_gc = None
+            h_child = None
+            proc = None
+            try:
+                proc = subprocess.Popen(
+                    [sys.executable, "-c", child_script],
+                    cwd=self.repo_root,
+                )
+                deadline = time.time() + 20
+                while not os.path.exists(ready):
+                    if time.time() > deadline:
+                        self.skipTest("SETUP_FAIL: READY handshake timeout")
+                    if proc.poll() is not None:
+                        self.skipTest(
+                            f"SETUP_FAIL: child exited before READY rc={proc.returncode}"
+                        )
+                    time.sleep(0.05)
+                with open(spawn_now, "w") as f:
+                    f.write("1")
+                deadline = time.time() + 20
+                while not os.path.exists(started):
+                    if time.time() > deadline:
+                        self.skipTest("SETUP_FAIL: GRANDCHILD_STARTED handshake timeout")
+                    if proc.poll() is not None and not os.path.exists(started):
+                        self.skipTest("SETUP_FAIL: child exited before GRANDCHILD_STARTED")
+                    time.sleep(0.05)
+                with open(started, encoding="utf-8") as f:
+                    gc_pid = int(f.read().strip())
+
+                kernel32.OpenProcess.restype = wintypes.HANDLE
+                kernel32.OpenProcess.argtypes = [
+                    wintypes.DWORD, wintypes.BOOL, wintypes.DWORD,
+                ]
+                h_gc = kernel32.OpenProcess(gc_access, False, gc_pid)
+                if not h_gc:
+                    self.skipTest(
+                        f"SETUP_FAIL: OpenProcess grandchild failed "
+                        f"err={ctypes.get_last_error()}"
+                    )
+
+                h_child = kernel32.OpenProcess(child_access, False, proc.pid)
+                if not h_child:
+                    self.skipTest(
+                        f"SETUP_FAIL: OpenProcess direct child failed "
+                        f"err={ctypes.get_last_error()}"
+                    )
+                if not kernel32.AssignProcessToJobObject(h_job, h_child):
+                    err = ctypes.get_last_error()
+                    self.skipTest(f"SETUP_FAIL: late AssignProcessToJobObject err={err}")
+
+                in_job = wintypes.BOOL(False)
+                if not kernel32.IsProcessInJob(h_gc, h_job, ctypes.byref(in_job)):
+                    self.fail(
+                        f"IsProcessInJob(grandchild) API failed: {ctypes.get_last_error()}"
+                    )
+                self.assertFalse(
+                    bool(in_job.value),
+                    "NEGATIVE requires escaped grandchild outside the job",
+                )
+
+                secondary = []
+                if not kernel32.TerminateProcess(h_gc, 1):
+                    err = ctypes.get_last_error()
+                    if err != api["ERROR_ACCESS_DENIED"]:
+                        secondary.append(f"TerminateProcess failed: {err}")
+                observed = sb._observe_process_exit(api, h_gc, secondary)
+                self.assertTrue(
+                    observed,
+                    f"escaped grandchild exit unconfirmed: {secondary}",
+                )
+            finally:
+                try:
+                    with open(release, "w") as f:
+                        f.write("1")
+                except OSError:
+                    pass
+                if h_child:
+                    kernel32.CloseHandle(h_child)
+                if h_gc:
+                    kernel32.CloseHandle(h_gc)
+                if proc is not None:
+                    try:
+                        proc.wait(timeout=10)
+                    except Exception:
+                        try:
+                            proc.kill()
+                        except Exception:
+                            pass
+                kernel32.CloseHandle(h_job)
+
+    def test_old_subprocess_run_returns_while_descendant_alive(self):
+        """Old-source comparison: bare subprocess.run returns while a descendant lives.
+
+        Grandchild uses DEVNULL stdio and the child os._exit so neither pipe EOF nor
+        interpreter shutdown waits on the descendant. run_command still waits (job idle);
+        subprocess.run must not. These proofs would fail against the pre-ownership helper.
+        """
+        import os
+        import subprocess
+        import time
+
+        with tempfile.TemporaryDirectory() as tmp:
+            marker = os.path.join(tmp, "gc_done.txt")
+            script = (
+                "import os, subprocess, sys\n"
+                f"marker = {marker!r}\n"
+                "code = (\n"
+                "    'import time, pathlib\\n'\n"
+                "    'time.sleep(1.5)\\n'\n"
+                "    'pathlib.Path(%r).write_text(\"done\")' % marker\n"
+                ")\n"
+                "subprocess.Popen(\n"
+                "    [sys.executable, '-c', code],\n"
+                "    stdin=subprocess.DEVNULL,\n"
+                "    stdout=subprocess.DEVNULL,\n"
+                "    stderr=subprocess.DEVNULL,\n"
+                ")\n"
+                "print('CHILD-EXIT', flush=True)\n"
+                "os._exit(0)\n"
+            )
+            result = subprocess.run(
+                [sys.executable, "-c", script],
+                cwd=self.repo_root,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse(
+                os.path.exists(marker),
+                "subprocess.run unexpectedly waited for descendant; comparison invalid",
+            )
+            # Marker absence is the discriminator, not interpreter start-up time.
+            deadline = time.time() + 5
+            while not os.path.exists(marker) and time.time() < deadline:
+                time.sleep(0.05)
+            self.assertTrue(os.path.exists(marker), "descendant never finished (fixture leak)")
+
+    def test_child_supervision_error_str_preserves_primary_and_secondary(self):
+        sb = self.sb
+        exc = sb.ChildSupervisionError("primary-reason", ["sec-a", "sec-b"])
+        text = str(exc)
+        self.assertIn("primary-reason", text)
+        self.assertIn("sec-a", text)
+        self.assertIn("sec-b", text)
+        self.assertEqual(exc.primary, "primary-reason")
+        self.assertEqual(exc.secondary, ["sec-a", "sec-b"])
+
+    def test_module_count_git_stays_on_run_command(self):
+        """C1: count_source_modules uses run_command (no Python-only dispatch split)."""
+        sb = self.sb
+        seen = []
+        real = sb.run_command
+
+        def wrapper(args):
+            seen.append(list(args))
+            return real(args)
+
+        with unittest.mock.patch.object(sb, "run_command", side_effect=wrapper):
+            n = sb.count_source_modules()
+        self.assertIsInstance(n, int)
+        self.assertTrue(seen)
+        self.assertEqual(seen[0][0], "git")
+        self.assertIn("ls-files", seen[0])
 
 
 if __name__ == "__main__":

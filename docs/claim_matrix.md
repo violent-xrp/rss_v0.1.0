@@ -1,6 +1,6 @@
 # RSS Claim Traceability Matrix
 
-_Auto-generated from the canonical proof registry and reviewed requirements on 2026-09-30 15:44 UTC_
+_Auto-generated from the canonical proof registry and reviewed requirements on 2026-10-03 12:31 UTC_
 
 This document maps Pact sections to the test functions that prove them. Each entry cites a `# CLAIM:` tag in the test source. Regenerate with `python tools/crucible/build_claim_matrix.py`.
 
@@ -693,7 +693,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
 
 **Protocol:** reconcile each registered proof with the reviewed requirement catalog. Use an actual `# CLAIM:` tag for a Pact clause, or `# REQUIREMENT:` for an owned non-Pact requirement. Neither counts nor metadata prove semantic fidelity.
 
-**Proof inventory:** 184 registered functions; 2 architecture-only; 0 mixed; 8 standalone suites / 138 standalone methods.
+**Proof inventory:** 184 registered functions; 2 architecture-only; 0 mixed; 9 standalone suites / 150 standalone methods.
 
 <!-- BEGIN PROOF INVENTORY: 1 -->
 {
@@ -3234,6 +3234,14 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
       "owner": "docs/TESTING.md#build-03-reverse-map-status-classification",
       "statement": "Reverse-map status distinguishes exact freshness messages from operational failure and renders the resulting state consistently."
     },
+    "BUILD-03::run-command-job-ownership": {
+      "component_scope": [
+        "crucible"
+      ],
+      "kind": "development",
+      "owner": "docs/TESTING.md#build-03-run-command-ownership",
+      "statement": "sync_baseline.run_command owns Windows Job Object child trees with suspend-assign-resume, observed terminate-or-unconfirmed shutdown, F2/K1 idle membership, concurrent pipes, nested-job K4 fixture success, and visible ChildSupervisionError refusal off Windows; module-count Git stays on this helper."
+    },
     "BUILD-04::baseline-evidence-ownership": {
       "component_scope": [
         "crucible"
@@ -3306,9 +3314,9 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
     "tests/crucible/test_proof_inventory.py": "71813a062b053fa1c8a5a34b094a5411bd2f8912975682283434c6932bb9ab72",
     "tests/crucible/test_proof_support.py": "6e7c94333338e52ca6d081f08d060cc6007316fc5a702ec9d4adf7535f9ac07f",
     "tests/crucible/test_run_coverage.py": "2f692f3b1a7acb08cb85e366b84850b2ceae55dbefb8256bfd2961c48371d86c",
-    "tests/crucible/test_sync_baseline.py": "2c36372c0aa6f5905151ec25c84ba056e715342b563beaea25fcde105096695a",
+    "tests/crucible/test_sync_baseline.py": "24bacc2533824c0747d88825f12ca9851804a70bfb25125e3b578cbabf4df214",
     "tests/integration/test_llm_guard.py": "c3568d63fae4acd075a569467ffbc4b4da0c5341d727577993ca6dd5cae08c4d",
-    "tests/proof_requirements.json": "406f0eab3caf378aa6216117a24e58c6778eec40937f6bdf0123c15cbeb3eeac",
+    "tests/proof_requirements.json": "e5ff2aa42a770b50e7b9e0fb86450e0b7386dbda05d76e12beed7091f50af73a",
     "tests/test_action_plane.py": "f606bc1a70275f91e9c6da5a3cdc3a2c30fdddf5bab52b2c126f6e864cfe2aa2",
     "tests/test_adversarial_scenarios.py": "894955887badd150c245b34865b025ee0d278d32c51911ae75fdae6893afa741",
     "tests/test_all.py": "bf2deadbd59004e56164ca9e8685ca2f9079772124a5fc3d4a7a35f60dc10505",
@@ -3861,22 +3869,22 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
     },
     {
       "identity": "tests/crucible/test_sync_baseline.py::AcceptanceOutcomeTests",
-      "line": 707,
+      "line": 709,
       "methods": [
         {
-          "line": 791,
+          "line": 793,
           "name": "test_acceptance_evidence_requires_successful_child_and_single_stdout_verdict"
         },
         {
-          "line": 828,
+          "line": 830,
           "name": "test_acceptance_failure_blocks_downstream_and_publication"
         },
         {
-          "line": 867,
+          "line": 869,
           "name": "test_acceptance_success_preserves_sync_modes"
         },
         {
-          "line": 909,
+          "line": 911,
           "name": "test_acceptance_cli_failure_preserves_owned_outputs"
         }
       ],
@@ -3886,14 +3894,14 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
     },
     {
       "identity": "tests/crucible/test_sync_baseline.py::BaselineArchiveTests",
-      "line": 85,
+      "line": 87,
       "methods": [
         {
-          "line": 86,
+          "line": 88,
           "name": "test_baseline_archive_regions_preserve_authored_history"
         },
         {
-          "line": 358,
+          "line": 360,
           "name": "test_atomic_archive_write_failures_preserve_original_bytes"
         }
       ],
@@ -3903,52 +3911,109 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
     },
     {
       "identity": "tests/crucible/test_sync_baseline.py::MixedCurrentBaselineTests",
-      "line": 391,
+      "line": 393,
       "methods": [
         {
-          "line": 463,
+          "line": 465,
           "name": "test_mixed_current_rewrites_only_generated_and_preserves_history_bytes"
         },
         {
-          "line": 492,
+          "line": 494,
           "name": "test_guidance_orphans_keep_full_document_lines_and_block_single_write"
         },
         {
-          "line": 542,
+          "line": 544,
           "name": "test_testing_marker_grammar_and_fenced_examples"
         },
         {
-          "line": 551,
+          "line": 553,
           "name": "test_invalid_testing_preflight_blocks_all_effects"
         },
         {
-          "line": 573,
+          "line": 575,
           "name": "test_preparation_orphan_blocks_all_current_document_publication"
         },
         {
-          "line": 595,
+          "line": 597,
           "name": "test_accounting_compares_identity_and_execution_in_both_modes"
         },
         {
-          "line": 627,
+          "line": 629,
           "name": "test_static_inventory_failure_precedes_proof_dispatch"
         },
         {
-          "line": 643,
+          "line": 645,
           "name": "test_failed_matrix_rebuild_never_uses_old_file_or_stdout_summary"
         },
         {
-          "line": 677,
+          "line": 679,
           "name": "test_generated_region_orphans_are_not_exempt"
         },
         {
-          "line": 691,
+          "line": 693,
           "name": "test_testing_owned_write_failures_preserve_original_bytes"
         }
       ],
       "requirements": [
         "BUILD-04::baseline-evidence-ownership",
         "DOCS-04::static-proof-accounting"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_sync_baseline.py::RunCommandOwnershipTests",
+      "line": 952,
+      "methods": [
+        {
+          "line": 961,
+          "name": "test_platform_gate_refuse_message"
+        },
+        {
+          "line": 970,
+          "name": "test_off_windows_refuse_via_os_name_gate"
+        },
+        {
+          "line": 986,
+          "name": "test_happy_path_ownership_idle_and_streams"
+        },
+        {
+          "line": 1008,
+          "name": "test_pipe_readers_do_not_deadlock_on_both_streams"
+        },
+        {
+          "line": 1025,
+          "name": "test_assign_fail_uses_terminate_process_not_job"
+        },
+        {
+          "line": 1079,
+          "name": "test_truncated_pid_list_does_not_claim_idle"
+        },
+        {
+          "line": 1139,
+          "name": "test_k4_nested_outer_job_assign_into_empty_inner"
+        },
+        {
+          "line": 1215,
+          "name": "test_run_command_waits_for_in_job_descendant"
+        },
+        {
+          "line": 1255,
+          "name": "test_late_assign_escaped_grandchild_negative"
+        },
+        {
+          "line": 1407,
+          "name": "test_old_subprocess_run_returns_while_descendant_alive"
+        },
+        {
+          "line": 1455,
+          "name": "test_child_supervision_error_str_preserves_primary_and_secondary"
+        },
+        {
+          "line": 1465,
+          "name": "test_module_count_git_stays_on_run_command"
+        }
+      ],
+      "requirements": [
+        "BUILD-03::run-command-job-ownership"
       ]
     }
   ],
@@ -3960,8 +4025,8 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
     "pact_tagged_registered_proofs": 181,
     "pact_tags": 181,
     "registered_functions": 184,
-    "standalone_methods": 138,
-    "standalone_suites": 8
+    "standalone_methods": 150,
+    "standalone_suites": 9
   }
 }
 <!-- END PROOF INVENTORY: 1 -->
