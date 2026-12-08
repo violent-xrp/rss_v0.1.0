@@ -423,6 +423,72 @@ These requirements retain detail moved out of ROADMAP, not another queue.
   throughput. Generated status freshness likewise does not replace semantic
   review of claims, even when every mechanical check is current.
 
+### Cryptographic migration assessment
+
+The [Pact's hash rule](../pact/pact_section6_persistence_%26_audit.md#638-hash-algorithm)
+requires explicit migration and continued verification of historical records.
+TRACE already distinguishes record formats. The [mixed-chain fixture](../tests/test_audit_trace.py)
+checks linkage for historical v1 rows and recomputation for v2 rows. Both use
+SHA-256. This establishes a compatibility pattern. A change in cryptographic
+algorithm or signing key needs its own evidence.
+
+- Inventory the uses of hashes, signatures and key establishment separately.
+  Cover TRACE and the offline verifier, Pact and SEAL records, OATH and broker
+  decisions, Hub import receipts, Crucible and relay evidence, and external
+  services. Identify the owner of each dependency, the lifetime of its records,
+  what a verifier can establish, and any missing signer or key provenance.
+- Evaluate where standardized post-quantum signatures or key establishment
+  would serve a real requirement. Separate local content integrity from proof
+  of who approved an action. Identify which decisions belong to the operator,
+  which belong to a provider, and which existing hashes can stay in place.
+- Specify a fixture that preserves original records across an approved change,
+  verifies each record under its recorded rules, and reports the limits of
+  legacy evidence. Compare runtime and offline results for a mixed history,
+  unknown algorithms, retired keys, interrupted migration and downgrade attempts.
+- Return a per-system recommendation to the controller with costs, evidence gaps and the
+  smallest useful pilot, or a reason to defer. Any implementation, key change
+  or Pact amendment requires separate authorization.
+
+Use [Ripple's migration roadmap](https://ripple.com/insights/post-quantum-readiness-on-the-xrp-ledger/)
+as a case study in keeping an identity stable while rotating its signing keys.
+Recheck the deployed algorithms, supported versions and test-network evidence
+when revisiting this question. A provider target date cannot establish that
+an RSS receipt will remain verifiable. Document how a verifier finds the key
+and rules applicable at signing time after a rotation or retirement.
+
+### Independent audit checkpoints
+
+Phase H asks when a second party needs evidence that survives replacement
+of the local database. First demonstrate local TRACE verification and a
+specific need for an independent witness, such as two separately operated
+RSS installations comparing the same approved export. Keep policy, consent,
+private records and the ability to work offline under local control.
+
+Compare the same batch of local records across these alternatives:
+
+| Candidate | Question for the comparison |
+| --- | --- |
+| Local signed checkpoint retained independently | Can an operator-controlled copy on a second system meet the requirement? Who controls that copy and how is its freshness established? |
+| Independent timestamp service | Can a timestamp receipt establish existence by a given time at acceptable cost and with adequate long-term verification? |
+| [Hedera Consensus Service](https://hedera.com/service/consensus-service/) | Does consensus ordering of submitted checkpoints add value across operators? Which evidence must be retained to verify the order later? |
+| [XRPL transaction memo](https://xrpl.org/docs/references/protocol/transactions/common-fields) | Can a compact commitment in a validated transaction meet the same requirement? What payment, account linkage and permanent metadata would it entail? |
+
+For a future offline comparison, retain a versioned local record of the
+batch boundary, event count, TRACE head, verification rules and receipt.
+Consider publishing only a commitment to that record. Exclude raw requests,
+prompts, replies, consent records, personal identifiers and private keys.
+Assess whether submission timing, account linkage or predictable inputs
+could still reveal private activity. Compare cost per batch, confirmation
+delay, retention, verification without the original provider and recovery
+after an outage. Show pending and confirmed checkpoints separately.
+
+A verifier should distinguish an intact history through the checkpoint, an
+older restored copy, a later unconfirmed interval and unavailable evidence.
+An independent receipt can support a claim about when a commitment existed.
+It cannot establish that every event was logged, that its contents were true
+or that the user authorized an action. Report the least complex adequate
+option, including continued local operation. No network has been selected.
+
 ## Retained Operator and Advisor Detail
 
 - The internal-advisor contract in [Known Alignment Gaps](#known-alignment-gaps)
@@ -463,6 +529,24 @@ These requirements retain detail moved out of ROADMAP, not another queue.
   proof: score answers against expected PAV evidence markers while preserving
   refusal and isolation boundaries. A constrained model can still under-answer;
   neither fluent fallback nor one safe demo proves production answer quality.
+
+### Local API load and audit capacity
+
+Start from one local process with SQLite and TRACE. Define the expected
+request sizes, sustained arrival rate and burst length for one actual API
+workflow. Measure completed requests per second, queue depth, median and
+95th-percentile latency, audit writes per request, storage growth and time
+to verify the resulting history offline. Record the machine, workload and
+sample size. No capacity figure has been established here.
+
+Compare idle, steady, burst and recovery periods. Account for accepted,
+delayed and refused work and reconcile each outcome with local audit evidence.
+Identify the limiting stage before considering bounded queues, backpressure,
+additional workers or partitioning. Recheck ordering and completeness before
+claiming any gain beyond the current single-process boundary. Evaluate
+checkpoint batching separately, including the time since the last independent
+receipt. A witness outage must be visible without implying local history
+has gained independent confirmation.
 
 ## Version Watch
 

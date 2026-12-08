@@ -1,6 +1,6 @@
 # RSS Claim Traceability Matrix
 
-_Auto-generated from the canonical proof registry and reviewed requirements on 2026-10-03 12:31 UTC_
+_Auto-generated from the canonical proof registry and reviewed requirements on 2026-12-08 15:58 UTC_
 
 This document maps Pact sections to the test functions that prove them. Each entry cites a `# CLAIM:` tag in the test source. Regenerate with `python tools/crucible/build_claim_matrix.py`.
 
@@ -693,7 +693,7 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
 
 **Protocol:** reconcile each registered proof with the reviewed requirement catalog. Use an actual `# CLAIM:` tag for a Pact clause, or `# REQUIREMENT:` for an owned non-Pact requirement. Neither counts nor metadata prove semantic fidelity.
 
-**Proof inventory:** 184 registered functions; 2 architecture-only; 0 mixed; 9 standalone suites / 150 standalone methods.
+**Proof inventory:** 184 registered functions; 2 architecture-only; 0 mixed; 28 standalone suites / 373 standalone methods.
 
 <!-- BEGIN PROOF INVENTORY: 1 -->
 {
@@ -3218,6 +3218,30 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
       "owner": "docs/TESTING.md#build-03-acceptance-outcome-before-publication",
       "statement": "Baseline owner work requires a successful clean acceptance stdout verdict; failures refuse downstream publication, with the current normal Status stream-refusal behavior explicitly proved."
     },
+    "BUILD-03::crucible-navigation": {
+      "component_scope": [
+        "crucible"
+      ],
+      "kind": "development",
+      "owner": "docs/TESTING.md#sigil-crucible-command-line",
+      "statement": "Sigil Crucible derives human and structured navigation/context from the existing public owners and declared proof catalog, checks references without executing target tools or tests, and refuses unavailable, malformed, private or changing inputs; navigation is not acceptance or authority."
+    },
+    "BUILD-03::crucible-workbench": {
+      "component_scope": [
+        "crucible"
+      ],
+      "kind": "development",
+      "owner": "docs/TESTING.md#sigil-crucible-workbench",
+      "statement": "Sigil Crucible observes local Git/worktrees, inventories scripts without importing them, mirrors file/offline-recorded Pact text, inspects selected receipts and verifies bounded copied-file manifests; external versioned annotations and token-bound loopback routes do not grant runtime, Git mutation or acceptance authority."
+    },
+    "BUILD-03::document-maintenance": {
+      "component_scope": [
+        "crucible"
+      ],
+      "kind": "development",
+      "owner": "docs/TESTING.md#sigil-crucible-document-maintenance",
+      "statement": "Read-only public document audit and byte-bound extraction plans protect receipt/history/pending bindings; freshness verification never credits archival or grants authority."
+    },
     "BUILD-03::input-and-output-contracts": {
       "component_scope": [
         "crucible"
@@ -3249,6 +3273,78 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
       "kind": "development",
       "owner": "docs/TESTING.md#docs-04-s3a-accounting-and-history-validation-design",
       "statement": "Baseline publication preserves authored historical bytes, validates ownership and current claims before publication, and reconciles proof accounting."
+    },
+    "BUILD-12::decision-dependencies": {
+      "component_scope": [
+        "crucible"
+      ],
+      "kind": "development",
+      "owner": "docs/SIGIL_CRUCIBLE.md#structured-decision-and-dependency-contract",
+      "statement": "Crucible-only fixtures declare v2 literal review-digest binding, scheduling drift warnings versus strict technical acceptance, explicit dependency assessment, conservative stale-base refusal and server-recomputed previews; caller assertions grant no authority."
+    },
+    "BUILD-12::public-evidence-boundary": {
+      "component_scope": [
+        "crucible"
+      ],
+      "kind": "development",
+      "owner": "docs/SIGIL_CRUCIBLE.md#slice-a-public-and-evidence-boundary",
+      "statement": "Crucible public readers share Git admission; receipt registrations exclude worktrees and state, copied manifest paths remain contained, and explicit unregister preserves payloads and notes. These declarations do not change Kernel proof counts."
+    },
+    "BUILD-12::workflow-editor": {
+      "component_scope": [
+        "crucible"
+      ],
+      "kind": "development",
+      "owner": "docs/TESTING.md#sigil-crucible-workflow-editor",
+      "statement": "Shared manual UI/CLI documentation operations preview exact diffs, refuse stale or out-of-scope edits and record bounded one-document changes without inferring acceptance."
+    },
+    "BUILD-13::activity-observation": {
+      "component_scope": [
+        "crucible"
+      ],
+      "kind": "development",
+      "owner": "docs/TESTING.md#control-board-candidate",
+      "statement": "Fixture coverage of the activity ledger, watcher identity, private path exclusion and workbench run observations. The separate JavaScript view checks are outside Python counts."
+    },
+    "BUILD-14::control-board": {
+      "component_scope": [
+        "crucible"
+      ],
+      "kind": "development",
+      "owner": "docs/TESTING.md#control-board-candidate",
+      "statement": "Fixtures cover supervised restart, lane pauses, workspace separation and a read-only relay projection."
+    },
+    "BUILD-15::relay-mailbox": {
+      "component_scope": [
+        "crucible"
+      ],
+      "kind": "development",
+      "owner": "docs/TESTING.md#control-board-candidate",
+      "statement": "Fixture coverage of exact mailbox bindings, reviewer boundaries, batch pickup, peer notes and delivery receipts."
+    },
+    "BUILD-16::local-inbox": {
+      "component_scope": [
+        "crucible"
+      ],
+      "kind": "development",
+      "owner": "docs/TESTING.md#control-board-candidate",
+      "statement": "Fixtures check local worker inbox isolation, bounded runs and thread history."
+    },
+    "BUILD-20::destinations": {
+      "component_scope": [
+        "crucible"
+      ],
+      "kind": "development",
+      "owner": "docs/TESTING.md#control-board-candidate",
+      "statement": "Fixtures check workspace-scoped destinations and attended handoff preflight without sending live messages."
+    },
+    "BUILD-25::assignment-trees": {
+      "component_scope": [
+        "crucible"
+      ],
+      "kind": "development",
+      "owner": "docs/TESTING.md#control-board-candidate",
+      "statement": "Fixtures check assignment worktree preservation and supervised removal."
     },
     "DOCS-04::adapter-guard-verdict": {
       "component_scope": [
@@ -3309,29 +3405,116 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
     "pact/pact_section5_tenant_containers.md": "6b37ee6e13ea05d0a300fe7803d5acaf6e4d45398b794ddac8d60f2a064f6903",
     "pact/pact_section6_persistence_&_audit.md": "7f4fbc6773468c44be67813d34b7a4d732673f344dc5fcfcb66f69109cef30fa",
     "pact/pact_section7_amendment_evolution.md": "9b702611340a4e7363de8989ab2d4b13e0597dcd669255006bd2d2053ff542fd",
-    "tests/crucible/test_build_inputs.py": "44b66061da0b2fdbe336620efcf1fc0d54771da65e4525dc46a51155ba832db6",
-    "tests/crucible/test_project_status.py": "6f8713d44682cfff09443b949117b5737d8d8a896534a368663a2bd101d65d0c",
-    "tests/crucible/test_proof_inventory.py": "71813a062b053fa1c8a5a34b094a5411bd2f8912975682283434c6932bb9ab72",
-    "tests/crucible/test_proof_support.py": "6e7c94333338e52ca6d081f08d060cc6007316fc5a702ec9d4adf7535f9ac07f",
-    "tests/crucible/test_run_coverage.py": "2f692f3b1a7acb08cb85e366b84850b2ceae55dbefb8256bfd2961c48371d86c",
+    "tests/crucible/test_activity.py": "d07032f0982d8f96ff96b02db1150574c7051abad19311d78ee94efa86686c8a",
+    "tests/crucible/test_activity_view.py": "687a2e2ec39efef7f4705f45f5d1cb29903d8a6ba566ddf40978ffc2dca61ad8",
+    "tests/crucible/test_build_inputs.py": "4ec9482995d3368f0b244faf4a3c141479f8bb7375133089eda67648703fa89f",
+    "tests/crucible/test_cl_inbox_watch.py": "587d4160739a39ebd9b73b08bf9ef47163a758b6f964241dc90440c10aeaa91c",
+    "tests/crucible/test_control_board.py": "c9ce0a5b63747980e191d46d3447bd817426c10a0bb5fe988fbbb77432abeac0",
+    "tests/crucible/test_crucible_decisions.py": "3deaf8247c5956bf6b372d36d3c94c69b6f7bcd249cb0370846b803d8596033a",
+    "tests/crucible/test_crucible_editor.py": "3cbe1f13c08b52fdc75f0ba400b4e84c588a2a174e5e6bfcad12024d521e027e",
+    "tests/crucible/test_crucible_navigation.py": "a827ead52566c1a42a89bc94f1199c6b776aa47467d56b436961375c71bdbd65",
+    "tests/crucible/test_crucible_workbench.py": "e83341bf66ad0e8286000da8dc33bd1f32f5ce7eeed8a58b115562d02ae5246e",
+    "tests/crucible/test_destinations.py": "aa865bb18f03cdadfa20b6cd500d25aa47d0122d9e67ed544e66562b44a02751",
+    "tests/crucible/test_document_lifecycle.py": "bd79440e48d4be9362356a77eac7c0cb1ff8f65fa78fb0f1ead5460f197e772c",
+    "tests/crucible/test_gk_route.py": "a2b81a0be074f52fa1ffb0122dd7fcc17be98d14f42e25b281e9ba2df8b219e6",
+    "tests/crucible/test_local_inbox.py": "fde8dff5c2526081d7d8658b772abc165bfce81d890a7e13ddbaf9400aa0dfc6",
+    "tests/crucible/test_mailbox_cli.py": "4e5185c3fd2464d07b70e7b06515ff31796b5cbb68190cba6a6979bf342b6624",
+    "tests/crucible/test_peer_notes.py": "41e14b1e80906d340e8c787a04f34433d34e8267d9aafdb7ec9690ce7289ff3f",
+    "tests/crucible/test_pinned_delivery.py": "dabeb8ef446f8494259495439cf37a3ddc7388457bbc28998fcb031b35765d79",
+    "tests/crucible/test_project_status.py": "29f1be98faec08ba8c0f26bc83da136d028bcaa1cbe4b6e918b982930524dd23",
+    "tests/crucible/test_proof_inventory.py": "4c300c839d9abfe6f33ae25455f08831661c7e66dc59c6a6863bc9249b36b23b",
+    "tests/crucible/test_proof_support.py": "94716fddee3d630cfb7d59c2c9b641b96c5327252836ada2a6af1ea20e360426",
+    "tests/crucible/test_relay_board.py": "9c867e14088898d75e9f239dcf4e8f429343992a9629d6af616df53eaa26d7b4",
+    "tests/crucible/test_relay_desk.py": "b4661664b96cedf696ad6ba569e213bf9dd0ad0194700663867503aa54f297ae",
+    "tests/crucible/test_run_coverage.py": "df85801cec2cdd634cc650913502d79a23c26e27417bca98fb99209e92a51c0b",
     "tests/crucible/test_sync_baseline.py": "24bacc2533824c0747d88825f12ca9851804a70bfb25125e3b578cbabf4df214",
-    "tests/integration/test_llm_guard.py": "c3568d63fae4acd075a569467ffbc4b4da0c5341d727577993ca6dd5cae08c4d",
-    "tests/proof_requirements.json": "e5ff2aa42a770b50e7b9e0fb86450e0b7386dbda05d76e12beed7091f50af73a",
-    "tests/test_action_plane.py": "f606bc1a70275f91e9c6da5a3cdc3a2c30fdddf5bab52b2c126f6e864cfe2aa2",
-    "tests/test_adversarial_scenarios.py": "894955887badd150c245b34865b025ee0d278d32c51911ae75fdae6893afa741",
-    "tests/test_all.py": "bf2deadbd59004e56164ca9e8685ca2f9079772124a5fc3d4a7a35f60dc10505",
+    "tests/integration/test_llm_guard.py": "fdd9e2f66efd7d3134f443df9578866c2fa65282a3c84cd76370f8382847bbfd",
+    "tests/proof_requirements.json": "5d9057ac616607d3455bf7fd19daa0ff41a4ea9c0be87d583abc11c8a02b49fe",
+    "tests/test_action_plane.py": "69dff8e85fbf9df62fd61aa91928ac49a79af827973d9b92e5bd784f1d4a1058",
+    "tests/test_adversarial_scenarios.py": "0664b6ec95e9feb8266276c5512bf0ba5097dc1bdd88758a78adfb17fb4646d2",
+    "tests/test_all.py": "58fd443146d24e088fad25dd41258cd98f026340501ef52292b44446d9214007",
     "tests/test_audit_pact_canon_export.py": "a554997a46911ff0994373c713a38423a3d454c6c71c38712241c92aca6acd46",
-    "tests/test_audit_trace.py": "ecb6c578afb78c2ed680b2f9db545a7b425b728ca2988d357d1f7392787c7d0c",
-    "tests/test_cli.py": "fe42c796ce150ca581b353f17a5ece22d333c0b55d7b9c0cb5d0c1a536cc9d90",
+    "tests/test_audit_trace.py": "3a563cf8602ca162a145eb72fe36e5087f0a705635ecf985adb0b45a1b8132d0",
+    "tests/test_cli.py": "074f42011f817096818dad0b21fa740cbfb2e10450c342fb3464c0553f272926",
     "tests/test_core_runtime.py": "e08151e04e8394509c932110a035ba7fd8b36f42c24ebe291c225975a14750bc",
-    "tests/test_demo_reference_pack.py": "337181fd5f67ca343e591fca3bf4697e5b512be9f49890134eeb38b1403a31fb",
-    "tests/test_docs_tooling.py": "ec3820c5e138b006595b28c83ff0114ed9caf3982f2c564ba1230d47ca53cf30",
-    "tests/test_governance_seats.py": "5fe7d0cbc76e17e060a24c0f1969af9040abd544d17055b75157380d1b0abe29",
-    "tests/test_hubs_persistence.py": "083548a04975d488914523c7fcc009e32690b2480d8c53f20cbfb4d94622435a",
-    "tests/test_support.py": "8f6a0c0af224867c2d8c263c34eb71f0c70c79d1791aef7882e7f5315d1a3dbf",
-    "tests/test_tenant_containers.py": "97f18ee57368f3545220557d8ee7e26c824cf01a949fb06e6d55fe1197a7266c"
+    "tests/test_demo_reference_pack.py": "b72e98b2c16105da0284fcdf2f74a0820e91bf68a591faec7192465be2a50cc6",
+    "tests/test_docs_tooling.py": "0e798f7949ec4104cd027c7c27ee8e6410308d23de348326651b93a773c80545",
+    "tests/test_governance_seats.py": "0cd82507af99407c075e09cef11c6d4b22a44027ca325d7298470dcf83e125f9",
+    "tests/test_hubs_persistence.py": "c60c56871507eb58e4297e23b14957ee92dc11df2122faa5a4e66b621658ef3e",
+    "tests/test_support.py": "341e1052a4145b442937a8f0d03fce06ad4eef89a7c93e350b82ab61ee07da20",
+    "tests/test_tenant_containers.py": "4e09483c930f0c5f45773e3d8ee495b03538bc9d4fea76a7574c7fbbe9adc34c"
   },
   "standalone_suites": [
+    {
+      "identity": "tests/crucible/test_activity.py::ActivityTests",
+      "line": 57,
+      "methods": [
+        {
+          "line": 86,
+          "name": "test_concurrent_declarations_end_and_read_purity"
+        },
+        {
+          "line": 110,
+          "name": "test_reuse_inaccessible_process_and_partial_append"
+        },
+        {
+          "line": 125,
+          "name": "test_serve_worker_and_abrupt_exit"
+        },
+        {
+          "line": 146,
+          "name": "test_server_start_failure_is_recorded"
+        },
+        {
+          "line": 158,
+          "name": "test_two_watch_workers_share_the_ledger"
+        },
+        {
+          "line": 181,
+          "name": "test_reference_reads_and_watch"
+        }
+      ],
+      "requirements": [
+        "BUILD-13::activity-observation"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_activity_view.py::ActivityViewTests",
+      "line": 15,
+      "methods": [
+        {
+          "line": 28,
+          "name": "test_missing_records_do_not_create_state"
+        },
+        {
+          "line": 34,
+          "name": "test_javascript_suite_is_listed_as_test_without_import"
+        },
+        {
+          "line": 43,
+          "name": "test_history_is_scoped_and_exit_is_not_a_test_pass"
+        },
+        {
+          "line": 63,
+          "name": "test_explicit_script_identity_reuse_and_no_arguments"
+        },
+        {
+          "line": 76,
+          "name": "test_private_paths_never_reach_the_activity_response"
+        },
+        {
+          "line": 88,
+          "name": "test_scan_filters_private_names_before_serialization"
+        },
+        {
+          "line": 108,
+          "name": "test_checker_status_failure_and_worker_visibility_survive_scan_failure"
+        }
+      ],
+      "requirements": [
+        "BUILD-13::activity-observation"
+      ]
+    },
     {
       "identity": "tests/crucible/test_build_inputs.py::BuildInputTests",
       "line": 78,
@@ -3437,160 +3620,1055 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
           "name": "test_hygiene_keeps_private_exclusions_and_reads_tracked_dirty_unicode_files"
         },
         {
-          "line": 667,
+          "line": 680,
           "name": "test_hygiene_callsign_scope_and_loader_filename_allowance_remain_distinct"
         },
         {
-          "line": 689,
+          "line": 702,
           "name": "test_named_untracked_candidates_refuse_before_any_scan_content_read"
         },
         {
-          "line": 712,
+          "line": 725,
           "name": "test_selector_candidates_require_index_membership_even_when_filter_excludes_them"
         },
         {
-          "line": 723,
+          "line": 736,
           "name": "test_candidate_parent_and_leaf_reparse_checks_do_not_follow_links"
         },
         {
-          "line": 751,
+          "line": 764,
           "name": "test_consumers_refuse_missing_selected_files_with_the_missing_filename"
         },
         {
-          "line": 777,
+          "line": 790,
           "name": "test_consumer_roots_refuse_nested_non_git_and_reparse_ancestors"
         },
         {
-          "line": 809,
+          "line": 822,
           "name": "test_consumers_pin_invalid_index_record_failures_before_reads"
         },
         {
-          "line": 835,
+          "line": 848,
           "name": "test_consumers_refuse_directory_at_selected_path"
         },
         {
-          "line": 847,
+          "line": 860,
           "name": "test_resolver_explicit_pact_is_relative_to_repo_and_uses_only_tracked_markdown"
         },
         {
-          "line": 861,
+          "line": 874,
           "name": "test_resolver_external_and_root_pact_options_refuse_before_reads"
         },
         {
-          "line": 878,
+          "line": 891,
           "name": "test_resolver_missing_empty_and_untracked_only_pact_selection_refuse"
         },
         {
-          "line": 897,
+          "line": 910,
           "name": "test_resolver_pact_directory_reparse_refuses_even_without_indexed_descendants"
         },
         {
-          "line": 913,
+          "line": 926,
           "name": "test_resolver_classifications_and_text_decoding_keep_existing_semantics"
         },
         {
-          "line": 932,
+          "line": 945,
           "name": "test_consumers_accept_long_and_short_roots_without_changing_returned_spelling"
         },
         {
-          "line": 958,
+          "line": 971,
           "name": "test_resolver_fixture_cli_refusal_classification_and_utf8"
         },
         {
-          "line": 1000,
+          "line": 1013,
           "name": "test_resolver_preserves_platform_markdown_filename_case_semantics"
         },
         {
-          "line": 1013,
+          "line": 1026,
           "name": "test_resolver_check_rejects_json_before_scan_or_write"
         },
         {
-          "line": 1037,
+          "line": 1050,
           "name": "test_resolver_check_preserves_verdicts_without_report_effects"
         },
         {
-          "line": 1067,
+          "line": 1080,
           "name": "test_resolver_json_report_mode_remains_explicit"
         },
         {
-          "line": 1089,
+          "line": 1102,
           "name": "test_resolver_check_conflict_clis_preserve_owned_targets"
         },
         {
-          "line": 1134,
+          "line": 1147,
           "name": "test_claim_help_exits_before_input_selection"
         },
         {
-          "line": 1158,
+          "line": 1171,
           "name": "test_claim_invalid_arguments_refuse_before_input_selection"
         },
         {
-          "line": 1203,
+          "line": 1216,
           "name": "test_claim_supported_modes_preserve_dispatch"
         },
         {
-          "line": 1291,
+          "line": 1304,
           "name": "test_claim_argument_clis_preserve_owned_outputs"
         },
         {
-          "line": 1353,
+          "line": 1366,
           "name": "test_reverse_output_freshness_and_stdout_controls"
         },
         {
-          "line": 1388,
+          "line": 1401,
           "name": "test_reverse_output_read_failures_are_operational_errors"
         },
         {
-          "line": 1433,
+          "line": 1446,
           "name": "test_reverse_publication_preserves_legacy_bytes_and_existing_mode"
         },
         {
-          "line": 1466,
+          "line": 1479,
           "name": "test_reverse_partial_write_preserves_existing_or_absent_output"
         },
         {
-          "line": 1521,
+          "line": 1534,
           "name": "test_reverse_prepublication_stream_and_replace_failures_preserve_output"
         },
         {
-          "line": 1587,
+          "line": 1600,
           "name": "test_reverse_mode_failures_preserve_output_and_missing_output_skips_chmod"
         },
         {
-          "line": 1632,
+          "line": 1645,
           "name": "test_reverse_temp_creation_and_fdopen_failures_release_owned_resources"
         },
         {
-          "line": 1679,
+          "line": 1692,
           "name": "test_reverse_unlink_failure_keeps_primary_error_and_names_retained_temp"
         },
         {
-          "line": 1729,
+          "line": 1742,
           "name": "test_reverse_close_failure_does_not_mask_partial_write_error"
         },
         {
-          "line": 1789,
+          "line": 1802,
           "name": "test_reverse_raw_fd_close_failure_does_not_mask_fdopen_error"
         },
         {
-          "line": 1834,
+          "line": 1847,
           "name": "test_reverse_publication_uses_closed_sibling_then_stops_cleanup"
         },
         {
-          "line": 1894,
+          "line": 1907,
           "name": "test_reverse_help_exits_before_build"
         },
         {
-          "line": 1921,
+          "line": 1934,
           "name": "test_reverse_invalid_arguments_refuse_before_build"
         },
         {
-          "line": 1973,
+          "line": 1986,
           "name": "test_reverse_cli_argument_routes_preserve_outputs"
         }
       ],
       "requirements": [
         "BUILD-03::input-and-output-contracts"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_cl_inbox_watch.py::CLWatchTests",
+      "line": 16,
+      "methods": [
+        {
+          "line": 34,
+          "name": "test_empty_checks_silent_then_one_wake"
+        },
+        {
+          "line": 53,
+          "name": "test_skip_other_roles_done_and_drafts"
+        },
+        {
+          "line": 59,
+          "name": "test_wrong_session_workspace_or_desk"
+        },
+        {
+          "line": 71,
+          "name": "test_invalid_body_or_id_never_cued"
+        },
+        {
+          "line": 78,
+          "name": "test_duplicate_refused_then_can_rearm"
+        },
+        {
+          "line": 86,
+          "name": "test_heartbeat_must_match_process_and_session"
+        }
+      ],
+      "requirements": [
+        "BUILD-15::relay-mailbox"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_control_board.py::Controls",
+      "line": 17,
+      "methods": [
+        {
+          "line": 23,
+          "name": "test_loopback_controls_authentication_restart_and_assets"
+        },
+        {
+          "line": 64,
+          "name": "test_supervisor_opens_once_no_crash_loop"
+        },
+        {
+          "line": 75,
+          "name": "test_pauses_are_scoped_and_reject_stale_changes"
+        },
+        {
+          "line": 86,
+          "name": "test_cl_silent_until_resumed"
+        },
+        {
+          "line": 99,
+          "name": "test_invalid_ol_controls_preserve_unsent_queue"
+        },
+        {
+          "line": 121,
+          "name": "test_ol_pause_and_thread_separation"
+        }
+      ],
+      "requirements": [
+        "BUILD-14::control-board"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_control_board.py::Trees",
+      "line": 147,
+      "methods": [
+        {
+          "line": 148,
+          "name": "test_preservation_before_supervised_removal"
+        }
+      ],
+      "requirements": [
+        "BUILD-25::assignment-trees"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_crucible_decisions.py::CrucibleDecisionTests",
+      "line": 25,
+      "methods": [
+        {
+          "line": 49,
+          "name": "test_preparation_hashes_exact_files_and_writes_nothing"
+        },
+        {
+          "line": 60,
+          "name": "test_append_preserves_history_bom_crlf_and_does_not_close"
+        },
+        {
+          "line": 70,
+          "name": "test_acceptance_requires_different_family_pass_and_no_task_debt"
+        },
+        {
+          "line": 76,
+          "name": "test_slice_acceptance_keeps_debt_and_cannot_satisfy_task_or_close"
+        },
+        {
+          "line": 86,
+          "name": "test_changed_candidate_or_review_bytes_block_prerequisite"
+        },
+        {
+          "line": 96,
+          "name": "test_reference_sections_ignore_fenced_headings_and_unrelated_appends"
+        },
+        {
+          "line": 104,
+          "name": "test_supersession_is_append_only_and_latest_decision_controls"
+        },
+        {
+          "line": 116,
+          "name": "test_invalid_edges_ids_self_cycles_and_duplicate_edges_refuse"
+        },
+        {
+          "line": 124,
+          "name": "test_authorization_hold_is_never_met_or_removable"
+        },
+        {
+          "line": 140,
+          "name": "test_unassessed_is_not_empty_prerequisites_or_selectable"
+        },
+        {
+          "line": 148,
+          "name": "test_decision_only_sequence_accepts_deferral_but_technical_requires_completion"
+        },
+        {
+          "line": 155,
+          "name": "test_private_self_binding_and_unknown_receipt_fields_refuse"
+        },
+        {
+          "line": 163,
+          "name": "test_stale_receipt_preview_refuses_apply_after_source_change"
+        },
+        {
+          "line": 171,
+          "name": "test_malformed_receipt_history_and_dependency_block_are_check_errors"
+        },
+        {
+          "line": 178,
+          "name": "test_cli_structured_request_matches_service_and_refuses_mixed_flags"
+        },
+        {
+          "line": 190,
+          "name": "test_http_decision_routes_require_token_and_share_backend"
+        },
+        {
+          "line": 215,
+          "name": "test_ignored_candidate_and_review_reference_cannot_bind"
+        },
+        {
+          "line": 226,
+          "name": "test_historical_scheduling_survives_real_candidate_review_and_evidence_drift"
+        },
+        {
+          "line": 251,
+          "name": "test_legacy_receipt_is_scheduling_only_never_technical_or_closure"
+        },
+        {
+          "line": 268,
+          "name": "test_malformed_newer_or_out_of_chain_receipt_never_falls_back"
+        },
+        {
+          "line": 282,
+          "name": "test_review_requires_literal_heading_digest_and_independent_nonhistory_file"
+        },
+        {
+          "line": 299,
+          "name": "test_history_append_span_refuses_and_bounded_evidence_preserves_prefix"
+        },
+        {
+          "line": 312,
+          "name": "test_blank_registered_families_refuse_without_history_writes"
+        }
+      ],
+      "requirements": [
+        "BUILD-12::decision-dependencies",
+        "BUILD-12::public-evidence-boundary"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_crucible_editor.py::CrucibleEditorTests",
+      "line": 37,
+      "methods": [
+        {
+          "line": 83,
+          "name": "test_rolling_queue_stable_step_ids_and_digest"
+        },
+        {
+          "line": 107,
+          "name": "test_rolling_queue_reserves_history_and_rejects_cross_parent_and_injection"
+        },
+        {
+          "line": 131,
+          "name": "test_rolling_queue_rejects_orphans_and_summary_drift"
+        },
+        {
+          "line": 141,
+          "name": "test_rolling_queue_missing_required_steps_and_legacy_summary_drift"
+        },
+        {
+          "line": 152,
+          "name": "test_rolling_queue_insert_above_task_table_and_refuse_retired_anchor"
+        },
+        {
+          "line": 167,
+          "name": "test_preview_is_nonwriting_and_move_preserves_rows_and_prose"
+        },
+        {
+          "line": 183,
+          "name": "test_select_single_active_preserves_evidence_and_raw_other_cells"
+        },
+        {
+          "line": 194,
+          "name": "test_stale_or_tampered_preview_and_other_source_changes_refuse"
+        },
+        {
+          "line": 206,
+          "name": "test_unknown_fields_paths_marker_injection_and_invalid_states_refuse"
+        },
+        {
+          "line": 224,
+          "name": "test_document_edit_preserves_unowned_bytes_and_checks_links"
+        },
+        {
+          "line": 234,
+          "name": "test_main_branch_and_retained_lock_refuse_apply"
+        },
+        {
+          "line": 250,
+          "name": "test_completion_and_disposition_do_not_infer_acceptance"
+        },
+        {
+          "line": 268,
+          "name": "test_replace_failure_cleans_owned_temp_and_receipt_failure_reports_applied"
+        },
+        {
+          "line": 283,
+          "name": "test_cli_preview_and_apply_use_shared_contract"
+        },
+        {
+          "line": 305,
+          "name": "test_http_editor_admission_and_shared_preview_apply"
+        },
+        {
+          "line": 333,
+          "name": "test_bom_crlf_preserved_and_linked_document_refused"
+        },
+        {
+          "line": 354,
+          "name": "test_tampered_apply_ignored_input_refuses_before_body"
+        },
+        {
+          "line": 372,
+          "name": "test_explicit_no_prerequisite_intent_reason_and_clear_transition"
+        },
+        {
+          "line": 405,
+          "name": "test_v2_membership_is_exact_and_inconsistent_models_never_repair"
+        },
+        {
+          "line": 427,
+          "name": "test_first_v2_edit_carries_legacy_empty_assessment_visibly"
+        },
+        {
+          "line": 443,
+          "name": "test_dependency_stale_load_preview_apply_and_summary_tamper_refuse"
+        },
+        {
+          "line": 466,
+          "name": "test_dependency_compact_order_bom_crlf_noop_and_unowned_bytes"
+        },
+        {
+          "line": 495,
+          "name": "test_dependency_cli_request_carries_base_and_semantic_summary"
+        }
+      ],
+      "requirements": [
+        "BUILD-12::public-evidence-boundary",
+        "BUILD-12::workflow-editor"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_crucible_navigation.py::CrucibleNavigationTests",
+      "line": 25,
+      "methods": [
+        {
+          "line": 78,
+          "name": "test_navigation_does_not_execute_or_write"
+        },
+        {
+          "line": 89,
+          "name": "test_context_uses_existing_ids_and_excludes_unrelated_data"
+        },
+        {
+          "line": 104,
+          "name": "test_duplicate_task_and_json_ids_refuse"
+        },
+        {
+          "line": 112,
+          "name": "test_markdown_pipes_and_code_spans"
+        },
+        {
+          "line": 118,
+          "name": "test_missing_anchor_and_owner_are_findings"
+        },
+        {
+          "line": 127,
+          "name": "test_private_and_traversal_owner_reads_refuse"
+        },
+        {
+          "line": 135,
+          "name": "test_linked_inputs_refuse"
+        },
+        {
+          "line": 149,
+          "name": "test_declared_methods_and_missing_definitions_are_checked"
+        },
+        {
+          "line": 158,
+          "name": "test_malformed_owner_table_and_catalog_refuse"
+        },
+        {
+          "line": 169,
+          "name": "test_changing_input_refuses_snapshot"
+        },
+        {
+          "line": 175,
+          "name": "test_cli_json_human_search_and_unknown_identity"
+        },
+        {
+          "line": 191,
+          "name": "test_retired_reference_and_closed_queue_are_not_auto_repaired"
+        },
+        {
+          "line": 202,
+          "name": "test_document_index_and_link_checker"
+        },
+        {
+          "line": 224,
+          "name": "test_document_scan_limits_and_boundaries"
+        },
+        {
+          "line": 237,
+          "name": "test_utf8_model_and_hashes_match_input_bytes"
+        },
+        {
+          "line": 248,
+          "name": "test_git_ignored_and_windows_aliases_refuse_before_body_read"
+        },
+        {
+          "line": 301,
+          "name": "test_admission_fails_closed_and_rechecks_changed_git_membership"
+        },
+        {
+          "line": 312,
+          "name": "test_optional_deleted_document_reports_finding_without_body"
+        }
+      ],
+      "requirements": [
+        "BUILD-03::crucible-navigation",
+        "BUILD-12::public-evidence-boundary"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_crucible_workbench.py::CrucibleWorkbenchTests",
+      "line": 59,
+      "methods": [
+        {
+          "line": 84,
+          "name": "test_shared_model_has_observed_roles_and_no_private_script_reads"
+        },
+        {
+          "line": 97,
+          "name": "test_git_rename_counts_and_unavailable_state"
+        },
+        {
+          "line": 105,
+          "name": "test_git_observer_fixed_commands_disable_hooks_and_optional_locks"
+        },
+        {
+          "line": 119,
+          "name": "test_git_timeout_reports_failure_and_reaps_direct_child"
+        },
+        {
+          "line": 127,
+          "name": "test_real_git_observation_preserves_head_index_and_files"
+        },
+        {
+          "line": 147,
+          "name": "test_atomic_notes_revision_conflict_and_explicit_export"
+        },
+        {
+          "line": 160,
+          "name": "test_stale_fingerprint_and_wrong_note_shape_refuse"
+        },
+        {
+          "line": 170,
+          "name": "test_annotation_store_in_project_and_linked_evidence_refused"
+        },
+        {
+          "line": 179,
+          "name": "test_manifest_match_mismatch_missing_and_no_writes"
+        },
+        {
+          "line": 197,
+          "name": "test_manifest_traversal_absolute_and_changed_receipt_refused"
+        },
+        {
+          "line": 209,
+          "name": "test_backup_jsonl_verifies_copied_payload_not_live_source"
+        },
+        {
+          "line": 217,
+          "name": "test_pact_file_mirror_preserves_bytes_without_ratification"
+        },
+        {
+          "line": 231,
+          "name": "test_offline_sealed_pact_latest_hash_and_live_wal_refusal"
+        },
+        {
+          "line": 257,
+          "name": "test_source_registration_and_compact_llm_selection"
+        },
+        {
+          "line": 272,
+          "name": "test_checker_queue_single_flight_and_refusal"
+        },
+        {
+          "line": 313,
+          "name": "test_http_checker_routes_and_queues"
+        },
+        {
+          "line": 338,
+          "name": "test_source_search_literal_lines_private_exclusion_and_stale_refusal"
+        },
+        {
+          "line": 357,
+          "name": "test_typed_relationships_maps_and_context_do_not_infer_results"
+        },
+        {
+          "line": 376,
+          "name": "test_explorer_caps_truncation_and_method_sources_are_explicit"
+        },
+        {
+          "line": 396,
+          "name": "test_http_discovery_routes_require_token_and_refuse_unobserved_paths"
+        },
+        {
+          "line": 413,
+          "name": "test_precise_excerpt_sections_symbols_lines_and_ambiguity"
+        },
+        {
+          "line": 429,
+          "name": "test_context_packet_budget_provenance_and_private_exclusion"
+        },
+        {
+          "line": 450,
+          "name": "test_context_packet_hash_comparison_is_observational"
+        },
+        {
+          "line": 463,
+          "name": "test_context_packet_preserves_critical_record_or_refuses_small_limit"
+        },
+        {
+          "line": 477,
+          "name": "test_http_context_packet_and_excerpt_routes_refuse_commands_and_private_sources"
+        },
+        {
+          "line": 504,
+          "name": "test_http_token_origin_routes_and_notes_default_exclusion"
+        },
+        {
+          "line": 541,
+          "name": "test_rooted_manifest_escape_refuses_without_outside_read"
+        },
+        {
+          "line": 571,
+          "name": "test_copied_hidden_and_local_payloads_are_hash_only"
+        },
+        {
+          "line": 587,
+          "name": "test_initial_saved_and_containing_worktree_sources_refuse"
+        },
+        {
+          "line": 617,
+          "name": "test_cached_ignore_and_pact_stray_never_return_private_bodies"
+        },
+        {
+          "line": 631,
+          "name": "test_unregister_exact_preview_stale_notes_and_launch_refusal"
+        },
+        {
+          "line": 659,
+          "name": "test_missing_registration_and_foreign_writer_lock_preserved"
+        },
+        {
+          "line": 674,
+          "name": "test_bounded_admission_queries_and_discovery_failure"
+        },
+        {
+          "line": 684,
+          "name": "test_manifest_size_and_admission_path_caps_are_explicit"
+        },
+        {
+          "line": 695,
+          "name": "test_state_byte_binding_and_startup_seed_contention"
+        },
+        {
+          "line": 713,
+          "name": "test_unregistration_api_requires_token_and_exact_preview"
+        }
+      ],
+      "requirements": [
+        "BUILD-03::crucible-workbench",
+        "BUILD-12::public-evidence-boundary"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_destinations.py::DestinationTests",
+      "line": 15,
+      "methods": [
+        {
+          "line": 55,
+          "name": "test_project_filter_and_minimal_fields"
+        },
+        {
+          "line": 67,
+          "name": "test_explicit_switch_preserves_other_settings_and_backup"
+        },
+        {
+          "line": 75,
+          "name": "test_no_switch_on_profile_or_config_drift"
+        },
+        {
+          "line": 85,
+          "name": "test_active_task_or_pending_request_blocks_switch"
+        },
+        {
+          "line": 94,
+          "name": "test_unknown_target_and_extra_instructions_rejected"
+        },
+        {
+          "line": 102,
+          "name": "test_duplicate_profile_anchor_is_ambiguous"
+        }
+      ],
+      "requirements": [
+        "BUILD-20::destinations"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_document_lifecycle.py::DocumentLifecycleTests",
+      "line": 28,
+      "methods": [
+        {
+          "line": 73,
+          "name": "test_audit_is_nonwriting_and_roles_and_size_hints_do_not_archive"
+        },
+        {
+          "line": 84,
+          "name": "test_audit_detects_duplicate_ids_links_and_retired_targets"
+        },
+        {
+          "line": 94,
+          "name": "test_audit_excludes_private_ignored_and_keeps_unknown_roles_explicit"
+        },
+        {
+          "line": 108,
+          "name": "test_plan_preserves_bom_crlf_unicode_and_is_exactly_nonwriting"
+        },
+        {
+          "line": 128,
+          "name": "test_pending_whole_file_binding_blocks_and_verify_does_not_credit_archive"
+        },
+        {
+          "line": 139,
+          "name": "test_incomplete_inventory_blocks_even_with_no_known_bindings"
+        },
+        {
+          "line": 146,
+          "name": "test_pending_manifest_digest_alias_private_and_limits_refuse"
+        },
+        {
+          "line": 177,
+          "name": "test_source_exclusions_and_aliases_refuse_before_requested_body"
+        },
+        {
+          "line": 190,
+          "name": "test_unknown_task_heading_and_stale_source_refuse"
+        },
+        {
+          "line": 196,
+          "name": "test_landing_and_relocation_are_bound_and_false_declarations_block"
+        },
+        {
+          "line": 207,
+          "name": "test_receipt_referenced_section_and_whole_source_protect"
+        },
+        {
+          "line": 216,
+          "name": "test_legacy_superseded_receipt_still_protects"
+        },
+        {
+          "line": 223,
+          "name": "test_malformed_and_unresolvable_protection_history_fail_closed"
+        },
+        {
+          "line": 233,
+          "name": "test_leaf_identity_and_structured_payload_exclusions"
+        },
+        {
+          "line": 240,
+          "name": "test_destination_is_non_circular_and_ignored_collision_refuses"
+        },
+        {
+          "line": 251,
+          "name": "test_verify_refuses_tampered_and_stale_source_or_other_input"
+        },
+        {
+          "line": 264,
+          "name": "test_cli_json_request_and_exit_codes_share_readonly_backend"
+        },
+        {
+          "line": 281,
+          "name": "test_api_auth_duplicate_json_and_no_apply_route"
+        },
+        {
+          "line": 303,
+          "name": "test_unknown_operations_fields_and_document_bounds_refuse"
+        },
+        {
+          "line": 321,
+          "name": "test_source_change_during_final_recheck_is_not_a_pass"
+        }
+      ],
+      "requirements": [
+        "BUILD-03::document-maintenance"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_gk_route.py::DirectTests",
+      "line": 14,
+      "methods": [
+        {
+          "line": 45,
+          "name": "test_shared_chat_requires_observed_cue_bound_reply_and_same_cx"
+        },
+        {
+          "line": 84,
+          "name": "test_exact_thread_no_body_or_writes"
+        },
+        {
+          "line": 97,
+          "name": "test_mixed_project_invalid_thread_and_changed_app_held"
+        },
+        {
+          "line": 111,
+          "name": "test_wrong_recipient_stale_digest_and_duplicate_refused"
+        },
+        {
+          "line": 121,
+          "name": "test_board_endpoint_exposes_status_only"
+        }
+      ],
+      "requirements": [
+        "BUILD-20::destinations"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_local_inbox.py::LocalInboxTests",
+      "line": 38,
+      "methods": [
+        {
+          "line": 60,
+          "name": "test_empty_view_and_cross_project"
+        },
+        {
+          "line": 75,
+          "name": "test_same_model_separate_context_and_restart"
+        },
+        {
+          "line": 90,
+          "name": "test_reject_foreign_fields_or_unknown_thread"
+        },
+        {
+          "line": 98,
+          "name": "test_double_run_and_other_session"
+        },
+        {
+          "line": 116,
+          "name": "test_error_held_no_fallback"
+        },
+        {
+          "line": 124,
+          "name": "test_gm_workspace_and_parent_must_both_match"
+        },
+        {
+          "line": 148,
+          "name": "test_fifo_only_runs_selected_tasks"
+        },
+        {
+          "line": 166,
+          "name": "test_close_returns_unsent_work_to_queue"
+        },
+        {
+          "line": 182,
+          "name": "test_shared_local_model_no_cpu_override"
+        },
+        {
+          "line": 195,
+          "name": "test_preflight_timeout_is_held_without_sending"
+        },
+        {
+          "line": 206,
+          "name": "test_interrupted_chat_cannot_be_resubmitted"
+        },
+        {
+          "line": 225,
+          "name": "test_failed_save_and_failed_recovery_do_not_leave_phantom_runs"
+        },
+        {
+          "line": 247,
+          "name": "test_budget_checked_on_return"
+        },
+        {
+          "line": 255,
+          "name": "test_reject_remote_before_prompt_and_never_start_server"
+        }
+      ],
+      "requirements": [
+        "BUILD-16::local-inbox"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_mailbox_cli.py::LocalWatchTests",
+      "line": 201,
+      "methods": [
+        {
+          "line": 210,
+          "name": "test_watch_cadences_and_one_ping_per_id_and_hash"
+        },
+        {
+          "line": 227,
+          "name": "test_watch_refuses_read_error_without_emitting_or_retrying"
+        }
+      ],
+      "requirements": [
+        "BUILD-15::relay-mailbox"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_mailbox_cli.py::MailboxCLITests",
+      "line": 24,
+      "methods": [
+        {
+          "line": 53,
+          "name": "test_frozen_cx_watch_and_exclusive_mailbox_lock"
+        },
+        {
+          "line": 104,
+          "name": "test_cli_round_trip_shares_desk_and_done_only_acknowledges"
+        },
+        {
+          "line": 144,
+          "name": "test_gk_and_gm_use_separate_direct_inboxes_and_return_to_cx"
+        },
+        {
+          "line": 172,
+          "name": "test_foreign_store_and_reviewer_route_fail_closed"
+        },
+        {
+          "line": 186,
+          "name": "test_explicit_state_cannot_override_launcher_or_live_inside_worktree"
+        }
+      ],
+      "requirements": [
+        "BUILD-15::relay-mailbox"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_peer_notes.py::PeerTests",
+      "line": 20,
+      "methods": [
+        {
+          "line": 34,
+          "name": "test_multi_sender_bound_digest_and_cx_only_ack"
+        },
+        {
+          "line": 51,
+          "name": "test_foreign_labels_roles_binding_tamper_and_size"
+        },
+        {
+          "line": 66,
+          "name": "test_watcher_queue_binding_duplicate_suppression"
+        },
+        {
+          "line": 82,
+          "name": "test_cli_note_and_recover_read_request"
+        },
+        {
+          "line": 96,
+          "name": "test_cx_controls_pause_and_resume_without_consuming_mail"
+        },
+        {
+          "line": 120,
+          "name": "test_full_note_store_preserves_acknowledged_history"
+        },
+        {
+          "line": 131,
+          "name": "test_gm_note_requires_active_matching_controls"
+        },
+        {
+          "line": 144,
+          "name": "test_gk_pickup_is_local_and_metadata_only"
+        },
+        {
+          "line": 161,
+          "name": "test_board_note_projection_and_ack"
+        },
+        {
+          "line": 182,
+          "name": "test_batch_rearm_and_arrival_during_handling"
+        }
+      ],
+      "requirements": [
+        "BUILD-15::relay-mailbox"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_pinned_delivery.py::PinnedDeliveryTests",
+      "line": 23,
+      "methods": [
+        {
+          "line": 64,
+          "name": "test_only_one_queue_for_exact_pending_message"
+        },
+        {
+          "line": 79,
+          "name": "test_gm_pin_sends_only_its_exact_pending_reply"
+        },
+        {
+          "line": 90,
+          "name": "test_pinned_watch_fans_in_only_explicit_reviewer_routes"
+        },
+        {
+          "line": 131,
+          "name": "test_paused_gm_and_mid_batch_pause_preserve_exact_items"
+        },
+        {
+          "line": 205,
+          "name": "test_held_cl_does_not_block_gk_and_paused_gk_stays_pending"
+        },
+        {
+          "line": 234,
+          "name": "test_timeout_isolated_across_polls_and_restart"
+        },
+        {
+          "line": 263,
+          "name": "test_ack_between_list_and_send_skips_only_that_item"
+        },
+        {
+          "line": 273,
+          "name": "test_one_shot_failure_and_persistent_binding_mismatch_still_raise"
+        },
+        {
+          "line": 282,
+          "name": "test_unfinished_reservation_blocks_only_its_cue_but_corruption_stops_watch"
+        },
+        {
+          "line": 298,
+          "name": "test_interrupted_queue_holds_attempt_and_stops_batch"
+        },
+        {
+          "line": 307,
+          "name": "test_wrong_ack_holds_and_never_retries"
+        },
+        {
+          "line": 320,
+          "name": "test_timeout_is_held_and_never_retries"
+        },
+        {
+          "line": 332,
+          "name": "test_foreign_pin_and_stale_reply_fail_before_reservation"
+        },
+        {
+          "line": 344,
+          "name": "test_pin_change_and_foreign_sender_never_send"
+        }
+      ],
+      "requirements": [
+        "BUILD-15::relay-mailbox"
       ]
     },
     {
@@ -3815,6 +4893,108 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
       ]
     },
     {
+      "identity": "tests/crucible/test_relay_board.py::BoardTests",
+      "line": 14,
+      "methods": [
+        {
+          "line": 47,
+          "name": "test_projection_is_read_only"
+        },
+        {
+          "line": 59,
+          "name": "test_request_and_reply_directions"
+        },
+        {
+          "line": 69,
+          "name": "test_bad_receipts_are_not_successes"
+        },
+        {
+          "line": 75,
+          "name": "test_reused_pid_and_unknown_process"
+        },
+        {
+          "line": 79,
+          "name": "test_changed_host_and_pin"
+        },
+        {
+          "line": 85,
+          "name": "test_wrong_return_thread_rejected"
+        },
+        {
+          "line": 90,
+          "name": "test_cl_only_does_not_open_gm"
+        },
+        {
+          "line": 106,
+          "name": "test_wake_before_and_after_reply"
+        },
+        {
+          "line": 114,
+          "name": "test_receipt_is_bound_to_reply_and_thread"
+        },
+        {
+          "line": 133,
+          "name": "test_absent_config_and_missing_active_pin"
+        },
+        {
+          "line": 140,
+          "name": "test_no_cross_project_target"
+        }
+      ],
+      "requirements": [
+        "BUILD-14::control-board"
+      ]
+    },
+    {
+      "identity": "tests/crucible/test_relay_desk.py::RelayDeskTests",
+      "line": 29,
+      "methods": [
+        {
+          "line": 57,
+          "name": "test_round_trip_is_external_and_preserves_exact_reply"
+        },
+        {
+          "line": 82,
+          "name": "test_wrong_envelope_or_verdict_keeps_the_original_request_waiting"
+        },
+        {
+          "line": 102,
+          "name": "test_stale_candidate_and_task_bindings_refuse_without_recording_a_reply"
+        },
+        {
+          "line": 117,
+          "name": "test_supersession_and_corroboration_preserve_the_review_lanes"
+        },
+        {
+          "line": 133,
+          "name": "test_handoff_checks_body_hash_recipient_and_pending_state"
+        },
+        {
+          "line": 156,
+          "name": "test_replacement_retires_parent_atomically_and_late_reply_refuses"
+        },
+        {
+          "line": 192,
+          "name": "test_original_cr_routed_request_remains_readable_and_hash_bound"
+        },
+        {
+          "line": 207,
+          "name": "test_legacy_state_stays_byte_identical_until_successful_write"
+        },
+        {
+          "line": 225,
+          "name": "test_tampered_hash_or_replacement_lineage_refuses"
+        },
+        {
+          "line": 237,
+          "name": "test_private_candidate_and_foreign_or_malformed_store_refuse"
+        }
+      ],
+      "requirements": [
+        "BUILD-15::relay-mailbox"
+      ]
+    },
+    {
       "identity": "tests/crucible/test_run_coverage.py::CoverageLauncherTests",
       "line": 25,
       "methods": [
@@ -4025,8 +5205,8 @@ Here, test functions means Pact-tagged registered proofs, not all registered pro
     "pact_tagged_registered_proofs": 181,
     "pact_tags": 181,
     "registered_functions": 184,
-    "standalone_methods": 150,
-    "standalone_suites": 9
+    "standalone_methods": 373,
+    "standalone_suites": 28
   }
 }
 <!-- END PROOF INVENTORY: 1 -->

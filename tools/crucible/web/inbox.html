@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="crucible-project" content="__CRUCIBLE_PROJECT__">
+<script defer src="/inbox-window.js"></script>
+<meta name="crucible-token" content="__CRUCIBLE_TOKEN__">
+<title>RSS Local · Sigil Crucible</title>
+<link rel="stylesheet" href="/inbox.css">
+<script defer src="/inbox.js"></script>
+</head>
+<body>
+<header><a href="/">‹ Sigil Crucible</a><span id="workspace">RSS</span><button id="pop">Pop out ↗</button></header>
+<main>
+<section class="intro">
+<div><small>ROSE SIGIL SYSTEMS / LOCAL WORKER</small><h1>OL · RSS Local</h1>
+<div id="engine">Checking engine…</div></div>
+<button id="refresh">Refresh</button>
+</section>
+<p id="notice" role="status"></p>
+<div class="layout">
+<aside>
+<div class="bar"><h2>Inbox</h2><button id="fresh">+ New task</button></div>
+<button id="chat">OL text thread</button><div id="threads"></div>
+<h3>Assignments</h3><div id="tasks"></div>
+<details id="desk"><summary>CL &amp; GM routes</summary><div id="routes"></div></details>
+</aside>
+<article>
+<div class="bar"><h2 id="title">New task</h2><button id="run" hidden>Run selected</button></div>
+<p id="detail"></p>
+<div id="history" aria-live="polite"></div>
+<form id="compose">
+<div id="fields"><label>Work ID or subject (120 UTF-8 bytes)<input id="subject" maxlength="120" placeholder="KERNEL-03 · review notes"></label>
+<label>Request<select id="kind"><option value="thread">Text thread</option><option value="question" selected>Question</option><option value="review">Review an excerpt</option><option value="test">Interpret test output</option></select></label></div>
+<label id="prompt" for="text">Material for this task</label>
+<textarea id="text" required maxlength="5500" rows="7" placeholder="Paste only the RSS material this task needs."></textarea>
+<div class="bar"><span id="size">0 / 5,500 bytes</span><button class="primary" id="queue">Queue task</button></div>
+</form>
+</article>
+</div>
+<footer>One shared Ollama server. Each run uses only its own RSS thread. Drafts stay here. No tests, commands or external relays run from this window.</footer>
+</main>
+</body></html>

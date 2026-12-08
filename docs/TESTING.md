@@ -10,6 +10,89 @@ commands. It never removes them to run a proof. Preserve runtime data and use a
 data-free checkout. This is a bounded preflight, not a filesystem sandbox;
 direct acceptance and test-created temporary files still require care.
 
+## Sigil Crucible document maintenance
+
+The shared module `tools/crucible/document_lifecycle.py` provides project-read-only
+audit, plan and plan freshness verification. CLI JSON and the existing Tools UI
+call the same operations. No archive apply, history rotation, hook, Kernel import
+or command dispatch is present. Commands below describe manual entry points;
+their listing grants no execution authority. This Build's fixtures run only in
+an owned external copy, never as canonical Roots gates.
+
+```powershell
+python -B tools/crucible/sigil_crucible.py --json lifecycle audit
+python -B tools/crucible/sigil_crucible.py --json lifecycle plan --request-file C:/operator/plan.json
+python -B tools/crucible/sigil_crucible.py --json lifecycle verify --request-file C:/operator/verify.json
+```
+
+Global `--root` selects admitted data, not imported code. An explicit request file
+is bounded to 128 KiB and parsed with duplicate-key refusal. Audit accepts `{}`.
+Plan requires exactly these fields (hash placeholders below must be replaced):
+
+```json
+{
+  "schema_version": 1,
+  "source": "docs/SIGIL_CRUCIBLE.md",
+  "section": "selected-leaf-heading",
+  "source_sha256": "64 lowercase hex characters",
+  "task": "BUILD-03",
+  "reason": "Why this landed evidence belongs in history",
+  "landed_disposition": {
+    "landed": true,
+    "reference": "docs/roadmap/ACCEPTANCE_HISTORY.md#earlier-bounded-disposition",
+    "sha256": "SHA256 of the selected stripped UTF-8 section"
+  },
+  "generator_relocation": {
+    "landed": true,
+    "reference": "docs/roadmap/ACCEPTANCE_HISTORY.md#earlier-bounded-relocation",
+    "sha256": "SHA256 of the selected stripped UTF-8 section"
+  },
+  "pending_inventory": {
+    "complete": true,
+    "bindings": [{"id": "actual-pending-candidate", "files": {"docs/SIGIL_CRUCIBLE.md": "actual bound file SHA256"}, "sha256": "manifest digest"}]
+  }
+}
+```
+
+Each manifest digest is SHA-256 of UTF-8 `json.dumps(files, sort_keys=True,
+separators=(",", ":"), ensure_ascii=False)`. Complete/landed are explicit caller
+attestations, not authenticated or semantic evidence. The operator must supply
+the full pending inventory; this tool cannot discover absent out-of-band bindings.
+Manifest paths must be exact Git-admitted file names; ignored, missing and alias
+names refuse without reading their payloads. The literal public `.gitignore` is
+the sole dot-path manifest exception. Read bytes and Git admission are rechecked
+before returning; concurrent changes refuse instead of crediting a fresh result.
+The pending Slice B observation currently protects SIGIL_CRUCIBLE and TESTING.
+Legacy, superseded and current receipt references remain protected. Malformed
+history refuses; a missing protected heading also refuses. Only these two current
+surfaces are extraction sources; history, canon and generated surfaces are excluded.
+
+Plan reports byte and line spans, exact diff, before/after hashes and immutable
+payload/metadata destinations. It does not copy bytes or append an archive event.
+Nested headings/explicit identities refuse eligibility in this first narrow scope
+so their old routes cannot disappear. Existing destination directories block even
+when ignored by Git. Verification accepts `{ "plan": COMPLETE_PLAN_OBJECT }`,
+recomputes the digest and all inputs, and refuses stale/tampered results. A current
+blocked plan remains blocked; `archive_verified` is always false in this Build.
+
+CLI exits 0 for an observed audit without errors or a proposed/current plan,
+1 for blocked/incomplete results or audit errors, and 2 for invalid/stale/refused
+requests. None is an acceptance or completion result. UI statuses stay inline;
+Use last plan for verification only copies a draft. The three fixed POST routes
+`/api/lifecycle/audit`, `/plan`, `/verify` require the existing Host/Origin/token
+checks and a `request_text` JSON string. There is no lifecycle apply route.
+
+Bounds: at most 500 documents, 500 returned findings (omissions are explicit),
+50 pending manifests/5,000 paths, 512,000 diff characters and 2 MiB result JSON.
+Existing reader/Git byte and timeout bounds remain. Archive `.txt` discovery,
+apply/journal recovery, closure v3 and hook policies are separate reviewed scopes.
+
+`tests/crucible/test_document_lifecycle.py::DocumentLifecycleTests` declares
+Crucible-only behavior. Kernel registered counts and L2 entries are unchanged;
+shared catalog declarations do not claim a new Kernel acceptance run. Required
+canonical/generator checks remain unrun while held. Independent implementation
+review, human disposition and landing remain pending.
+
 ## Canonical Runner
 
 Acceptance requires Git on PATH and a writable external TEMP directory outside
@@ -1244,6 +1327,13 @@ destination. A `--json` flag is not uniformly a file-output option.
 
 | Entrypoint | Invocation and modes | Effects, outputs and exit/cleanup limits |
 | --- | --- | --- |
+| `tools/crucible/sigil_crucible.py` | `python -B tools/crucible/sigil_crucible.py overview`; global `--root PATH`, `--json`; `list CATEGORY [--search TEXT]`, `show ID`, `context TASK_ID`, `check`; `workbench [--section SECTION]`; `serve [--open]` | Navigation modes remain console-only file readers without child commands. Workbench modes add fixed read-only Git children, selected external receipt/Pact observations and the shared UI model. Serve binds loopback; notes and source registration write external local state. Explicit edit apply writes one designated Roots document and an external receipt; see the workflow editor owner. `--open` opens the local browser. No kernel imports, cataloged-tool/test dispatch, Git mutation, backup/restore, generator or acceptance decision. See the workbench owner for options, caps and effects. Help 0, usage/input errors 2, navigation findings 1, completion 0; unavailable Git/evidence observations are explicit partial results rather than acceptance. |
+| `tools/crucible/workbench.py` | Internal shared observer/annotation model; entered through `sigil_crucible.py workbench` or `serve` | Fixed read-only Git commands, source-as-data inventory, selected external receipts, copied-byte checks and optional closed offline canon database. The observer writes versioned atomic external notes/config; the separate workflow editor adds explicitly applied documentation writes. No kernel or proof-body import; not the L2 supervisor or a hostile-writer sandbox. |
+| `tools/crucible/workbench_server.py` | Internal loopback UI service; entered through `sigil_crucible.py serve` | Serves packaged static assets and token-bound fixed API routes. Checks Host/Origin; note/config writes stay external. Explicit editor apply also writes one designated Roots document and an external edit receipt. No arbitrary file server, shell or runtime execution route; Stop stops only this service. |
+| `tools/crucible/workflow_editor.py` | Shared editor entered through `sigil_crucible.py edit` or the Queue & document editor UI | Preview reads fixed Git identity and public inputs; apply requires a complete fresh preview, edits one allowlisted document and saves an external receipt. No backup, generator, runtime or Git writes. Receipt paths and caller assertions do not authenticate human approval. See the workflow editor owner. |
+| `tools/crucible/Open_Sigil_Crucible.cmd` | Double-click or run the launcher; forwards explicit `serve` options | Uses installed `py -3` or `python` to open the local workbench. No install, background auto-start, backup creation or Git mutation. Browser UI and external annotation effects are as declared by the workbench owner. |
+| `tests/crucible/test_crucible_workbench.py` | `python -B tests/crucible/test_crucible_workbench.py -v` | Fifteen owned-fixture methods for Git observation, external notes, copied-byte manifests, Pact mirrors/offline canon and loopback routes. Creates disposable external data and an owned Git repository; starts an owned loopback fixture service and cleans only owned fixtures. No kernel tests or existing project gates are dispatched. Current candidate verification runs on external code copies, not the held Roots gates. |
+| `tests/crucible/test_crucible_navigation.py` | `python -B tests/crucible/test_crucible_navigation.py` | Standalone navigation fixture suite; creates and removes its own disposable data with TemporaryDirectory. It imports only the navigation/CLI code, never target-root Python sources. No kernel tests or registered tool commands run. The linked-input case injects lstat results, not a native symlink-creation proof. 0 for passed fixtures, 1 for failed/error fixtures; interpreter cache suppression and fixture cleanup are not an OS sandbox. |
 | `tools/crucible/build_claim_matrix.py` | `python -B tools/crucible/build_claim_matrix.py`; `--stdout`; `--floor-only`; `-h/--help` | Strict parser precedes generator work: help 0, usage 2; imports/stream setup still occur. Valid modes reconcile the indexed canonical registry, reviewed requirement catalog, actual comment metadata, owner/Pact edges and standalone identities. Default writes human Pact mapping plus the versioned machine inventory to docs/claim_matrix.md. Floor-only precedes stdout; both avoid that write. Input/accounting/floor failure 1; success 0. No proof execution, semantic-fidelity guarantee or confinement. |
 | `tools/crucible/build_pact_code_map.py` | `python -B tools/crucible/build_pact_code_map.py`; exact `--check`; exact `--stdout`; `-h`/`--help` | Abbreviated long flags are refused. Help exits 0; argument errors exit 2 before build/selection/publication; ordinary argparse help ordering is retained. UTF-8 stream configuration precedes parsing. Git index selects source/Pact data; live reads and UTF-8 streams. Default publishes `docs/pact_code_map.md` through a sibling temp, flush/fsync, close, existing permission-bit copy and replacement. Check compares only; stdout precedes check. Current 0; handled input/output I/O or missing/stale check 1, with freshness strings unchanged. Cleanup may leave a reported temp; post-publication print failures do not roll back. Git children, no proof children; no output confinement or crash-durability claim. See [argument contract](#build-03-reverse-map-exact-argument-contract) and [F2 contract](#build-03-reverse-map-output-preservation). Lower-level parsers retain their fixture-only API. |
 | `tools/crucible/build_project_status.py` | `python -B tools/crucible/build_project_status.py`; `--check`; `--stdout`; internal `--assume-gates-passed` | Default runs baseline/map children and writes docs/PROJECT_STATUS.md; check/stdout suppress that write, not children. Both normal and assumed-green documentation routes validate machine accounting against current source bindings and registered-count agreement; missing, stale, malformed or explicitly failed accounting refuses before rendering/write with caught exit 2. Assumed-green remains an internal post-gate shortcut, not fresh execution. Other child failures can render RED/YELLOW. Reverse freshness classification and magnitude wording are unchanged; see the [caller contract](#build-03-reverse-map-status-classification). Own freshness failure 1; no Git-cleanliness guarantee. |
@@ -2310,7 +2400,7 @@ obtain the E1 pass. No staging, checkpoint, push or promotion is implied.
 
 ### BUILD-03 Run Command Ownership
 
-Independently reviewed BUILD-03 E2 child ownership on `sync_baseline.run_command`, accepted for local checkpoint on 2026-10-03.
+Historical L1 contract: independently reviewed BUILD-03 E2 child ownership on `sync_baseline.run_command`, accepted for local checkpoint on 2026-10-03.
 Windows Job Object supervision uses CREATE_SUSPENDED, AssignProcessToJobObject,
 membership check, and ResumeThread. Assign-fail requests TerminateProcess and
 observes exit. After association, TerminateJobObject results are checked. A
@@ -2332,7 +2422,7 @@ non-idle, K4 nested outer-job via a fresh child (not the test runner), in-job
 descendant wait, late-assign escaped-grandchild cleanup (rows 2c/4), and an
 old-source subprocess.run comparison. Requirement
 BUILD-03::run-command-job-ownership is development-kind and Crucible-scoped; its
-catalog owner is this heading. The E2 declaration is nine standalone classes /
+catalog owner is this heading. At the L1 checkpoint the declaration was nine standalone classes /
 150 methods, separate from the unchanged canonical registration. The existing
 truncated-list method also covers failed termination with live/unknown membership
 and post-resume query failure with job close before reader joins. K4 classifies
@@ -2353,3 +2443,1031 @@ The earlier 3.14.3 summary remains historical evidence, not an acceptance-
 interpreter run. Per-run commands, environment, source hashes, streams and exits
 are retained in the correction packet. Owner-generated refresh and final hygiene
 are recorded there separately. Independent implementation review subsequently returned PASS; the human authorized the local checkpoint with the catalog wording corrected and the disclosed unassociated-child shutdown limitation retained.
+
+
+### BUILD-03 Run Command Budgets
+
+The human ratified the L2 policies and authorized this bounded Build on
+2026-10-03. This section owns requirement BUILD-03::run-command-budgets
+(development-kind, Crucible scope). Independent review passed the production
+helper; the user-relayed independent M1-M4 runtime review returned PASS on
+2026-10-05 within the clone-only scope recorded below. Whole-L2 completion
+remains pending separately authorized Roots gates, owner-generated refresh,
+whole-L2 review and human disposition. The earlier
+[ownership contract](#build-03-run-command-ownership) records L1; its unbounded
+reader/wait description is historical, superseded on this helper by L2.
+
+The boundary remains sync_baseline.run_command on Windows. Module-count Git
+uses this helper; inventory-discovery Git does not. Hygiene, normal Status and
+coverage reach this helper through baseline synchronization; this does not
+supervise all subprocess calls in those tools. E3 scheduling, Status stream
+parsing, broader recovery and other platforms remain separate work.
+
+| Policy | Maximum; callers may only tighten |
+| --- | --- |
+| Execution | 600 seconds, one absolute deadline starting at helper entry |
+| Failure shutdown observation | 10 seconds, one window from the first failure |
+| Normal drain after child exit and complete job idle | 2 seconds, also clamped to the execution deadline |
+| Raw captured stdout and stderr | 8 MiB each, independently; exact cap allowed, the next byte refuses |
+| One read operation per stream | 4096 bytes |
+| Intentional poll wait | 50 milliseconds, shortened to the nearest deadline |
+| Process-list query | 4096 slots and 12 attempts |
+
+These are operator policy values, not calibration from one successful run or
+hard real-time guarantees. Native calls and scheduling can exceed requested
+waits; the helper bounds its own waits and retained raw capture, not child RSS,
+system pipe buffers or total interpreter memory. Successful decoding and newline
+normalization can allocate additional copies. Invalid or widening overrides
+refuse before acquiring native resources.
+
+One main-thread caller with the ordinary default SIGINT handler is supported.
+Concurrent calls, other threads and custom handlers refuse before launch. A
+temporary handler only records the first signal; repeated signals cannot extend
+the shutdown deadline. Supervisor-local event cancellation and signals preserve
+the first failure. A primary SIGINT surfaces as KeyboardInterrupt after cleanup;
+a later SIGINT is secondary. Each return path restores the prior handler.
+
+Suspended creation, job assignment and membership verification precede resume
+and pipe reads. Separate overlapped named-pipe reads replace synchronous reader
+threads. The pipe names are local and unique, reject remote clients, and carry
+an explicit current-user/System access policy. Only NUL input and the two child
+write handles are inherited. Fair polling services both streams, observes the
+direct process and checks a complete job process list. A successful zero-byte
+read is not EOF. Success requires observed direct exit, validated exit code,
+complete empty job membership and both stream EOFs with no latched failure.
+Observed nonzero child exits still return their completed result for the existing
+caller-specific refusal logic.
+
+On failure the helper stops new reads and dispatch. CancelIoEx is a request,
+not completion: native OVERLAPPED storage, buffers and events remain owned while
+an operation is pending. Release failures and unconfirmed shutdown are visible.
+A fixed failure record is reserved before acquisition and can retain two native
+blocks and twelve handles. Unconfirmed cleanup permanently disables further
+launches from this module; there is no reset, reaper or exit wait. Recovery needs
+a fresh process. No result or success is fabricated from a clean-looking prefix
+of incomplete output. Error evidence has bounded diagnostic prefixes and notes.
+
+The four existing caller envelopes remain distinct: acceptance refuses with
+acceptance_error, module counting raises its existing SystemExit, coverage
+returns the coverage_unavailable route, and matrix failure uses accounting_error
+while naming the supervision cause. Later document preparation and publication
+must not run. This is a downstream barrier, not rollback of a child's own writes.
+Killing a running coverage child can skip its finally block and leave an external
+rss-coverage-* directory; acceptance descendants may leave temporary files too.
+Evidence must record that interrupted-child residue before explicit fixture-owned
+cleanup. Wider recovery stays with BUILD-02.
+
+The coverage-consumer fixture inventories the synthetic residue directory's
+entries before parent-owned cleanup. It does not interrupt the real coverage
+launcher: residue from a real interrupted run_coverage.py remains unexercised.
+The associated-shutdown proof additions and checkpoint-helper comparisons ran
+successfully in the authorized clone-only sequence recorded below; that evidence
+does not establish Roots gate completion or whole-L2 acceptance.
+
+RunCommandBudgetTests declares ten methods covering limits/deadlines and owned
+trees, separate output caps and incomplete verdicts, cancellation phases, drain
+and text parity, never-associated termination failure, query/cleanup limits,
+and all four consumers. Every poison or retained-native-state subcase runs in a
+fresh child; the parent subsequently proves its shared helper remains usable.
+There is no production reset or test reset. SIGINT fixtures use signal.raise_signal
+on the isolated supervisor's main thread, not a shared console broadcast.
+Setup failures and external watchdog kills are never sufficient negative evidence.
+The finite old-helper control must accept an over-cap completed stream where
+the candidate refuses for the cap.
+
+The statically reconciled declaration is ten standalone classes / 160 methods, separate from
+the unchanged canonical registration. These are declarations, not execution
+totals; the final packet binds actual runs and source bytes. A class-level catalog
+link means the class contains at least one proof of the named requirement.
+
+#### Clone-only M1-M4 runtime evidence
+
+The one-time authorized sequence completed four M1 controls, then the following
+suite routes, with no retry. These are standalone clone results, not canonical
+acceptance, coverage measurements or owner-generated public counts.
+
+| Route | Tests | Failures | Errors | Skips |
+| --- | ---: | ---: | ---: | ---: |
+| Budget | 10 | 0 | 0 | 0 |
+| Sync | 38 | 0 | 0 | 0 |
+| Inventory | 14 | 0 | 0 | 0 |
+| Status | 17 | 0 | 0 | 0 |
+
+Budget methods repeat inside Sync; the route counts are not additive.
+The production helper SHA-256 was
+`734843f091f2e4d84a9bd2684dbc5032f941c9e0db5185ed6faa34a3084a21e3`;
+the test source SHA-256 was
+`264b6e1c2f21079fd3d4c5db1bcd46178fdc961da1a875b97f317995c9e65207`.
+The runtime report SHA-256 was
+`9513461bdb06a513f97097449e67e8c93390ca356dcd62501328b2b75caca8e6`.
+Raw records and preservation evidence remain in the bound external packet;
+private paths and review provenance are routed through the existing local handoff.
+
+M1's old L1 helper accepted a completed 65-byte stdout stream against candidate
+cap64; the candidate refused OUTPUT_LIMIT. Its terminated child's exit was 1,
+not clean child completion. The old original wait loop was observed beyond the
+1.5-second boundary with direct child exit and live job members; cooperative
+fixture release was written only after that witness. This is a bounded
+missing-transition observation, not empirical proof of infinite waiting.
+The candidate selected DEADLINE, with a pre-deadline active observation and a
+separate complete empty shutdown observation.
+
+M2's fresh supervisors injected FALSE TerminateJobObject and nonempty/error
+membership after real direct child exit. They preserved the primary PIPE_FAILURE,
+retained the process handle, latched permanent unavailability and proved next-call
+refusal; the shared parent helper remained usable afterward. Membership/error
+outcomes are injected, not native PID-list corroboration. M3's synthetic
+coverage-consumer residue was inventoried before cleanup: setup-ready, 22 bytes.
+Real interrupted run_coverage.py residue remains unexercised.
+
+M4 bound CPython 3.13.13 and Windows API fields across all eight routes: build
+19045 and platformVersion [10, 0, 19041]. Every outer job verified interpreter
+membership before release, finished with a complete empty membership list and
+closed its handle. No watchdog expired. Both driver preservation windows had
+byte-identical protected snapshots and full clone inventories, with no strict
+changes or Codex delta during those windows. All 142 bound Roots files and
+136 clone candidate files matched at runtime reconciliation.
+
+Outer watchdog expiry/termination and lost-race refusal remain unexercised.
+Some native/deeper suite children used the expendable clone CWD under the
+reviewed deviation; cleanup instrumentation is not an OS sandbox. Production
+numeric policy was ratified separately and is not inferred from run speed.
+These results neither reproduce canonical Roots gates nor authorize a rerun.
+
+
+### Sigil Crucible Command Line
+
+This section records the initial navigation foundation and its dated validation.
+The later [local workbench](#sigil-crucible-workbench) supersedes its UI and
+saved-receipt holds within the newly selected application scope. Its historical
+counts and copied-candidate results remain specific to that earlier slice.
+
+BUILD-03's navigation foundation provides a command-line reader for both human
+use and structured LLM context. The UI and website remain held. It derives
+records from ROADMAP's Current Build Thread, this command/effect inventory,
+PROJECT_CONTROL_SURFACE's owner table and tests/proof_requirements.json. Those
+files remain their respective owners; there is no independently maintained
+navigation database, tool registry or task queue.
+
+```powershell
+python -B tools/crucible/sigil_crucible.py overview
+python -B tools/crucible/sigil_crucible.py list tools --search baseline
+python -B tools/crucible/sigil_crucible.py show BUILD-03
+python -B tools/crucible/sigil_crucible.py --json context BUILD-03
+python -B tools/crucible/sigil_crucible.py check
+```
+
+Global --root and --json precede the subcommand. Existing task/requirement IDs,
+source paths and qualified test names are preserved. Context selects the task's
+links, requirements in its existing namespace and their declared test edges;
+it is a compact orientation record, not a complete dependency graph or private
+handoff. Source SHA-256 hashes bind the data read, not a passing test run.
+Working-file observations include candidate files that may not yet be indexed.
+
+The check reports missing owner paths/anchors, missing declared test definitions,
+standalone method mismatches, unknown requirement edges and retired references.
+Closed queue rows are informational because queue disposition remains human-owned.
+Duplicate IDs, unsupported schemas, private/hidden paths, traversal, reparse inputs
+and changing source bytes refuse. Link checks and regular-file limits are reader
+checks, not filesystem isolation against a hostile concurrent writer. Historical
+source-line links and complete Markdown/HTML semantics are outside this checker.
+It does not replace proof_inventory, acceptance, hygiene or semantic review.
+
+Requirement BUILD-03::crucible-navigation is development-kind and Crucible-scoped,
+owned by this heading. CrucibleNavigationTests declares thirteen standalone
+fixture methods. With this candidate the declared standalone catalog is eleven
+classes / 173 methods; the L2 slice's ten-class / 160-method declaration above
+remains historical to that slice. Canonical registered proof identities and Pact
+edges are unchanged. The new suite and tools are untracked until a separately
+authorized staging decision; index-based owner accounting must be refreshed only
+under its later authority. Generated public proof blocks have not been updated.
+
+Copied-candidate validation on CPython 3.13.13 passed all thirteen fixture
+methods. Overview, compact task context, source inspection and the navigation
+check also passed against copied public working files; the only navigation
+finding was informational retention of the closed DOCS-04 row. The existing
+proof-inventory collector reconciled the copied files with an explicit bound-file
+selector: 184 registered functions, 181 Pact-tagged proofs, 125 Pact sections and
+eleven standalone classes / 173 methods. This was selected-file static accounting,
+not live Git-index accounting, canonical execution or independent acceptance.
+Two implementation defects were corrected across preserved validation attempts;
+the final copied-file inventory was unchanged by the checks.
+
+The copied-candidate validation preserved Roots'
+L2 helper/test bytes and missing-original records. Roots canonical gates remain
+pending complete verified preservation and separate execution authority.
+No independent review, whole-L2 acceptance or checkpoint is implied by this
+navigation candidate. Executable dispatch, saved-run receipt ingestion, UI and
+website refresh are later slices with separately declared contracts.
+
+### Sigil Crucible Workbench
+
+The local browser application is the selected BUILD-03 workbench candidate.
+It resides entirely in tools/crucible/ with proofs in tests/crucible/; it does
+not import the RSS runtime or move kernel behavior. Existing queue, command,
+document and proof owners remain authoritative. The website is separate.
+
+Start from the selected project root with an installed Python interpreter:
+
+```powershell
+uv run python -B tools/crucible/sigil_crucible.py serve --open
+```
+
+The tools/crucible/Open_Sigil_Crucible.cmd launcher provides a direct human entry.
+The repository-root Open_Sigil_Crucible.cmd is the same launcher front door.
+Both launchers select http://127.0.0.1:52911 and open the default browser. Keep
+the launcher window open while using the app. If that port is already occupied,
+the launch refuses; stop the existing workbench through its Display dialog first.
+Global --root PATH and --json precede the subcommand. Serve uses an available
+loopback port by default; --port selects one. No remote listener is supported.
+--state-dir PATH selects an external annotation store. --evidence PATH and
+--backup PATH select existing receipt directories and may be repeated.
+--taproot PATH selects the separate public method repository for read-only
+source and Git observation; an existing public rss-taproot sibling is selected
+automatically when present. No private pointer is read. Serve remembers explicitly supplied receipt
+directories in its external local config. No directory is created as a backup.
+The UI can register an existing evidence/backup directory by absolute path.
+
+### Control board candidate
+
+Use the Roots launcher for the supervised server. Restart appears on Project
+overview. A direct serve process has no supervisor. Stop exits the launcher.
+Restart exits with the dedicated restart code after active local work drains.
+Allow up to four minutes for an active model request. Preserve drafts before
+reloading a stale tab. No write is replayed on a token error.
+
+The project operator sets pause requests in external `rss-local/lanes.json`.
+This is a local operator convention. The loopback token cannot identify a
+particular human. OL checks before dispatch. New CL helpers check at each
+poll. The CX watcher must be launched with `--controls` pointing at this
+project's external rss-local directory and its matching Desk. Earlier workers
+continue under their existing settings. GK is off and GM stays paused.
+Never infer that a saved setting stopped a running worker. If local controls
+cannot be read, OL keeps unsent tasks queued. Running requests retain their
+actual outcome. A later resume requires manual selection of a queued task.
+
+For the candidate, live GM return pins and GM peer notes require the matching
+external controls directory. The Desk configuration must identify the same
+mailbox state path and explicitly declare the pause list (empty or GM only).
+The watcher checks the sender both when listing and before dispatch. Paused
+items stay unread and eligible on resume. No in-flight cue can be recalled.
+The board describes configured pauses only. Verify the actual watcher pins
+and process independently. Existing deployed workers retain their old behavior.
+
+**BUILD-15 controlled returns.** The persistent watcher logs one safe reason,
+sender, ID and digest per blocked item per process. A held attempt or an
+unfinished reservation stays untouched on restart. A vanished pending item
+is skipped. Later eligible replies can proceed. A one-shot still fails on
+a blocked item. Invalid bindings, malformed receipts, unreadable controls,
+admission failures and interrupted sends stop the run. A pause leaves an
+unsent item eligible. Queue acceptance and visible arrival need separate proof.
+
+For a reviewed cutover, use `mailbox_cli.watcher_image()` to obtain the
+archive bytes and proposed `watcher.code` record. Review its SHA-256 and
+per-file hashes. Pass the retained record to `freeze_watcher(controls, reviewed)`.
+It creates a new content-named archive outside Git and refuses changed inputs
+or an existing file. Under operator approval, save that record in the external
+`desk.json` watcher entry, preserving the other settings. Independently hash
+the archive **before** running it with isolated Python `-I -S -B -X utf8`,
+the original absolute `--root`, mailbox state, CX role, controls and pins.
+The startup comparison detects drift. It cannot authenticate its own code.
+Old workers lack the lock. Verify and stop the identified old worker during
+cutover. Keep its configuration for rollback. The Desk launcher stays separate
+until a reviewed launcher cutover. No automatic restart or deployment.
+
+Controlled CX watchers take a nonblocking OS lock on the mailbox's
+`cx-watch.lock` before polling. A conflicting watcher exits without a cue.
+The file can remain after exit. The open handle owns the lock. Run the
+frozen watcher fixture in `test_mailbox_cli.py` and the timeout, restart,
+pause and receipt cases in `test_pinned_delivery.py` using disposable state.
+
+**Desk compatibility.** The candidate uses the existing review schema and
+a separate external `peer-notes.json`. Keep the deployed Desk unchanged until
+a reviewed cutover. A mailbox is bound to the exact canonical data root and
+state directory. Do not point a different root at an existing mailbox.
+Use a disposable RSS checkout and separate absolute state directory for tests.
+
+- Under `mailbox --state-dir DIRECTORY --role CL`, `note` reads exactly
+  `task`, `subject` and `text` from a JSON object on stdin. Use an RSS work ID,
+  from BUILD, DOCS, KERNEL or SITE, a one-line subject up to 160 UTF-8 bytes and text up to 32 KiB. The sender
+  comes from the declared role. This is attribution without authentication.
+  Notes receive RSS-N numbers and hash the entire canonical envelope.
+  The external store holds at most 100 notes or 4 MiB including acknowledged
+  history. At capacity, posting stops. There is no rotation or automatic
+  deletion. Preserve the store for a separately reviewed archive decision.
+  For GM use the note subcommand with --controls DIRECTORY. A paused sender
+  or missing configuration prevents posting.
+- CX uses `list`, `next --id ID` and `done --id ID --sha256 HASH`. The last
+  command acknowledges reading. No verdict, acceptance or task transition.
+  Pinned delivery reserves each ID and hash before queueing. Inspect held
+  attempts manually. Never duplicate an uncertain cue.
+- A CL wake lists the unread ID and hash pairs. Read each exact item, mark
+  only read requests done by hash, then rearm. Unread items remain eligible
+  for another wake. Use `assigned` or `assigned --id ID` to recover a read
+  request with no reply. Acknowledgement does not close an assignment.
+  The GK RSS Team pickup subcommand requires --controls DIRECTORY and
+  refuses pickup while disabled. The enabled fixture reads one metadata
+  batch. No external client, webhook or runner is installed.
+
+**Temporary assignments.** `assignment list` observes only managed assignments.
+The CLI form `assignment create --owner CL --task BUILD-15 --thread REFERENCE --base FULL_HEAD`
+starts a detached tree from the exact committed Roots revision. Uncommitted
+files stay behind. Keep the task and private return reference with the external
+receipt. Perform review and approved integration separately. Never give two
+writers overlapping files. Check the retained evidence, thread, sessions and
+live processes manually. The CLI form
+`assignment retire --key KEY --head WORK_HEAD --target ROOTS_HEAD --confirmed-idle-and-preserved`
+removes only a registered, clean, integrated tree after operator confirmation.
+Ignored files, changed revisions, ownership mismatches and unique commits
+block removal. Retirement checks for ignored and other files again immediately
+before removal. This cannot exclude a simultaneous outside writer. Stop all
+writers first. The inventory request runs on the Worktrees view only.
+Missing or interrupted trees require inspection. No automatic
+pruning, forced removal, merges, branch deletion or permanent-tree cleanup.
+
+Run `python -B -m unittest discover -s tests/crucible -p test_peer_notes.py`
+and repeat with `test_control_board.py`, `test_mailbox_cli.py`,
+`test_pinned_delivery.py`, `test_relay_desk.py` and the existing pickup,
+inbox, destinations and board suites. Run `node --test tests/crucible/test_control_board.cjs`
+for window reuse and expired-token checks. These use isolated fixtures.
+
+**RSS Local candidate (Windows).** Open RSS Local from the sidebar or use
+`/inbox` on the current workbench. Pop out opens a separate task view.
+Crucible uses the existing Ollama service on 127.0.0.1:11434. Start Ollama
+separately if it is offline, then refresh the inbox. Crucible never launches,
+reconfigures or stops that service. It checks for the installed local
+qwen2.5-coder:7b before sending text. The server selects the device. Requests
+use a 4,096-token context, 512-token output budget and zero keep-alive so
+model memory can be released between turns. A shared server can reload the
+weights. Its model concurrency setting controls serialization across clients.
+
+OL text thread reopens the newest conversation. To start another, choose
+New task and Text thread. Conversations and assignments have distinct
+histories and share one local worker. Queue task saves a draft request.
+Run selected submits it for processing.
+Additional submissions wait in order in the same workbench. Waiting for a
+turn means still in Crucible. At Ollama includes time waiting on the shared
+service. On normal shutdown the active call finishes and unsent items return
+to manual selection. An uncertain outcome is never retried automatically.
+
+Queue task stores a private plaintext thread in the external state directory
+at `rss-local/<workspace ID>/inbox.sqlite3`. Run selected sends only that
+thread to the local engine. Follow-ups retain that thread's history. Start a
+new task to separate material. Individual messages allow 5,500 UTF-8 bytes.
+Follow-up history including the new input is bounded at 6,000 bytes with
+per-message overhead. Test interpretation produces drafts from supplied text.
+No model tools, file lookup, test execution or relay delivery are enabled.
+
+The optional external `rss-local/desk.json` names the RSS workspace, Desk,
+pin directory and two return pins. Expanding CL & GM routes reads Desk history
+and saved IDE metadata. It checks GM workspace and parent trajectory. This
+view cannot establish a live watcher, active pane or successful cue. These
+records never enter the model prompt automatically.
+
+Run `python -B -m unittest discover -s tests/crucible -p test_local_inbox.py -v`
+for fourteen disposable checks covering isolation, restart, task claims, held
+results, bad input, IDE binding, queue order, shutdown and local model
+selection. They use a stub model and fixture metadata. Check failures after
+submission separately from a preflight hold. A lost response or failed result
+save leaves the outcome unknown. An orphaned claim must display as unknown
+even if the fallback write also fails. Never replay it automatically.
+Provider token counts alone cannot establish that all input was consumed.
+Run `node --test tests/crucible/test_local_inbox.cjs` for three UI checks
+including selection recovery and the 120-byte UTF-8 title limit.
+
+**Relay board candidate.** Open Project overview. Compare Pending first, Pending and
+All with the RSS Desk. Pending counts outstanding mailbox requests and replies.
+Acknowledged means the matching reply was handled. Human acceptance is separate.
+The board reads `/api/relay-board` for routing metadata and `/api/inbox` for
+local counts. It never posts, acknowledges or launches a watcher. The optional
+`cl_target` in the external Desk configuration records an operator-selected
+title, session and workspace. Confirm the actual Claude pane before sending.
+The GM reference checks saved metadata only when active. Neither reference
+proves pickup. Running checks the configured process ID, creation time and
+pin digests for the recorded senders. The interval describes configuration.
+It cannot establish the most recent successful poll. The external watcher
+continues when the page closes. It needs a fresh launch after a reboot.
+
+For CL alone, record `watcher.senders` as `["CL"]`, one matching digest in
+`watcher.pins`, and top-level `paused` as `["GM"]`. The actual Desk process
+must have only the CL pin. Editing the display configuration cannot stop an
+existing process. The board skips paused GM references and retains history.
+Historical receipts are matched by project, route, thread, ID and reply hash.
+Queued confirms queue acceptance. Verify arrival in the destination separately.
+The CL pickup task wakes once per unread batch. Rearm after recording pickup.
+
+Run `python -B -m unittest discover -s tests/crucible -p test_relay_board.py -v`
+for fixture checks including stale bindings, direction, receipts, process
+reuse and unchanged file contents and timestamps. Run
+`node --test tests/crucible/test_relay_board.cjs` with a minimal document stub.
+Check the participant cards against individual rows. A pending request moves
+to awaiting reply only after acknowledgement. An overlapping reply for the
+same task leaves the other request open. CX counts pending replies and notes
+separately. A queued cue alone leaves the reply pending. Neither suite sends relays.
+
+**Destinations (Windows candidate).** In Project overview open Destinations.
+Confirm the current CL session ID and title against Claude Code. Choices come
+from saved metadata in the current profile and must match the RSS workspace.
+While pickup is running or a CL request is pending, switching is blocked.
+For an intentional switch, stop the tracked pickup in the old conversation,
+refresh the list and select the new session. Saving backs up the external
+`desk.json` and replaces only `cl_target`. Copy setup for the saved conversation
+and start pickup there. Saving sends no message and moves no existing mail.
+CX returns and GM are displayed for reference only.
+
+Run `python -B -m unittest discover -s tests/crucible -p test_destinations.py -v`
+for six fixture checks covering workspace and profile boundaries, stale choices,
+active pickup, pending mail and preservation of unrelated settings on save.
+
+**CL pickup (Windows candidate).** In the selected RSS Claude Code conversation,
+use its tracked background task mode from Roots. Supply the session reference
+from the CL card details in place of SESSION. Do not detach the process.
+
+```text
+python -I -S -B -X utf8 tools/crucible/cl_inbox_watch.py --session SESSION
+```
+
+The helper checks immediately and every 45 seconds. Empty checks have no
+model calls, network requests or console output. The external rss-local folder
+holds cl-watch.lock and cl-watch.json. A fresh check requires the configured
+session, matching PID and creation time, and an age under three intervals.
+The session argument is a declared target. Only the Claude task completion
+notice in the intended conversation establishes pickup there.
+
+On WAKE, verify each ID and request hash with the CL next command.
+Stay within the approved scope. Rearm once the batch has been read and
+acknowledged. If a handled request stays unread or the helper reports an error,
+investigate before rearming. A new helper observes the CL lane pause. Stop a
+legacy task in Claude. The helper ignores other projects and their controls.
+It cannot acknowledge, post, dispatch commands or restart itself.
+
+Run `python -B -m unittest discover -s tests/crucible -p test_cl_inbox_watch.py -v`
+for disposable wait, lock, heartbeat and binding checks.
+
+**Display and navigation.** The local workbench reuses the website's existing
+Sigil SVG and rose/charcoal/steel palette. The overview derives its active-work
+card from ROADMAP, with remaining records available in a disclosure. Selecting
+a record opens details and notes; the panel can be closed to give the view more
+room. Search and name sorting operate on the displayed records. My notes shows
+saved annotations and in-page drafts for identities in the current observation,
+without creating another task registry. Source hashes and command effects remain
+inspectable under disclosures, and source/receipt text is still rendered as text.
+The Display dialog controls comfortable/compact spacing, standard/larger reading
+text, a quiet background and automatic observation refresh. Cosmetic choices
+are stored separately in browser localStorage for that local origin; another
+port has separate preferences. It contains no note text, scope approval or source
+selection. Storage refusal leaves the display usable for the current page.
+Search uses the slash key outside editors; Escape closes details; Ctrl/Cmd+S
+saves while editing notes. Unsaved notes stay in memory, including when details
+are hidden, and pause automatic refresh. Reload/navigation can discard drafts.
+Copy JSON includes saved notes only when selected; drafts must be saved first.
+Stop workbench is available in the Display dialog.
+
+**Queue, checker and document navigation.** Work queue groups the existing
+ROADMAP rows by their Workstream. Closed rows appear under disposition history;
+the app does not move them or accept their closure. ROADMAP now distinguishes
+Crucible development, recovery, repository-lane work and method handoffs instead
+of placing all BUILD IDs in one workstream. IDs, order, state and detail owners
+are retained. State/evidence ambiguity remains visible beside each next action.
+Kernel source, Building tools and Proofs & tests have separate navigation views;
+this changes navigation, not source ownership or the completed DOCS-04 mandate.
+
+Documents indexes public root/docs Markdown using repository paths as identities,
+admitted by Git tracked plus nonignored untracked selection, minus tracked
+ignored files and private/hidden paths. Git unavailability refuses selection.
+and displays explicit Document ID / ID / document_id metadata when it exists.
+It assigns no new numbering. Heading anchors, source hashes and owners are
+inspectable. Selection refuses more than 200 Markdown files or 16 MiB, private
+and hidden subdirectories, reparse inputs and changing bytes. The owner-mapped
+HTML/collection records remain navigable. View fragments support direct links,
+reload and browser Back/Forward; Copy app address supplies the local front door.
+Read source opens a wider text-reading pane with a section jump selector and
+preserves the underlying record's notes. Automatic refresh pauses while reading.
+Task cards show both state and evidence; neither label hides the next action.
+
+Checker & runs submits only the fixed read-only navigation checker: at most
+one running job and three waiting jobs. GET /api/checks exposes session history;
+POST /api/check accepts exactly {"kind":"navigation"}, with the existing
+same-origin/token checks. It accepts no command strings, test selection or shell.
+The last ten jobs remain in server memory; restart clears them. Completed means
+the checker finished, not that findings are absent. Observation failure is a
+failed job with no implied pass. Results contain severity totals, source hashes,
+local-link line locations and copyable JSON; private notes are excluded.
+Full result JSON is also available as selectable text when clipboard access
+is unavailable in the host browser.
+
+The checker extends the original owner/catalog checks to public Markdown inline
+links and reference definitions, duplicate explicit document IDs/anchors, retired
+document references and checkpointed/uncheckpointed slice ambiguity. Fenced
+examples are excluded; their line positions are preserved. Remote links are not
+fetched. Known .gitignore links are existence-checked without reading that file.
+Markdown line anchors are range-checked; their intended source construct is not
+verified. Full Markdown/HTML rendering semantics, reference-label usage and
+semantic backlog/dependency correctness remain outside this checker. CLI check
+runs the same logic without the service. No file is repaired or generated.
+
+For LLMs and other tools, the same model is available without a server:
+
+```powershell
+uv run python -B tools/crucible/sigil_crucible.py --json workbench
+uv run python -B tools/crucible/sigil_crucible.py --json workbench --section worktrees
+uv run python -B tools/crucible/sigil_crucible.py --json workbench --section scripts --search baseline
+uv run python -B tools/crucible/sigil_crucible.py --json workbench --section evidence
+```
+
+Overview is the default compact view. Sections also include all, git, tests,
+pact, docs, method and queue. Queue JSON separates pending rows and closed
+history; it has no persistent scheduler. Search applies to record lists,
+scripts and evidence.
+Existing context TASK_ID remains the smaller task/requirement orientation.
+JSON binds observations to their read source hashes; it does not certify a run.
+Local annotations are excluded by default; --include-notes explicitly includes
+them. The UI's Copy JSON context action exports only the selected observation,
+with a separate opt-in checkbox for the saved private note. Local paths and
+selected receipts may themselves be private; inspect copied context before
+sharing. There is no automatic upload, cloud account or telemetry.
+
+**Git and script scope.** The workbench observes Git's local refs, up to eighty
+commit-parent records, an exact textual graph, registered worktrees, tracked
+changes, nonignored untracked counts and local upstream ahead/behind when
+available. It never fetches, stages, commits, merges, resets, prunes or pushes.
+Refresh is manual or every thirty seconds while the UI is open and no note
+draft or source view is open. Internal turn-snapshot refs are excluded from the
+project history. Observations across trees are sequential, not a transactional
+Git snapshot. Unknown, absent and detached trees retain explicit status rather
+than an inferred release condition. Main, Roots and Lab roles are descriptive;
+Taproot remains a separate method repository. A missing upstream is unavailable
+comparison data, not zero divergence or a remote freshness claim.
+
+The fixed Git reader disables optional locks and executable filesystem monitors,
+uses no shell and accepts no arbitrary command. It has a six-second command
+wait, direct-child kill/reap on timeout and a two-MiB returned-output cap. Capture
+files are owned external temporary files; disk capture, descendants and hostile
+Git configuration are not OS-isolated or governed by the L2 helper. This is a
+local observation adapter, not the bounded execution dispatch feature.
+Script inventory uses Git cached plus nonignored untracked paths, capped at
+five thousand paths. It reads Python AST/docstrings and available source comments;
+it never imports scripts. Missing purpose/effect documentation remains marked.
+Private/hidden project paths and linked inputs refuse; executable-looking files
+outside the selected Git inventory are outside this census.
+
+**Evidence and snapshots.** Selected receipt directories expose matching report,
+verification, results, binding, manifest and stdout/stderr files at the root and the two named
+recovery snapshot directories. Payloads, copied checkouts and arbitrary nested
+trees are not crawled. The selection is capped at 250 files; text reads at four
+MiB. Recorded PASS/failure/count fields are displayed as declarations with the
+receipt hash and path. They are never converted into current kernel acceptance.
+Source/receipt inspection renders plain text, including test bodies under tests/.
+Kernel-related proof selection remains in the existing proof catalog.
+
+Verify manifest file bytes is an explicit read-only action. It accepts a
+relative-path SHA256 JSON map or backup files.jsonl backup/sha256 records, at
+most two thousand entries and sixty-four MiB of copied payloads. Paths are relative to the manifest directory; candidate-NAME-binding.json uses
+its explicitly named candidate-NAME sibling directory. Absolute paths, traversal
+and links refuse.
+It verifies copied targets, never files.jsonl's live source paths. MATCH covers
+only the selected file bytes; missing/mismatched targets remain findings.
+Unsupported layouts or larger snapshots require a dedicated verifier. This
+neither establishes provenance/authenticity/completeness nor performs restore,
+backup creation, retention or cleanup. A receipt hash alone does not verify its
+payload. Existing backup reports retain their historical scope.
+
+**Latest Pact.** The panel displays all eight Pact files as read-only text and
+hashes, identifying them as working-file observations. Kernel text hashes use
+the existing UTF-8 SHA256/universal-newline convention without importing kernel
+modules. File bytes are retained exactly in the mirror. --canon-db PATH can
+select an explicitly closed offline kernel database, opened mode=ro/immutable.
+Live WAL/SHM sidecars, changing observations, oversized databases, query caps
+and sealed text/hash mismatch refuse canon overlay. Latest recorded Section 1-7
+amendments are selected by ratified_at then rowid, as the existing exporter does;
+the viewer never ratifies or exports canon. Section 0 remains file-sourced.
+Without that selected database, the UI explicitly does not know whether sealed
+canon is newer than the files. Offline recorded seals are not independently
+authenticated ratification or live kernel state.
+
+**Notes and local service.** Each displayed identity has notes and a review
+checkbox bound to that displayed observation's fingerprint. Source hashes bind
+script, document and test observations; Git status review covers the displayed
+status, not every dirty byte. A changed fingerprint invalidates the review badge.
+The checkbox never closes a task or approves an operation. Notes default to a
+root-specific directory under the operating system's local application-data
+RSS/SigilCrucible directory, outside worktrees. Saves use atomic replacement,
+revision conflict refusal, a twenty-thousand-character note limit, and a four-MiB
+store cap. Active drafts stay in the page and pause automatic refresh. Private
+handoffs and the Personal lane are not loaded by default. These checks are not
+protection against hostile concurrent local writers or another trusted process.
+
+The service checks loopback Host, Origin/Fetch-Site and a per-launch API token;
+the token is held by the local page, never placed in a URL or request log.
+It serves three fixed assets, applies a same-origin content security policy,
+renders inspected text as text and has no arbitrary file/command endpoint.
+This is a local single-user application, not authenticated multi-user hosting.
+Stop workbench stops its own service; it performs no Git or storage cleanup.
+
+BUILD-03::crucible-workbench is development-kind and Crucible-scoped, owned here.
+Source discovery is described in the [source-discovery contract](#sigil-crucible-source-discovery).
+CrucibleWorkbenchTests declares twenty-six fixture methods, including focused context,
+precise excerpts, size/provenance refusal, hash comparisons and source discovery,
+typed relationships, index caps, authenticated reader routes and fixed-checker
+queue and HTTP refusal proofs. CrucibleNavigationTests now declares fifteen,
+including public-document metadata/link and scope-limit proofs. The candidate
+standalone catalog declares twelve classes / 201 methods; earlier totals are
+historical to their own slices. The earlier checker slice added four methods across these two existing
+development suites. Source discovery adds four Workbench methods using its
+existing development requirement link. Focused context adds five more methods
+to that same development suite and requirement; no registered Pact edges change. Registered identities
+and Pact edges remain unchanged. Generated surfaces remain held until separately
+authorized refresh. Candidate fixture/UI results do not replace canonical gates,
+independent review, whole-L2 acceptance, preservation or human disposition.
+
+External candidate validation on CPython 3.13.13 and 3.14.3 passed the fifteen
+workbench methods and thirteen navigation methods on each interpreter. A live
+browser pass exercised script search/source inspection, note persistence, both
+repository histories, worktree statuses, the Pact selector and selected backup
+manifest checking. One owned SQLite fixture cleanup failed in the first attempt;
+its raw failure and small retained fixture residue are recorded separately.
+The corrected fixture closes its connection explicitly. A read-only check of
+the existing after-reconstruction snapshot matched 511 copied files /
+21,958,479 bytes; it establishes copied-byte correspondence only. The final
+source binding, command receipts, UI observations and preservation comparison
+are held in the separately selected local evidence packet, not a public proof
+counter or independent acceptance result. No kernel gate, writing generator,
+backup/restore or Git landing ran.
+
+### Sigil Crucible source discovery
+
+The source explorer is Crucible development tooling under tools/crucible/,
+with fixture coverage in the existing CrucibleWorkbenchTests suite. It imports
+no RSS runtime. Documents and catalogs remain source owners; this is an ephemeral
+index rebuilt during observation, not a database, watcher or document mover.
+
+```powershell
+python -B tools/crucible/sigil_crucible.py --json search "complete mediation"
+python -B tools/crucible/sigil_crucible.py --json search broker --area kernel
+python -B tools/crucible/sigil_crucible.py --json trace "script:src/rss/action/broker.py"
+```
+
+search and trace have the workbench's explicit root, state-dir, evidence, backup,
+taproot and canon-db selection options. They observe local Git without fetch,
+read existing annotation configuration for source selection, and do not write
+annotations or an index. Notes and private handoffs are excluded from both search
+and trace output. Inspect local paths and selected receipts before sharing output.
+The CLI's earlier task-only context command remains compatible.
+
+The UI adds Global search, Map library and Workflow navigation. Search accepts
+2-200 characters and up to eight case-insensitive literal terms, with quoted
+phrases and all/any matching on one line. It returns the first 100 matching lines
+and the total match count. Each hit carries the source-byte SHA256, path and line.
+Reader routes admit only known indexed identities and refuse changed bytes.
+Searching Pact indexes working files even when the Pact panel displays an offline
+sealed overlay; the search reader labels this distinction. Selected Taproot
+README, WORKTREE_GUIDE and WORKFLOW_RULES are individually readable and annotatable.
+
+Index bounds: 400 sources, 32 MiB text, 20000 typed edges. Existing document/script
+and evidence selectors impose their own smaller per-file/group limits. Omissions
+and parse failures remain visible. There is no arbitrary path, regex, shell or
+command route. Authenticated GET search, context and search-source routes use the
+same loopback/token/origin restrictions as the other workbench routes. Source text
+and context are rendered as escaped text; nothing from a source becomes HTML.
+
+Relationships are direct declarations, static imports and source citations.
+Imports under conditional branches are included; unresolved/dynamic imports are
+not inferred. Context includes up to 160 direct edges and compact related records.
+Receipt text mentions are limited to ten selected matches, with a total count;
+no execution outcome is attached to a proof based on a text mention. A small
+visual neighborhood shows up to eight related records, with typed links listed
+below it. The selectable JSON packet remains available if clipboard delivery is
+unavailable. Maps derive from document paths/headings; labels are navigation roles,
+not completeness, retirement or semantic consistency verdicts.
+
+Four added fixture methods verify literal source-line search, private exclusion,
+stale-source refusal, typed relationships without outcome inference, index limits,
+selected method sources and authenticated HTTP routes. This makes twenty-one
+Workbench plus fifteen Navigation methods. Fixture evidence remains external;
+canonical acceptance, whole-L2 disposition, generators and promotion stay held.
+
+### Sigil Crucible focused context
+
+The focused-context service is Crucible development code under tools/crucible/.
+It reuses observed owners and source readers; it does not import the RSS runtime,
+call a model, execute cataloged commands, maintain a second queue or write project
+files. ROADMAP selects the slice; SIGIL_CRUCIBLE owns the capability inventory.
+
+```powershell
+python -B tools/crucible/sigil_crucible.py --json pack BUILD-03 --max-chars 16000
+python -B tools/crucible/sigil_crucible.py --json pack BUILD-03 --query "context authority"
+python -B tools/crucible/sigil_crucible.py --json excerpt AGENTS.md --section authority-and-boundaries
+python -B tools/crucible/sigil_crucible.py --json excerpt script:src/rss/llm/adapter.py --symbol LLMAdapter.call
+python -B tools/crucible/sigil_crucible.py --json excerpt script:src/rss/action/broker.py --start 140 --end 170
+```
+
+Both commands inherit explicit project, method and receipt selection. pack can
+read a caller-selected previous packet JSON with --since; that file uses the
+external regular-file/reparse checks and a 128-KiB cap. It accepts either the
+packet or the CLI envelope containing data. Only its source_bindings are used;
+notes, text and instructions in that file are not incorporated. Earlier hashes
+are caller-supplied observations, not authenticated history. No prior packet is
+read automatically. The UI keeps earlier bindings per focus only in page memory;
+reloading the page clears them. Changed, unchanged, unavailable and differently
+selected sources remain distinct. This is hash comparison, not a textual Git diff
+or a whole-project change detector.
+
+pack keeps the full selected record's state, evidence and next action, plus the
+record-source hash when available. It refuses rather than trims a record and
+mandatory scope that cannot fit. Source selection prioritizes public agent
+boundaries, selected Taproot workflow rules, the focus source, direct task/owner/
+requirement/proof edges and optional literal query hits. It selects at most 20
+excerpts, applies range deduplication, retains omission counts and shows at most
+20 detailed omissions. Query hits are navigation hints, not semantic relevance
+proof. Excerpt caps or unresolved anchors can leave a packet incomplete; expand
+sources deliberately rather than interpreting omission as absence.
+
+Packet limits are 4000-64000 Unicode characters measured in sorted, two-space
+JSON for the packet itself; transport envelopes and human CLI decoration are
+excluded. The size field is included in its measured total. No tokenizer,
+provider usage, exact token count or savings estimate is claimed. The UI offers
+8/16/32/64 thousand-character limits and selectable/copyable JSON. Source excerpts
+and their labels are data, not current-session authorization. Public scheduling
+statements cannot replace the live human instruction or private routed holds.
+
+excerpt reads only known indexed sources or the file of a known declared proof.
+It supports positive line ranges, existing Markdown heading anchors (with the
+navigation reader's duplicate-heading convention), or a unique Python definition.
+Python selectors use AST only, include decorators and allow qualified names;
+ambiguous short names refuse. Markdown ignores fenced example headings. Choose
+one selector type. Excerpt text limits are 500-64000 characters; clipping reports
+requested/included lines, partial final lines and omitted character count. File
+hashes bind the complete observed bytes, not just the selected excerpt.
+
+Source inspection is hash-revalidated; stale record or selected source bytes
+refuse a packet. These observations are not an OS sandbox against hostile
+concurrent writers. Working Pact source stays distinct from a sealed offline
+panel overlay. Notes/private handoffs remain outside the default selection.
+
+Authenticated GET /api/excerpt and POST /api/packet share existing loopback,
+Host/Origin/Fetch-Site/token checks. Packet POST is an observational assembly,
+not a project write; accepted keys are id, query, max_chars and previous. Extra
+command fields refuse; there is no new path or execution endpoint. Rendering
+uses escaped text. Packet comparison and omission details remain visible.
+
+Five added Workbench fixture methods cover precise spans/ambiguity/refusal,
+character limits and private exclusion, stale provenance, supplied-hash comparison,
+critical-record preservation and authenticated HTTP refusal. The candidate now
+declares 26 Workbench plus 15 Navigation methods (41 app fixtures), and 12
+standalone classes/201 methods overall. These are source declarations; canonical
+acceptance, coverage, generated refresh and whole-L2 disposition remain held.
+
+
+### Sigil Crucible workflow editor
+
+For BUILD-12 run `python -B -m unittest discover -s tests/crucible -p test_crucible_editor.py -k rolling`
+and `node --test tests/crucible/test_rolling_queue.cjs`. Compare
+`python -B tools/crucible/sigil_crucible.py --json edit queue` with Build order.
+Check selected ID, pending rank across workstreams, child order and history.
+On fixtures, preview from two sessions, apply one diff, then require refusal
+of the stale preview and of a fresh preview made from the stale view.
+Verify the retained IDs and source after reopening.
+
+For CLI preview use `edit preview --request-file` with an external JSON object.
+Include `operation`, `task` (the parent or same-family example) and the
+loaded file's hex `roadmap_sha256`. For `add_task` supply `title`,
+`next_action` and a local Markdown `reference`. For `add_step` supply
+`scope` and `check`. For `edit_step` also supply `step`, `phase` and
+`owner`. For `move_step` supply `step` and `before` within the same parent.
+The preview shows the proposed ID. Only apply saves it.
+
+BUILD-12 is an unreviewed application candidate. UI and CLI share
+workflow_editor.py. The Tools & scripts view lists supported operator features,
+their inputs, effects, limits and manual invocations; records support external
+notes. Legacy script discovery does not provide command dispatch.
+
+```powershell
+python -B tools/crucible/sigil_crucible.py edit tools
+python -B tools/crucible/sigil_crucible.py --json edit queue
+python -B tools/crucible/sigil_crucible.py --json edit preview --operation move --task BUILD-09 --before BUILD-10
+python -B tools/crucible/sigil_crucible.py --json edit preview --operation select --task BUILD-09
+python -B tools/crucible/sigil_crucible.py --json edit preview --operation update --task BUILD-09 --next-action "Review the scoped evidence"
+python -B tools/crucible/sigil_crucible.py --json edit completion --task BUILD-09
+python -B tools/crucible/sigil_crucible.py --json edit receipts
+```
+
+Preview writes nothing and emits complete JSON (or human text). Save the JSON
+preview explicitly outside worktrees, then use `edit apply --preview-file PATH`.
+Apply accepts the JSON envelope or its data object; it recomputes the request,
+checks all bound input hashes, checks the exact worktree/Roots branch, and writes
+one document. UI preview/apply uses the same implementation and admission
+checks. Human-text output is not an apply artifact. CLI accepts explicit strings;
+JSON strings are UTF-8 and PowerShell redirection encoding must be checked.
+
+Operations: move one existing row before/after another; select an existing
+paused task (pause the previous active task); update next_action and/or paused/
+blocked state; replace the marked Workflow notes block in SIGIL_CRUCIBLE or
+TESTING; record an existing disposition. Unknown fields, IDs, closed reopening,
+arbitrary paths and source/marker injection are refused. Selection does not
+override a blocked state. Queue edits preserve IDs, evidence labels, untouched
+cells and all prose outside the queue/derived summary. Next-action input is a
+single Markdown line without backslashes, with balanced code spans, bounded at 6000 chars;
+document block text is bounded at 16000 chars and navigation checked.
+
+`edit preview --operation document --document docs/SIGIL_CRUCIBLE.md --text TEXT`
+edits only the designated block, never the entire owner document. Existing
+public checks refuse broken links in a candidate. Documentation content is
+explicit caller-authored public material; the editor never copies private notes
+or handoffs into it. Roadmap dependencies outside structured fields remain
+prose: moving a row cannot automatically reconcile their meaning.
+
+`edit preview --operation disposition --task ID --decision-id DEC-0123456789abcdef`
+requires the latest matching structured accepted-task receipt for that active
+task. Slice acceptance cannot close work. Receipt semantics, authority and human
+origin remain caller assertions, not authenticated approval. No operation
+invents approval, upgrades evidence from passing tests, removes history or runs
+a proof. A closed row is retained in disposition history. Preparation does not
+establish completion.
+
+The four additional manual Tools entries are decision.prepare, decision.record,
+dependencies.check and dependencies.edit. The added evidence.unregister route
+brings the catalog to 22 operator features, each documenting
+inputs, effects, limits and their UI/CLI routes. Internal helpers are not exposed
+as arbitrary script dispatch.
+
+Structured operations share the UI's Decisions & dependencies view:
+
+```text
+python -B tools/crucible/sigil_crucible.py --json edit readiness
+python -B tools/crucible/sigil_crucible.py --json edit prepare-decision --request-file C:/operator/scope.json
+python -B tools/crucible/sigil_crucible.py --json edit preview --request-file C:/operator/decision.json
+python -B tools/crucible/sigil_crucible.py --json edit preview --request-file C:/operator/dependencies.json
+python -B tools/crucible/sigil_crucible.py --json edit apply --preview-file C:/operator/preview.json
+```
+
+Scope JSON has exactly task, scope, completion_boundary (`slice` or `task`) and
+files (1-100 explicit distinct public file paths). Preparation writes nothing;
+its candidate object contains per-file SHA-256 values and a canonical map digest.
+Only selected source is bound; omitted runtime/private evidence is explicit.
+
+Decision JSON has operation=`decision`, task, scope, completion_boundary,
+candidate (the complete prepared object), decision (`accepted`,
+`changes_requested`, `deferred`), review_reference, review_outcome (`pass`,
+`changes_requested`, `pending`), builder_family, reviewer_family, evidence_references
+(1-10 public file/heading references), human_statement, remaining_obligations
+(0-20), human_disposition=true, receipt_id (`DEC-` plus 16 lowercase hexadecimal
+characters) and supersedes (latest same-task ID, or empty for first record).
+Declared families are OpenAI, Anthropic, Google or xAI. The actual independent
+review must cover the candidate hash; the tool checks declared bindings, not
+the review's meaning. V2 requires the full digest as a case-insensitive 64-hex
+token in an independent Markdown review heading, with no adjacent hex characters.
+The review cannot be a candidate file or any decision-history reference. Families
+start blank. Accepted task completion cannot retain obligations; use
+slice acceptance instead. Old history prose is never synthesized into receipts.
+
+Dependency JSON has operation=`dependencies`, task, edges (complete list for
+that task) and `roadmap_sha256` captured when edges were loaded. Empty edges require
+wire-only `assessed_no_prerequisites: {reason}`; reason is nonblank after stripping,
+at most 1,000 characters before stripping, with no NUL, Crucible marker or triple-backtick
+fence. It writes the task's stored `no_prerequisite_reasons` entry. An edge-free
+assessment can instead be cleared with `clear_assessment: true` and no reason
+intent; that explicit transition becomes unassessed. Invalid combinations refuse.
+Stored v2 membership is exactly edge owners plus reason-map keys, sorted without
+duplicates. V1 empty assessments read as unassessed; the first reviewed v2 preview
+lists all migrations and never silently assesses an unselected task. Each edge has task, kind (`technical`, `sequence`, `authorization`),
+requires, condition and reason. Technical uses accepted_task; sequence uses
+accepted_task or disposition_recorded. The latter intentionally includes any
+valid historical decision, including requested changes or deferral and slice
+boundaries, with visible source-drift warnings; it is scheduling, not fresh
+implementation acceptance. Legacy v1 receipts satisfy scheduling only. Technical
+acceptance and closure require matching v2 accepted-task receipts. Malformed or
+out-of-chain history refuses the complete readiness calculation without fallback. Authorization uses explicit_authorization and a
+known held action. Existing authorization edges cannot be removed or changed by
+this editor. No dependency result grants authority. Per-task edits preserve
+other tasks' edges and bind all preview inputs. The conservative whole-ROADMAP
+base refuses even unrelated queue drift. Semantic summaries are recomputed and
+validated on apply, with compact one-edge-per-line authored serialization.
+Authorization-only holds yield `eligible_with_holds` for disposition selection;
+they still prevent closure, evidence upgrades and held execution. Missing assessments, cycles,
+unknown/self IDs and duplicate edges are refused or reported explicitly.
+
+Requests and preview files are bounded UTF-8 JSON, with duplicate/unknown fields
+refused; request-file and inline flags cannot be mixed. HTTP readiness and
+preparation retain the same token/Host/Origin admission. UI form changes invalidate
+preview/apply; candidate selection changes also invalidate preparation. Existing
+human-disposition attestation is deliberately unchecked by default. New fixtures
+in tests/crucible/test_crucible_decisions.py::CrucibleDecisionTests exercise these
+boundaries on owned disposable projects outside canonical Roots execution.
+
+External workflow-editor.lock coordinates Crucible clients; a retained lock
+refuses further apply and requires manual inspection. No automatic stale-lock
+removal. A sibling temporary file and replacement make the one-document write
+atomic; there is no multi-document transaction or backup creation. Source hashes
+are rechecked before replacement; another uncontrolled process still creates a
+race, so exclusive operator control is required. No hostile-writer guarantee.
+Receipts retain request, exact diff, before/after hashes and bindings outside
+worktrees. They are unsigned local edit records, not backup/acceptance proof.
+Receipt failure after document replacement is reported as applied with a warning.
+Up to 50 recent receipts are read. Runtime, generator, Git-write and Main/Lab
+holds are unaffected. API token/Host/Origin protects loopback admission, not
+human-versus-LLM authorization. No network/phone service is exposed.
+
+The standalone editor fixtures live in
+tests/crucible/test_crucible_editor.py::CrucibleEditorTests. Run the bounded
+application suites only on a selected external candidate copy when canonical
+Roots execution is held; they use owned temporary project fixtures. Registration
+is a declaration, not acceptance. No canonical proof totals are changed here.
+
+#### Workflow notes
+
+<!-- crucible:workflow-notes:start -->
+Technical command/editor notes belong here. Preserve scoped execution holds;
+ROADMAP owns scheduling and existing receipt owners retain review/disposition.
+<!-- crucible:workflow-notes:end -->
+
+### Slice A boundary checks and manual source removal
+
+Slice A is a Crucible-only correction candidate pending independent review.
+New fixture methods are declared in the four existing Crucible application
+suites and proof catalog. Kernel/L2 declarations remain preserved. Historical
+generated totals are not refreshed manually; writing generators and canonical
+Roots gates remain separately held. Test-suite separation needs its own scope.
+
+Public readers require an exact Git worktree root and cap selection at 5,000
+paths, using fixed bounded Git commands (2 MiB returned output and timeouts).
+Filename output is decoded as strict UTF-8. Any non-UTF-8 filename makes public
+admission unavailable for the operation; it is not silently skipped or repaired.
+The observed admitted untracked Markdown list is in the
+[Slice A owner](SIGIL_CRUCIBLE.md#slice-a-public-and-evidence-boundary).
+Direct path/byte reads share admission. Optional unavailable history/source
+mirrors and deleted discovered documents are reported without private reads;
+required controls fail. Manifest syntax permits copied hidden/local payloads
+for hash-only verification, with canonical containment, 4 MiB manifest,
+2,000-entry and 64 MiB verification caps. Payload text never enters receipt
+search. Receipt names/hash metadata remains visible, including copied names.
+
+Manual unregister: Evidence & snapshots -> Preview removal -> inspect exact
+path, kind, revision, state SHA256 and removal count -> Apply this removal.
+The equivalent token/Origin-protected POST routes are
+`/api/source/unregister-preview` (kind, path, revision) and
+`/api/source/unregister-apply` (the complete returned preview). Preview writes
+nothing. Apply updates external annotations.json only; it preserves all notes,
+unrelated registrations and payloads, increments revision and invalidates cached
+source selections. Stale previews refuse. Launch-supplied sources require a
+separately authorized relaunch with the argument removed; no successful removal
+is reported while that argument remains active. Invalid/missing saved selections
+can be removed without opening their directories.
+
+The dedicated annotations.lock coordinates new-version notes, registration,
+unregister and seed writers. Lock contention refuses, including startup seed
+contention before serving. It records nonce, PID and creation time. Manual
+recovery requires verifying the actual owner/writer is stopped, inspecting the
+exact external lock path and obtaining explicit cleanup scope; never delete
+by age alone or use the separate workflow-editor.lock recovery procedure.
+Only a verified owner nonce is cleaned automatically. This cooperative protocol
+does not constrain old clients or foreign writers.
+
+Source-bearing cached state/search/trace results refresh eligibility and
+protection first. A changed policy invalidates the index; Git/discovery errors
+serve no older source fallback. Unchanged eligible snippets may be 30 seconds
+old, with observed source hash/time. Precise reads, packets and apply retain
+fresh byte checks. The intended regression proof uses owned external fixture
+copies on Python 3.13 and 3.14; it does not execute canonical Roots gates or
+establish Kernel acceptance. Fixtures exercise ignored/aliased body refusal,
+rooted manifests, copied hash-only files, registration overlaps, optional missing
+files, stale cached text, explicit removal, locks and positive controls.
+
+### Slice B owned external proof scope
+
+The Slice B candidate changes shared decision/editor code and its existing web
+panel. Twelve new development fixture methods are declared in the decision and
+editor suites, with Kernel/L2 declarations preserved. This is Crucible tooling
+proof, separate from canonical Roots execution and Kernel runtime acceptance.
+
+Execution uses an explicitly owned external candidate copy and disposable fixture
+projects/state. No live Roots API Apply/Save or real decision append is used.
+Fixture-local servers are created and stopped by those fixtures only. Windows
+short-name support must be verified in the chosen fixture directory before the
+two retained alias proofs; missing setup is not negative product evidence and
+no OS setting is changed to make the fixtures pass. All failed attempts remain
+in external evidence. New fixture writes normalize newlines before Windows text
+translation; BOM/CRLF preservation proofs still use explicit byte controls.
+
+The required scope covers actual post-receipt source drift and absence, all-or-
+nothing malformed/newer history, legacy technical/closure refusal, explicit
+assessment and first migration, literal heading digest bounds, history append
+spans, stale load/preview/apply and tampered summaries, compact order and no-op
+preservation. External negative controls compare frozen production with the
+corrected code; assertion failures are distinguished from setup/errors.
+
+This Build does not execute canonical gates, writing generators or protected L2
+fixtures, activate hooks, create backups, operate the live server, stage, checkpoint,
+push or clean Main/Lab/Taproot. Malformed-history repair would require its own
+human authorization and independent review, preserving the original bytes and
+recording the repair in an appended event. None is performed here.
+
+Owned external execution on 2026-10-07 passed all 95 application fixture methods
+on CPython 3.14, with zero failures, errors or skips. Ten independently authored
+controls fail by assertion on frozen production (zero errors) and pass on the
+corrected production. The existing UI component/request fixture and static
+Python AST, JavaScript syntax and external navigation checks pass. No browser
+layout proof or CPython 3.13 execution is claimed for this Build. Initial failures,
+volume setup limits and the editor encoding correction are retained in external
+evidence; the final run uses corrected source/test bytes. This is builder evidence
+pending independent implementation review and human disposition, not whole-L2,
+Kernel, canonical gate, release or BUILD-12 acceptance.

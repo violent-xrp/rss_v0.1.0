@@ -644,6 +644,19 @@ class BuildInputTests(unittest.TestCase):
             self.preserved_outputs()
 
     def test_hygiene_keeps_private_exclusions_and_reads_tracked_dirty_unicode_files(self):
+        # Integration vocabulary is approved only for the exact public line and source.
+        path = "tools/crucible/relay_desk.py"
+        line = '    "GM": "' + hygiene.EXTERNAL_PROVENANCE_NAME_TERMS[2] + ' advisory review",'
+        self.assertTrue(hygiene.is_allowed_provenance_name_hit(path, 23, line))
+        for new_path, changed in [(path, line + " # private session"),
+                                  (path, line.replace("advisory", "unrelated")),
+                                  ("src/rss/relay_desk.py", line)]:
+            self.assertFalse(hygiene.is_allowed_provenance_name_hit(new_path, 23, changed))
+        path = "docs/proposals/BUILD_13_ACTIVITY.md"
+        line = "On 2026-12-07 CR requested a tabbed view. Open Activity in the sidebar."
+        self.assertTrue(hygiene.is_allowed_callsign_hit(path, 8, line))
+        self.assertFalse(hygiene.is_allowed_callsign_hit(path, 8, line + " CL"))
+        self.assertFalse(hygiene.is_allowed_callsign_hit("README.md", 8, line))
         with self.fixture():
             term = hygiene.EXTERNAL_PROVENANCE_NAME_TERMS[0]
             for name in ("local/private.md", "demo_artifacts/private.md"):

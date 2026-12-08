@@ -1,5 +1,34 @@
 # Sigil Crucible
 
+## Operational control board
+
+On 2026-12-05 the human selected these slices. [ROADMAP](../ROADMAP.md#current-build-thread)
+owns priority. All implementations here remain local candidates until independent
+review of the actual files and human disposition. Keep the deployed Desk and
+Workshop available. The kernel and N1 pause are unchanged. On 2026-12-07
+the human released BUILD-12 for the rolling queue build.
+
+| Slice | Scope and evidence required |
+| --- | --- |
+| BUILD-15 A | A registered peer initiates a private RSS note to CX. Show direction, identity, digest-bound pickup and one pinned cue. Separate queue acceptance from visible arrival. Only CX may acknowledge its inbox. A note has no effect on workflow state or approval. |
+| BUILD-15 B | One silent local pickup loop wakes for a batch. Each request has its own hash and read acknowledgement. Recover picked-up work independently of unread work. Prove concurrent arrivals and restart recovery. |
+| BUILD-14 C | Sidebar, board and pop-out share an inbox per project. Preserve drafts when focusing. Explain stale tokens without replaying a write. |
+| BUILD-14 D | Supervise an explicit restart. Open a browser only on initial launch. Separate CR's requested pauses from observed worker state for pickup, returns, local runs and GK. Preserve history and in-flight outcomes. |
+| BUILD-14 E / BUILD-16 | OL is the local worker. Keep private conversations and assignments distinct in each project. Share the installed service. Demonstrate isolation before claiming shared scheduling. Reuse the Workshop interaction pattern independently. |
+| BUILD-20 F / BUILD-15 | Show GK RSS Team as unavailable until verified. Identify a CLI session, cloud agent or routine independently. Keep IDs and secrets external. Use local mailbox pickup when direct targeting cannot be established. Require a real authorized round trip before enabling any live route. |
+| BUILD-24 | Taproot owns RSS identities. Record project, callsign, standing posture and assignment independently. Primary Builder integrates, Peers own bounded work, Local Worker drafts and Advisor analyzes. Each project controls permissions, concurrency, return paths and independent review. |
+| BUILD-25 | Register each temporary assignment before provisioning. Preserve the owner, task, thread reference, base revision and return lane. Check files, return ancestry, evidence and idle status before supervised removal. Keep permanent lanes and unrelated trees outside cleanup. |
+| BUILD-23 | With model services offline, retain source, checks, queue, evidence, notes, comparisons, Git and project-specific tools. Never require the RSS kernel for another project's board. |
+
+Review a slice against a fresh file manifest. CL can review CX work independently.
+Preserve failures and rerun affected checks after corrections. CR decides acceptance.
+After operational acceptance resume BUILD-05, then BUILD-06. Include untracked
+work in the readiness inventory. Verify the exact reviewed revisions and protect
+local files before any separately approved landing. Recording, devlog edits and
+Workshop retirement are outside this milestone.
+
+See [candidate operations and tests](TESTING.md#control-board-candidate).
+
 _Licensed under AGPLv3; see [license](../LICENSE/LICENSE_INDEX.md)._
 
 Rose Sigil Systems (RSS) is the overall project. Sigil Crucible names RSS's
@@ -24,6 +53,326 @@ selection, state and disposition. [TESTING](TESTING.md) owns runnable commands,
 effects and detailed execution evidence. [BUILD_DISCIPLINE](BUILD_DISCIPLINE.md)
 owns review and promotion procedure. The [external terminology map](EXTERNAL_MAP.md#development-terminology)
 translates the names without renaming code.
+
+## Read-only document maintenance
+
+Manual Tools and the shared CLI now expose `lifecycle.audit`, `lifecycle.plan`
+and `lifecycle.verify` as an unaccepted implementation candidate. Audit inventories
+public documents, roles and structural findings; classification gaps remain explicit.
+Plan binds a selected leaf section, exact source diff, payload-derived destinations,
+landed references and an explicitly complete pending-binding inventory. Verification
+recomputes that plan against current inputs; a current blocked plan remains blocked.
+Neither operation writes project data, creates archives or confers approval.
+
+[DOCUMENT_LIFECYCLE](DOCUMENT_LIFECYCLE.md#read-only-maintenance-candidate) owns
+preservation and exclusions; [TESTING](TESTING.md#sigil-crucible-document-maintenance)
+owns request format, commands and proof limits. The first owner correction preserves
+historical link bytes and uses routing metadata/pointers instead. Archive discovery,
+apply/recovery, hooks, closure v3 and the separate Kernel outcome Design remain later
+scopes. This candidate has no new queue, scheduling change or Kernel execution.
+
+## Command-line navigation foundation
+
+The human selected a Sigil Crucible application foundation on 2026-10-05, holding
+the UI and website. The executable entry is tools/crucible/sigil_crucible.py;
+it lists and searches the existing tools, tasks, documents, requirements and
+declared proofs, inspects an identity, produces compact task context and checks
+navigation references. Human text and JSON use the same derived model.
+
+The [command-line owner](TESTING.md#sigil-crucible-command-line) records commands,
+side effects, candidate proof identity and limits. Existing owner documents and
+proof registration remain authoritative. This is a working-file reader rather
+than a new queue, acceptance engine or script launcher. It does not load private
+handoffs or infer execution approval from a green navigation check. The UI,
+artwork, website, execution dispatch and saved evidence adapters remain separate.
+
+## Local workbench
+
+The human selected the local application UI, Git/worktree observation, script and
+proof navigation, evidence/backup access, notes and a Pact mirror on 2026-10-05.
+This supersedes the initial foundation's UI hold. Website refresh remains outside
+this slice. tools/crucible/sigil_crucible.py serve provides the loopback browser
+workbench; workbench provides the same observations as text/JSON for other tools.
+The [workbench owner](TESTING.md#sigil-crucible-workbench) carries launch commands,
+write effects, fixture identities, evidence adapters and exact limits.
+
+The UI visualizes local commit parents and repository lanes, discovers public
+scripts from Git's cached/nonignored selection and reads their source as data.
+Proofs are linked to existing requirements and source files. Selected external
+receipts and backup manifests are inspectable; their declarations remain distinct
+from a current copied-byte check. No script, kernel gate, backup creation, restore,
+generator or Git mutation is dispatched by the application.
+
+The workbench separates Kernel source, Building tools and Proofs & tests in
+navigation. Its Work queue derives pending work and closed disposition history
+from ROADMAP's stable IDs and distinct responsibility workstreams. It does not
+create a second scheduling owner or reopen completed separation work. Public
+document paths identify documents, existing task IDs identify work, and heading
+anchors identify sections; explicit document IDs are displayed when present.
+The fixed read-only checker has a single-worker session queue, source-bound
+findings and visible failure states. This checker queue is not a general script
+runner or an execution authorization mechanism. The testing owner records its
+bounded link/ID checks and remaining semantic limitations.
+
+Every displayed identity has local notes and an observation-specific review
+checkbox. The external annotation store is not project truth or another queue.
+Human and LLM context derives from the same model; annotation export is explicit.
+The Pact panel mirrors the existing Pact files without editing them. A selected
+closed offline kernel database can supply the latest recorded sealed amendments
+for Sections 1-7; unavailable seals, live sidecars and text/hash mismatches remain
+visible limits. A file mirror alone does not establish latest ratified canon.
+
+Taproot remains the separate reusable method owner. Its selected public sources
+and Git history can be observed; the workbench neither embeds its private route
+nor promotes its rules into kernel authority. Kernel source stays under src/rss/;
+this application and its tests stay outside that runtime boundary.
+
+### Source discovery and map library
+
+Global search reads the selected public document, source, tool, test, working
+Pact, method-document and receipt text. Results identify paths, lines and input
+hashes and open a source reader at the selected line. Private handoffs and local
+annotations are excluded. Source selection caps and omissions are displayed;
+the library does not claim to contain every file or private project record.
+Project and selected method readers use Git public admission; explicitly selected
+external receipts remain labelled external recovery/evidence material. See the
+[Slice A boundary](#slice-a-public-and-evidence-boundary) for these distinct policies.
+
+The map library derives its entries and section routes from existing Markdown.
+Owner surfaces, generated views, historical records and proposals retain their
+own roles. Workflow navigation points to the existing work, testing, threat,
+claim and method owners. These views organize reading without moving files,
+retiring documents or creating another scheduling registry.
+
+Relationships and context packets distinguish declared requirement/proof edges,
+declared Pact claims, document links/path citations and static Python imports.
+Selected receipt text mentions are search aids, not associated passing results.
+These connections help investigate a reference monitor's authority checks,
+entrypoints, bypasses and failure paths; they do not establish complete mediation,
+tamper resistance, actual runtime imports or acceptance. The UI and search/trace
+CLI share this model. Context packets exclude private notes.
+
+The [testing owner](TESTING.md#sigil-crucible-source-discovery) records commands,
+read bounds and source-discovery fixture scope. Canonical gates, independent
+review, generated refresh and human disposition remain separate.
+
+### BUILD-12 shared workflow editor
+
+Open **Build order** to see the pending rows in ROADMAP order across all
+workstreams. The selected task also appears on Overview. Filtering keeps
+the original ranks. Expand a task to see its next action, declared
+dependencies and steps. Copy handoff includes the source digest and marks
+truncation. Use Sources & notes for the owner's references. Search an ID
+to find roadmap mentions outside the ordered table. The index includes
+existing task families and shows a source line without assigning status.
+
+Use **+ Task** with an existing row from the same workstream and ID family.
+The editor proposes the next number above references in ROADMAP and
+acceptance history. Keep reserved IDs in those sources. New work starts
+paused and unreviewed. Use **+ Step** to allocate within a parent. Moving
+or editing a step preserves its ID. Retired steps remain visible. A step
+owner is a label, not an assignment or permission. The task is still the
+unit of dependencies, relay binding, dispositions and completion. The
+phase field cannot record acceptance. Alias resolution, promotion of
+existing reserved proposals, assignment conflicts and cross-project
+migration are outside this slice.
+
+The hold was lifted for development. Older hold statements below describe
+earlier review boundaries. No decision on the older Slice B implementation
+or live dependency migration follows from this change.
+
+The human selected a shared queue/documentation editor and manual operator tools
+on 2026-10-05. ROADMAP remains the single queue; the editor moves existing IDs,
+selects one active slice, updates next actions or pause/block state, and replaces
+only designated Workflow notes blocks in this document or TESTING. It never
+rewrites arbitrary owner prose, generated catalogs, Pact or kernel source.
+
+The UI and CLI call the same operations. Preview shows an exact diff and binds
+all checked input hashes; apply revalidates them and writes one document plus an
+external receipt. A cooperative external lock coordinates Crucible clients;
+exclusive operator control is still required against other writers. There is
+no hostile-writer sandbox, authenticated approval or multi-document transaction.
+
+Completion preparation is read-only. Closing a row requires an active task and
+the latest structured accepted-task receipt with matching source bindings.
+The editor checks declared receipt fields and hashes, not their meaning or the
+caller's authority. It preserves the evidence label and retains the closed row
+with its link. Passing checks do not close work. Task dependencies in prose
+remain binding; reordering does not resolve them automatically. Independent
+review and human disposition of this editor candidate remain pending.
+
+#### Structured decision and dependency contract
+
+The human selected the receipt form and dependency checker within BUILD-12 on
+2026-10-05. The UI's Decisions & dependencies view and shared CLI bind explicit
+public candidate files, exact scope and a slice/task completion boundary. The
+question is: accept those bytes for that scope, request changes, or defer?
+Slice acceptance can retain obligations and never closes a task. Task acceptance
+requires no remaining in-scope obligations. None grants execution permission.
+
+Structured records append to the existing
+[acceptance history](roadmap/ACCEPTANCE_HISTORY.md#2026-10-07-structured-decision-record-format-v2);
+old prose is retained unchanged and is not automatically translated. Each record
+has a stable decision ID, candidate hashes, public review/evidence references,
+declared model families and review outcome, a public human-decision summary,
+remaining obligations and the latest superseded receipt ID for the same task.
+Accepted records require a declared PASS from a different model family. This is
+caller-recorded provenance, not authentication, signature verification or
+semantic validation of review contents. Preparation is never approval; an LLM
+must not check the existing-human-decision box without an actual human decision.
+Private/external evidence can be inspected elsewhere in the workbench, but must
+be reconciled into public owner sections before public receipt linking.
+
+The owned ROADMAP dependency block uses existing task IDs. Technical edges
+require matching accepted task completion. Sequence edges can require completion
+or merely a recorded decision, including deferral or requested changes; their
+reason must explain that choice. Authorization edges are always reported held;
+this editor cannot remove an existing hold or grant its permission. The checker
+refuses unknown IDs, self-dependencies, duplicate edges and cycles. Unassessed
+tasks are explicit, rather than inferred to have no prerequisites. The initial
+partial conversion covers the current Crucible scheduling chain only; historical
+and later task dependencies remain human-owned prose until assessed.
+
+Historical `disposition_recorded` scheduling remains satisfied with visible drift
+warnings when candidate/review/evidence bytes change or disappear. Technical
+`accepted_task` and closure require a current matching v2 accepted-task receipt;
+v1 is visibly legacy scheduling evidence only. Malformed receipt history or an
+invalid supersession chain refuses all readiness without fallback. Candidate selection reports omissions;
+it does not prove that all relevant source was selected. Do not bind append-only
+history as candidate bytes or a whole-file evidence reference. Evidence references
+into history must select an earlier bounded heading section; any section spanning
+the append destination refuses. Review references must select an independent
+heading section outside decision history and candidate files, containing the full
+candidate SHA-256 token. Literal presence is not semantic review validation.
+Bounded earlier sections remain stable when unrelated sections are appended. Binding ROADMAP as candidate source will become stale
+when a queue edit changes its bytes; select implementation files deliberately.
+Readiness never activates work, upgrades evidence or closes a task. Queue
+selection refuses unassessed or unmet nonauthorization prerequisites. A task with
+only authorization holds may be selected for disposition as `eligible_with_holds`;
+its unresolved holds still prevent closure and grant no action permission. Manual
+preview/apply remains necessary for both receipt and dependency edits.
+
+Tools exposes supported operator features with stable handles, inputs, effects,
+limits, manual entry points and notes. Internal helpers stay internal; legacy
+script inventory is not executable dispatch. The existing reader, context,
+search, static-check and observation features are manually accessible alongside
+the editor. No second queue, database, watcher or remote service is added.
+Taproot remains the reusable method owner, observed read-only.
+
+[TESTING](TESTING.md#sigil-crucible-workflow-editor) owns commands and fixture
+scope. Runtime, generator, backup and Git-write holds remain separate.
+
+#### Workflow notes
+
+<!-- crucible:workflow-notes:start -->
+Technical editor notes belong here; ROADMAP alone owns task scheduling and
+disposition. Do not place another backlog or private operator material here.
+<!-- crucible:workflow-notes:end -->
+
+### BUILD-03 focused context and capability inventory
+
+The human selected a shared human/LLM context service on 2026-10-05. The current
+candidate adds bounded source packets, precise Markdown-section/Python-symbol/
+line readers and source-hash comparison with a supplied earlier packet. Its
+packet retains the selected record's next action and evidence label in full or
+refuses a limit that cannot fit them. The UI and CLI share this code; private
+notes and handoffs are excluded. Packet size is measured in Unicode characters,
+not tokens. Source text remains untrusted data, never execution permission.
+
+Taproot stays the public method owner. Context assembly references the selected
+method source and project authority boundaries alongside project detail owners;
+it does not copy Taproot into a second policy registry. ROADMAP alone selects
+work. The [context contract](TESTING.md#sigil-crucible-focused-context) owns
+commands, read bounds, fixture subjects and evidence limitations.
+
+The human assigned the three existing application capabilities BUILD-09,
+BUILD-10 and BUILD-11 on 2026-10-05. ROADMAP owns their order and disposition;
+these contracts identify the scope without duplicating that queue. The existing
+candidate and its prior validation are not new implementation or acceptance
+evidence merely because task IDs were added. BUILD-03 retains the wider
+script-accountability and execution-boundary work.
+
+#### BUILD-09 Context builder
+
+Assemble bounded, source-cited packets for humans and LLMs from a known record.
+Retain the declared next action and evidence label in full or refuse a limit
+that cannot fit them. Include source paths, hashes and selected line spans;
+exclude private notes/handoffs. Character counts are not token measurements.
+The shared UI/CLI behavior and proof limits follow the context contract above.
+
+#### BUILD-10 Precise reader
+
+Open an existing Markdown section, a unique Python definition or a positive
+line range by source identity. Report its complete source hash, included lines
+and clipping. Refuse unknown/private sources and ambiguous definitions; never
+import or execute the inspected source. Use the same readers in the UI and CLI.
+
+#### BUILD-11 Source comparison
+
+Compare current source hashes with caller-supplied earlier packet bindings.
+Show changed sources and explicitly report context omissions and comparison
+entries excluded by the size limit. Refuse stale selected source observations.
+This is hash comparison, not authenticated history, a content diff, an execution
+result or permission to proceed.
+
+#### Remote and small-screen workflow requirements
+
+The three capabilities must support navigation by task/source ID, compact
+copyable packets and citations, and equivalent CLI access for an LLM working
+without the desktop UI. Review small-viewport readability and reachable controls
+through an existing remote-desktop session. Direct phone/network access has not
+been implemented or verified: the current service is desktop-local loopback.
+A future access design needs its own scope and authentication decision.
+
+The remaining capability inventory records proposals, not ordered work or an
+authorization grant. Promote a needed distinct slice into ROADMAP using its
+existing queue-upkeep rule; retain existing IDs and dependencies.
+
+| Capability | Current disposition | Selection trigger and owner |
+| --- | --- | --- |
+| Lifecycle hooks alongside Markdown and Taproot | Proposed for a bounded Design under BUILD-03; no installation, activation or installed-support claim | After the selected Crucible correction/context reviews, scope shared manual checks and thin event adapters; [hook proposal](#build-03-lifecycle-hooks-candidate) owns RSS scope; Taproot retains reusable method |
+| Read-only LLM connector, such as an MCP adapter over the same readers | Proposed; no server installation or client connection is claimed | Select when shared CLI/API context is stable and repeated shell access is a measured usability problem; Crucible owns connector behavior |
+| Context quality and efficiency comparisons | Proposed; no token savings measured | Compare reproducible tasks, correctness, supplied context, tool calls and elapsed time; use model-reported usage only where exposed; Crucible owns development measurement |
+| Execution receipts tied to authorized runs | Proposed; general dispatch remains held | Requires the separately selected execution/ownership boundary and evidence-retention policy; keep failure, uncertainty and partial results visible in TESTING |
+| Runtime model-usage collection | Proposed; current adapter retains response text, not cumulative usage | Requires a separate adapter/runtime slice; Crucible may present receipts, while Kernel enforcement needs its own approved invariants and proofs |
+
+Avoid adding duplicate catalogs, task registries or inferred completion states.
+Changes to need or priority are human scheduling decisions informed by evidence;
+an application's suggested next step does not grant permission to perform it.
+
+#### BUILD-03 Lifecycle hooks candidate
+
+Human direction on 2026-10-06 adds this proposed capability under the existing
+BUILD-03 owner. ROADMAP selects work; the current Slice A/B/C sequence and
+BUILD-09/10/11 dispositions retain their order. This is a Design backlog item,
+not an installed hook, a tested integration or permission to run held commands.
+
+A hook invokes a script when a supported event occurs. The initial Design is
+limited to session start/resume context, relevant-document checks, and an end-of-work
+summary. Reuse public readers, context assembly and ID/link/dependency checks;
+show stale or missing owners and references instead of silently rewriting them.
+Produce bounded reports or proposed diffs from canonical sources. Automatic
+task closure, receipt approval, roadmap moves and document deletion are excluded.
+
+Taproot owns reusable operating method and surface compatibility records;
+Crucible owns RSS adapters and tool contracts. Markdown remains the policy and
+content owner. Each adapter calls one shared, manually callable operation,
+listed under Tools with its inputs, effects, limits, outputs and failure behavior.
+Use existing IDs and owners; do not add a second queue or copy policy per tree.
+
+Before activation, Design must verify the installed Codex/Claude surface and
+event coverage, explicitly select each target worktree, and define bounded
+time/context budgets, debouncing and failure reporting. Check re-entry, stale
+source and unsupported-event cases on owned fixtures. Main/Lab and Taproot
+deployment retain their own scopes. No global or inherited activation is assumed.
+Held runtime/generator/Git actions remain held when requested through a hook.
+Hooks are workflow support; their incomplete coverage does not establish Kernel
+reference-monitor enforcement. Token savings and reduced maintenance are unmeasured.
+
+Source guidance: [Codex lifecycle hooks](https://learn.chatgpt.com/docs/hooks),
+[Claude lifecycle hooks](https://code.claude.com/docs/en/hooks) and
+[Git hook limitations](https://git-scm.com/docs/gitfaq). Installed support has
+not been verified in this scope; no hooks have been enabled by this change.
 
 ## Project context and map scope
 
@@ -65,6 +414,10 @@ original wording. Kernel findings remain with [Kernel Findings](KERNEL_FINDINGS.
 | BUILD-05 promotion-readiness evidence | [TESTING](TESTING.md#build-05-script-evidence-findings), [coverage target](roadmap/COVERAGE_TRACKER.md#current-targets) |
 | BUILD-06 promotion/reconciliation; BUILD-07 Lab refresh | [Promotion procedure](BUILD_DISCIPLINE.md#promotion-and-reconciliation-loop), [lane boundaries](BUILD_DISCIPLINE.md#three-trees-one-direction-of-trust) |
 | BUILD-08 separate method handoff | [Method ownership](PROJECT_CONTROL_SURFACE.md#supporting-evidence-and-session-state) |
+| BUILD-09 context builder | [Context builder contract](#build-09-context-builder), [context commands and bounds](TESTING.md#sigil-crucible-focused-context) |
+| BUILD-12 shared workflow editor | [Editor contract](#build-12-shared-workflow-editor), [manual commands and effects](TESTING.md#sigil-crucible-workflow-editor) |
+| BUILD-10 precise reader | [Precise reader contract](#build-10-precise-reader), [reader commands and bounds](TESTING.md#sigil-crucible-focused-context) |
+| BUILD-11 source comparison | [Source comparison contract](#build-11-source-comparison), [comparison commands and bounds](TESTING.md#sigil-crucible-focused-context) |
 | Canonical acceptance, standalone suites and gate commands | [TESTING](TESTING.md#canonical-runner) |
 | Complete dated file baseline | [Sigil Component Inventory](BUILD_COMPONENT_INVENTORY.md) |
 | Original proof and checkpoint receipts | [Acceptance History](roadmap/ACCEPTANCE_HISTORY.md) |
@@ -3741,3 +4094,756 @@ implementation runs and their negative controls retain their original evidence.
 BUILD-03 remains open for E2 budgets, E3 prerequisite scheduling and the Status
 stream-parsing follow-up. BUILD-02 retains cleanup/recovery ownership.
 DOCS-04 stays closed. Main/Lab promotion, pushes and cleanup remain deferred.
+
+
+### BUILD-03 E2 bounded execution design
+
+Design candidate, 2026-10-03; not implemented or independently accepted.
+Base: a5d50a01, the ownership-only local checkpoint. This proposal changes only
+the sync_baseline.run_command boundary. The [L1 contract](TESTING.md#build-03-run-command-ownership)
+and [checkpoint disposition](#e2-ownership-local-checkpoint-disposition) remain
+the record of implemented behavior. BUILD-03 is open; DOCS-04 stays closed.
+
+#### Claim and scope
+
+Propose finite application-controlled waits and bounded supervisor capture/state
+for each helper invocation. This is not a hard real-time guarantee: process
+creation, kernel calls, scheduling, interpreter pauses and host suspension are
+not preempted by a Python deadline. A termination request is not observed exit;
+I/O cancellation is not completion. An unconfirmed survivor or pending operation
+must cause visible refusal, never a successful result or a cleanup claim.
+
+The four existing consumers remain acceptance, module-count Git, coverage and
+matrix rebuild. Inventory-discovery Git in tracked_inputs, Status's own child
+runner, hygiene scheduling, direct acceptance and standalone coverage-launcher
+invocations are outside this helper. No whole-chain deadline, POSIX supervision,
+disk rollback, process memory quota or host sandbox is selected.
+
+#### Current evidence and hazards
+
+At the base, process-exit waits and reader joins are infinite; job-idle polling
+has no deadline; reader chunk lists grow without a byte cap. PID-list growth can
+repeat on ERROR_MORE_DATA without reaching the existing last-branch cap.
+Assignment failure can leave a never-associated suspended child holding writers:
+changing only its exit wait leaves the finally reader joins able to block.
+An interrupt can reach those joins before job closure.
+
+The current helper also ignores the final GetExitCodeProcess return and treats
+a successful zero-byte pipe read as EOF. The proposed implementation must use
+an observed, validated exit code and distinguish zero-byte success from pipe EOF.
+These are static observations, not newly executed fault results.
+
+Retained checkpoint runs describe one local success environment, not budget
+calibration: CPython 3.13.13, acceptance about 23 seconds with about 247 KB stdout,
+and outer sync about 48-49 seconds. They do not measure every helper phase or a
+failure distribution. Fresh Build measurements must bind command, interpreter,
+Windows version, environment, phase timings and stream byte counts. Budget
+defaults below are proposed operator policy, not values inferred from those runs.
+
+#### Proposed limits and compatibility decisions
+
+All values below require human ratification with Build authority after review.
+
+| Policy field | Proposed default | Meaning |
+| --- | --- | --- |
+| execution_seconds | 600 | From helper entry, including setup, to complete exit/idle/EOF evidence |
+| shutdown_seconds | 10 | One additional shared failure-observation window, never restarted |
+| drain_seconds | 2 | After direct exit and confirmed job idle, wait for both EOFs, clamped to execution deadline |
+| stdout_bytes / stderr_bytes | 8 MiB each | Independent raw capture caps; exact cap allowed, next observed byte refuses |
+| read_chunk_bytes | 4096 | At most one pending read per stream |
+| poll_seconds | 0.05 | Maximum intentional wait quantum, shortened to the nearest deadline |
+| pid_slots / query_attempts | 4096 / 12 | Maximum PID-query allocation and retries per observation |
+
+A 600-second window avoids choosing a tight runtime threshold from one machine;
+8 MiB per stream is a fixed diagnostic allowance, not a promise that every future
+proof fits. Ten seconds is an explicit cleanup-observation allowance, not an
+assumption that Windows always terminates by then. Changing these policies needs
+documented disposition and fresh validation; fixtures use deliberately small
+injected limits with a separate outer watchdog.
+
+Introduce an immutable RunCommandLimits and keep run_command(args) valid with
+finite defaults; add a keyword-only limits override for owned tests/callers.
+The proposed signature also accepts keyword-only cancel_event=None. Overrides
+may tighten the reviewed defaults only, not expand them. Require poll_seconds
+no greater than any phase duration; fixed read buffers remain at most 4096 bytes,
+PID capacity at most 4096 slots and retries at most twelve. These ceilings are
+validated before allocation, including native integer-range conversions.
+Reject non-finite/non-positive durations, boolean or non-integer byte/query sizes,
+zero byte caps and invalid relationships before native resource creation.
+No CLI/env unlimited switch, automatic retry or silent limit expansion.
+
+Propose one active call per imported helper instance, guarded by a non-blocking
+entry guard. Reject reentry before allocating resources. For the initial slice,
+require the Python main thread and the normal default SIGINT handler; refuse
+custom/ignored SIGINT handlers and background-thread invocation before launch.
+This is an explicit compatibility narrowing for the bounded helper, not an
+assertion that L1 already imposed it. Existing CLI consumers fit this route;
+Build must verify it. A temporary SIGINT handler only latches cancellation;
+it records the first signal timestamp and never raises inside native resource
+acquisition/bookkeeping. Finalize resources and release the entry guard (or latch
+permanent unavailability), then restore the original handler. Raise
+KeyboardInterrupt only when SIGINT selected the primary failure; otherwise
+record it as secondary without replacing the original exception. Repeated
+interrupts never reset timestamps or deadlines. An optional cancellation event, checked by
+the same controller, raises ChildSupervisionError with CANCELLED instead.
+Background-thread/custom-signal support is deferred, not silently approximated.
+
+#### Pipe mechanism and resource lifetime
+
+Replace synchronous anonymous read pipes and reader threads with two local
+byte-mode named pipes, asynchronous on the parent read side and synchronous on
+the inheritable child write side. Use FILE_FLAG_OVERLAPPED and
+FILE_FLAG_FIRST_PIPE_INSTANCE, one instance per generated high-entropy name,
+PIPE_REJECT_REMOTE_CLIENTS, and an explicit descriptor restricted to the current
+user and LocalSystem. Refuse setup failures; do not reuse a collided name or
+fall back to anonymous blocking readers. This is local handle setup, not a
+claim of hostile same-user isolation.
+
+Create and connect both endpoints in the parent. Each connect uses the same
+per-stream operation context later used for reading, and must complete before
+that context is reused. ERROR_PIPE_CONNECTED is a connected outcome, while
+ERROR_IO_PENDING needs actual completion observation. There is at most one
+pending operation per stream, including setup.
+
+Each stream owns one manual-reset event and one fixed native allocation containing
+the aligned OVERLAPPED and read buffer. Use explicit native allocation/free
+(e.g. VirtualAlloc/VirtualFree), with structure size, alignment, pointer width
+and lifetime checked on the bound interpreter. Python wrapper collection must
+not free an allocation still referenced by a pending operation. No buffer or
+OVERLAPPED reuse before observed completion.
+
+Preserve the three-child-handle whitelist: NUL stdin plus two write handles.
+Parent read/event/job handles are non-inheritable. Close parent copies of child
+handles promptly. Preserve CREATE_SUSPENDED -> assign -> verify membership ->
+resume, with kill-on-close on the non-inheritable job. Do not issue stream reads
+before association is verified. Assignment failure never resumes the child and
+requests TerminateProcess; only successful association permits TerminateJobObject.
+
+One controller services both streams, direct-process exit and job membership.
+Poll completed I/O using GetOverlappedResult with bWait=FALSE. Use only finite
+waits; no reader threads, joins, blocking result retrieval or Wait(INFINITE)
+remain on the helper path, including cleanup. Service at most one completed
+chunk per stream per turn, rotating priority; check cancellation and deadlines
+between operations so continuous output cannot starve supervision.
+
+ReadFile immediate success and pending completion are handled separately.
+ERROR_BROKEN_PIPE establishes EOF; successful zero-byte completion does not:
+return to fair bounded polling/reissue. Other read errors cause failure.
+A validated direct exit code is retained once observed; exit code 259 alone
+cannot decide liveness. Wait/exit API failure refuses, never fabricates a code.
+Success requires direct exit, complete empty job membership, both genuine EOFs
+and no latched failure. A fully observed nonzero child exit remains an ordinary
+CompletedProcess, preserving callers' existing nonzero-exit handling.
+
+Before every PID-query allocation/growth branch, check the capacity and the
+current deadline; count every attempt. Reject impossible returned lengths/counts.
+Capacity/retry/deadline exhaustion is membership unconfirmed, not idle. Allocate
+at most the stated slots plus the fixed header; every observation yields back
+to stream service. No retry loop can defeat the outer deadline.
+
+#### Deadline and failure state machine
+
+States: SETUP -> RUNNING -> DRAIN -> COMPLETE, or any active state -> STOPPING
+-> REFUSED. One entry timestamp and one absolute execution deadline; activity,
+partial output, direct-child exit and retry do not extend it. DRAIN begins only
+after observed direct exit plus complete job idle, with deadline the minimum of
+execution expiry and drain entry plus drain_seconds. A live descendant remains
+under the execution deadline, even if the direct child exited and pipes closed.
+
+The first observed failure wins. At each turn check latched cancellation, expired
+deadline, then stream/process/query outcomes in documented stable order; once
+chosen, later observations are secondary. A SIGINT failure is timestamped when
+the handler first observes it; an event failure is timestamped on first controller
+observation. Derive shutdown expiry from that timestamp, even if controller
+processing is delayed. Check cancellation/deadline before each new native
+acquisition, process creation, resume or read; record any in-flight acquisition
+that returns after cancellation before tearing it down. On failure:
+1. Stop new reads and dependent dispatch, retain the primary cause, and establish
+   exactly one shutdown deadline at first failure.
+2. Request the correct termination: direct process if never associated, job
+   otherwise. Record the request result separately from observed state.
+3. Request CancelIoEx for every pending per-stream operation. Success and
+   ERROR_NOT_FOUND are not completion; check each context afterward.
+4. Poll direct exit, complete membership where available, and pending I/O only
+   within the common shutdown window. Secondary failures do not replace the
+   primary, restart the window or skip other owned resources.
+5. Close the job with kill-on-close if associated shutdown remains unconfirmed.
+   This is an additional request, not proof of exit. Close resources only when
+   doing so cannot release memory/events still used by pending I/O.
+6. Raise a refusal (or the original KeyboardInterrupt after signal restoration).
+   Partial streams are diagnostic evidence only.
+
+If cleanup cannot be confirmed, latch the helper permanently unavailable before
+returning and transfer pending native contexts and every acquired handle whose
+release is unconfirmed into ONE retained-failure record. Reserve this fixed record
+before the first native acquisition. Allow at most two fixed native I/O blocks
+and twelve handle slots: the two read/write pairs, two events, job/process/thread,
+NUL, and bounded setup-token/spare slots. The Build acquisition ledger must fit
+these slots; refuse before any additional allocation. Completed resources are
+closed and native storage freed only after observed completion. Check each
+CloseHandle/VirtualFree result: retain unreleased ownership, report
+release_unconfirmed and poison the helper; do not retry indefinitely or silently
+drop a handle. Close job/thread/parent writer/NUL handles as applicable.
+No further child creation, reaper thread, atexit wait, automatic retry or in-process
+reset is allowed. Retained native blocks are intentionally not freed by Python
+interpreter teardown; OS process teardown releases this exceptional allocation.
+This bounds retained supervisor state across calls but does not prove the
+never-associated child was terminated. A fresh invocation process and separately
+owned operator recovery are required. BUILD-02 owns broader recovery policy.
+
+The entry guard is released after ordinary completion/refusal; the unavailable
+latch still rejects later calls if either process shutdown or I/O is unconfirmed.
+Failure paths before a child exists follow the same operation-lifetime rules.
+All actual native acquisitions must be recorded immediately for finalization.
+Unexpected exceptions and BaseException preserve their original identity while
+passing through this bounded finalizer; exceptions raised during cleanup become
+secondary observations, not a return-to-success path.
+
+#### Capture and error contract
+
+Store at most stdout_bytes and stderr_bytes of raw captured data, checking before
+append. For each read use at most min(chunk, remaining cap plus one); a cap+1
+observation suffices to latch OUTPUT_LIMIT. Counts beyond cutoff are lower bounds,
+not invented total output. Exact-cap EOF is valid. After failure, issue no new
+reads; dispose of already completed chunks under the same caps.
+
+Capture limits do not bound child RSS, OS pipe buffering or total Python RSS.
+Use bounded bytearrays rather than unbounded chunk lists. Success decoding and
+universal-newline conversion may make a fixed number of copies proportional to
+the capped bytes; Build must document that envelope, not call it a raw-byte-sized
+process-memory limit. Failed results retain at most 4096 raw diagnostic bytes
+per stream plus fixed-size metadata; cap secondary diagnostics and record overflow.
+Keep at most sixteen secondary notes of at most 512 UTF-8 bytes each and one
+overflow counter; bound primary operation/detail strings to the same note size.
+
+Extend ChildSupervisionError(OSError), preserving primary, secondary and string
+compatibility. Add structured reason/phase, limits, elapsed time, observed child
+exit or unknown, association, complete idle observation, per-stream EOF and
+truncation flags, captured byte counts/lower-bound flags, cancellation state and
+retained-resource count. Stable reasons include INVALID_LIMITS, UNSUPPORTED_CONTEXT,
+DEADLINE, DRAIN_TIMEOUT, OUTPUT_LIMIT, CANCELLED, PIPE_FAILURE, MEMBERSHIP_UNCONFIRMED
+and SETUP_FAIL; preserve native code and failing operation within bounded detail.
+Do not embed whole captured streams in str(exc).
+
+No limit, cancellation, read failure or unconfirmed cleanup returns a partial
+CompletedProcess. A captured clean-looking acceptance line is never eligible
+for parsing after such refusal. On no failure, retain UTF-8 replacement decoding
+and CRLF, carriage-return and LF universal-newline behavior, cwd, argv quoting, inherited environment
+and NUL stdin of L1. No environment sandbox is implied.
+
+#### Consumers and publication
+
+Keep the current four consumer routes and test the actual behavior, not an
+invented uniform JSON interface:
+
+| Edge | Required caller result after ChildSupervisionError |
+| --- | --- |
+| Acceptance | Existing AcceptanceEvidenceError, exit 2, acceptance_error JSON when requested; baseline null, no module/coverage/matrix/docs work |
+| Module count | Existing SystemExit with supervision cause and nonzero exit (1 for its string form); no structured JSON promise, no coverage/matrix/docs work |
+| Coverage | Existing unavailable result and exit 2; coverage_unavailable JSON when requested, no matrix/docs work |
+| Matrix rebuild | Existing accounting_error envelope and exit 1; reason explicitly names supervision cause, no document preparation/publication |
+
+These are existing envelope labels, not a claim that supervision is an accounting
+defect. A future uniform error schema remains separate from this mechanism.
+Partial stdout is never parsed as successful measurement; primary and secondary
+causes remain visible in the existing string-based routes. Preserve E1 JSON keys
+and successful count reconciliation. Keep Status production and E3 untouched.
+
+This is a downstream barrier, not rollback: acceptance may create fixture files,
+coverage may create external data, and a matrix child may publish its own file
+before a limit. Record those effects and stop later CURRENT_DOCS publication;
+do not promise that a failed child wrote nothing or restore output behind its
+owner. Protected root data and cleanup authority retain existing rules.
+
+#### Proposed proof identities, footprint and accounting
+
+Propose one development requirement, BUILD-03::run-command-budgets, Crucible
+scope, owned by a new TESTING heading "BUILD-03 Run Command Budgets".
+Create that heading before catalog validation. Append a new standalone
+RunCommandBudgetTests class in tests/crucible/test_sync_baseline.py, before its
+existing unittest entrypoint. The class-level requirement link means the class
+contains proofs of the requirement, not that every subcase proves every clause.
+Preserve the existing ownership requirement and canonical registrations.
+
+| Proposed appended method | Required discriminators |
+| --- | --- |
+| test_budget_limits_and_deadline_tree | Invalid limits/context/reentry before native calls; sleeping child and DEVNULL descendant; absolute deadline never extended; below-budget completion |
+| test_budget_output_caps_and_verdict_prefix | Each stream, exact cap/cap+1, simultaneous flood, clean verdict prefix then overflow; fairness, bounded capture and no partial result |
+| test_budget_cancellation_phases | Before launch, after assignment, during output/drain, repeated SIGINT and event cancellation; restoration and same shutdown deadline |
+| test_budget_drain_and_text_compatibility | Exit+idle with held writer, genuine EOF versus zero-byte success; UTF-8 split/invalid bytes, CRLF, carriage-return and LF split, nonzero exit |
+| test_budget_unassociated_termination_failure | Assign refusal plus termination FALSE while suspended child remains; finite refusal, no resume, no reader join, retained recovery handle |
+| test_budget_cleanup_and_query_limits | Cancel normal/aborted/error/pending races, ERROR_NOT_FOUND, native-lifetime retention, poisoned next call, growing/malformed PID responses and query exhaustion |
+| test_budget_acceptance_refuses_incomplete_evidence | Real bounded helper refusal through E1; clean captured verdict not parsed, full error shape and no downstream calls |
+| test_budget_module_count_refuses_incomplete_evidence | Named nonzero refusal and no coverage/matrix/docs calls; record actual no-JSON route |
+| test_budget_coverage_refuses_incomplete_evidence | coverage_unavailable and no later owner calls in write/check modes |
+| test_budget_matrix_refuses_incomplete_evidence | accounting_error cause names supervision, child-write side effect preserved, no later document work; check/no-claim routes do not launch it |
+
+Projection only: ten new methods gives ten standalone classes / 160 methods;
+sync module goes 28 to 38. Registry stays 184, with no registration-pin change,
+new Pact tag or Kernel edit. Remeasure rather than force canonical assertions
+and coverage. Existing ownership and E1 obligations remain; any necessary fixture
+adaptation for removed private reader helpers must be named and assertion-level
+reviewed, with no skipped obligation or weakened expected outcome.
+
+Each grouped method must record its named subcases separately. In particular,
+invalid-context/setup refusal cannot stand in for the deadline/descendant case.
+Cleanup coverage includes a real pending-I/O cancellation path alongside fake
+race outcomes; assert the fixed native-block/handle-slot ceiling and refusal of
+the next call. SETUP_FAIL is fixture/setup failure, never a passing discriminator.
+
+Future Build footprint: sync_baseline.py (WinAPI bindings, helper, limits/error
+state and finite observation routines), test_sync_baseline.py, catalog, TESTING,
+the current design/implementation owner in SIGIL and BUILD-03's ROADMAP row.
+Generated matrix and Status refresh through owners when stale; baseline surfaces
+only for actual measured changes declared in the implementation packet. Existing
+source anchors require a pre-edit census and construct-bound retargeting, not
+arithmetic line shifting alone. Historical text, commands, numbers, hashes and
+TESTING region bodies are preserved; only declared link destinations may change.
+
+#### Validation plan and completion gate
+
+All execution below is future Build work, not performed by this design.
+Bind CPython 3.13.13 and Windows build in every record, with exact argv/cwd/env,
+source hashes, stdout/stderr digests, wall and phase times, outcomes and cleanup.
+Use unique labels; keep setup failures and retries instead of overwriting records.
+
+Use real children in owned external fixtures for positive completion, hung child,
+descendant lifetime, flooding both streams, inherited writers and first SIGINT.
+Use native-API fakes for repeatable cancellation-pending, false termination,
+invalid query responses and allocation lifetime; pair them with a real-owned
+fresh-child path for R2. The external fixture supervisor retains independent
+process handles and cleans deliberately surviving fixtures with observed exits.
+The product may report unconfirmed cleanup; the fixture must not leave a process
+behind merely to obtain that result. No negative can pass on missing dependency,
+unsupported setup, invalid fixture, watchdog timeout or generic exception.
+
+Compare the old helper in an owned process against the same semantic expectations.
+For old hanging behavior, an external watchdog may stop it for safety; watchdog
+termination alone is not discrimination. Require markers showing entry into the
+specific old wait/cap path after the candidate's deterministic deadline oracle
+or observed cap+1 bytes. Retain a finite wrong-result discriminator (old helper
+accepts a completed cap-exceeding stream) as well as the hang-path evidence.
+No Roots source substitution. Negative controls need exact failed assertions
+or a bound missing-transition observation; infrastructure errors never count.
+An old-helper adapter must preserve its original signature and behavior; failure
+to accept a new limits keyword is setup incompatibility, not negative evidence.
+
+Run the new class, full sync suite, inventory and Status suites; preserve the
+existing ownership descendant, K4, late-assign and newline checks. Exercise the
+four real consumers and normal flags through the helper on owned copies. Finish
+with canonical acceptance, owner sync write/check, normal Status and full hygiene.
+Bind final public bytes to the last gate and preserve protected artifacts hash-only.
+No independent PASS, checkpoint, closure or promotion follows from design support.
+
+#### API basis and rejected shortcuts
+
+[Anonymous pipes](https://learn.microsoft.com/en-us/windows/win32/ipc/anonymous-pipe-operations)
+do not support overlapped reads; switching only a ReadFile argument is insufficient.
+[Overlapped pipe I/O](https://learn.microsoft.com/en-us/windows/win32/ipc/synchronous-and-overlapped-input-and-output)
+permits one controller to service separate pending operations.
+[CancelIoEx](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-cancelioex)
+requires completion observation before storage reuse; its return is not completion.
+[GetOverlappedResult](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-getoverlappedresult)
+with a false wait parameter reports pending work without waiting for completion.
+[ReadFile](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-readfile)
+distinguishes a zero-byte write from broken-pipe EOF.
+
+[PeekNamedPipe](https://learn.microsoft.com/en-us/windows/win32/api/namedpipeapi/nf-namedpipeapi-peeknamedpipe)
+on synchronous handles has a documented multithreaded blocking caveat.
+[CancelSynchronousIo](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-cancelsynchronousio)
+alone leaves a cancellation-versus-next-read race and still needs completion
+observation. Neither is selected as a claim that arbitrary blocking reads became
+bounded. Named-pipe setup and explicit native lifetime are additional complexity
+selected to avoid those specific waits, not a general process framework.
+[CreateNamedPipe](https://learn.microsoft.com/en-us/windows/win32/api/namedpipeapi/nf-namedpipeapi-createnamedpipew)
+defines the selected modes; pipe buffer requests do not establish a kernel-memory
+quota. [VirtualAlloc](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualalloc)
+provides the explicit native storage lifetime; pending blocks are not ordinary
+Python-owned buffers.
+
+
+#### Independent design review obligations for Build
+
+Independent design review returned PASS on the bounded execution contract on
+2026-10-03. Implementation and numeric-policy ratification remain pending human
+authorization. The following obligations join the Build packet without changing
+the proposed production budgets or projected proof identities/counts.
+
+**P1 - Isolate permanent refusal.** Every subcase that latches helper unavailability
+or retains native state must run in a fresh child supervisor process, including
+fake native-outcome cases. The two relevant methods are
+ test_budget_unassociated_termination_failure and
+ test_budget_cleanup_and_query_limits. Each poisoned subcase has its own process;
+no test-only reset hook, module reload of poisoned production state, or shared
+runner mutation is permitted. Within that child, prove the next launch refuses.
+After it exits, the parent must exercise the shared module successfully and
+assert its unavailability state and signal handler were not changed. This is a
+retained non-contamination assertion within the proposed methods, not an extra
+registered proof. The external fixture retains independent cleanup handles and
+observes all deliberately surviving fixture processes exit.
+
+**P2 - Specify supervisor-only signal delivery.** SIGINT proofs run in their own
+supervisor child and call signal.raise_signal(signal.SIGINT) at a recorded
+controller phase, on that child's main thread. Use controlled test instrumentation
+of the existing phase boundary, not a production reset or public test-hook API.
+Record actual handler entry, selected primary cause, unchanged shutdown deadline
+under repeated signals and restoration of the prior handler. Do not use physical
+console Ctrl+C or GenerateConsoleCtrlEvent against the shared test console.
+These rows establish supervisor-local cancellation/precedence, not console-wide
+broadcast behavior or child console-signal isolation; child process-group policy
+is unchanged. A signal after the successful return boundary belongs to the
+caller and is not retroactively classified as a supervised child failure.
+
+**P3 - Record termination-created residue.** A deadline or cancellation can kill
+run_coverage.py before its finally block removes its owned rss-coverage-* external
+TEMP directory. Terminated acceptance descendants can likewise leave temporary
+files. Inventory that residue in the failure evidence as expected interrupted
+child output; it is not proof that supervision or rollback succeeded. Broader
+recovery remains BUILD-02-owned. Test fixtures must record residue before any
+explicit fixture-owned cleanup, or retain it with its exact external path; they
+must not silently erase it or score expected interrupted-child output as an
+unexplained leak. This grants no cleanup authority over shared or protected data.
+
+
+### BUILD-03 E2 bounded execution implementation
+
+The human ratified the policy values and authorized the L2 Build on 2026-10-03,
+following independent design PASS and the P1-P3 amendment. The
+[reviewed design](#build-03-e2-bounded-execution-design) remains the design of
+record. Independent production-helper and bounded clone-runtime review results
+are recorded by the [testing owner](TESTING.md#clone-only-m1-m4-runtime-evidence).
+Whole-L2 completion, including separately authorized Roots gates and generated
+refresh, still requires independent review and human disposition before a
+separate local checkpoint decision.
+
+The [testing owner](TESTING.md#build-03-run-command-budgets) carries the current
+helper contract, policy table, proof subjects and limits. The implementation
+replaces synchronous pipe reader threads and unbounded waits on this helper with
+one finite controller and overlapped named-pipe I/O. Ownership remains the L1
+suspend/assign/verify/resume sequence. A successful result additionally requires
+direct exit, a complete empty membership observation and both stream EOFs.
+Cancellation requests do not establish native completion.
+
+P1 poison cases use separate supervisor processes and prove the parent remains
+usable. P2 signals are supervisor-local, with handler restoration and first-cause
+precedence. P3 expected interrupted-child temporary output is recorded before
+fixture-owned cleanup. Retained uncertainty permanently refuses later launches;
+there is no in-process recovery hook. Production deadlines are policy, not an
+OS scheduling guarantee, a child-memory bound or a rollback claim.
+
+This slice adds one development requirement and one standalone class with ten
+methods. Static catalog/source reconciliation confirms ten standalone classes /
+160 methods; these are declarations, not execution totals.
+Canonical identities and Pact metadata remain unchanged. Existing E1 refusal
+envelopes and L1 ownership obligations remain exercised. Module-count Git stays
+inside the helper, inventory Git outside. E3 scheduling, Status parsing, BUILD-02
+recovery, POSIX design and deferred parser policies remain separate.
+DOCS-04 stays closed; Main/Lab promotion remains deferred.
+
+## Slice A public and evidence boundary
+
+BUILD-12's first correction addresses public/evidence admission; the shared
+reader also supports BUILD-03 and BUILD-10. The human accepted its bounded
+frozen implementation and follow-up on 2026-10-06; the
+[disposition](roadmap/ACCEPTANCE_HISTORY.md#2026-10-06-build-12-slice-a-and-hooks-planning-disposition)
+retains unreconciled R1-R10 and low advisories. This is slice acceptance only;
+whole BUILD-12 remains on HOLD. ROADMAP remains the only queue.
+
+Project and selected method readers use one bounded Git admission policy:
+tracked plus nonignored untracked, minus tracked ignored files and private or
+hidden path segments. Unavailable Git refuses access. At the 2026-10-06 read-only admission check,
+the admitted untracked Markdown files were `docs/DATA_LIFECYCLE.md` and
+`docs/DOCUMENT_LIFECYCLE.md`. No relocation was performed. Path admission does
+not accept document content or authorize a move. Git filenames must decode as
+strict UTF-8; any undecodable filename refuses the complete admission snapshot,
+with no filesystem fallback or replacement-character repair. Windows rooted paths,
+drive/UNC prefixes, traversal, reserved devices, alternate streams and trailing
+dot/space aliases refuse. Admission applies before direct path/byte reads,
+search, packets, candidate bindings and decision references. A captured batch
+is shared across an operation and checked again at its completion; it is not
+an OS sandbox or protection against hostile concurrent writers.
+
+Optional history/source mirrors report unavailable. Required controls still
+fail. Missing discovered Markdown yields a finding without a body read. Pact
+filenames come from admitted names, so ignored stray files cannot alter counts.
+This changes Crucible observation only, not Pact or Kernel behavior.
+
+External receipt selection is distinct from public project admission. Explicitly
+selected recovery/evidence directories remain globally searchable and labelled
+external. Registrations are checked at construction, load and read against the
+current project's discovered worktrees, selected/discovered Taproot worktrees,
+explicit roots and notes store; equal, containing or contained roots refuse.
+Discovery failure refuses access. Missing/prunable worktree entries remain
+protected. An absent Taproot selection cannot protect an undiscovered unrelated
+checkout. Invalid saved registrations are quarantined without content reads and
+remain removable. No classifier detects arbitrary renamed personal content.
+
+Receipt indexing reads top-level receipts and the named before/after-reconstruction
+receipt directories only. Copied payload trees are not recursively indexed.
+Explicit manifest verification permits copied hidden/local files for hash-only
+outcomes. Structural names, canonical containment and reparse checks apply;
+copied names and hashes remain visible metadata, but payload bodies are not
+served through the receipt reader. Existing 4 MiB manifest, 2,000-entry and
+64 MiB verification limits remain. A match establishes selected copied bytes
+only, never authenticity, completeness, acceptance, restore or backup creation.
+
+Evidence & snapshots exposes Preview removal then Apply this removal, also
+listed under Tools. It removes saved selection config only and preserves notes
+and files. A preview binds exact state bytes, revision, source identity and
+removal count, without exposing note bodies. Launch-supplied sources cannot be
+removed while the argument remains active; remove that argument during a
+separately authorized relaunch. Registration changes invalidate indexed context.
+
+All new-version annotation/config writers share the dedicated cooperative
+annotations.lock. Foreign or stale locks are never automatically removed;
+cleanup verifies the owner's nonce. This is separate from the document editor
+lock and is not an OS compare-and-swap guarantee. Older/foreign writers may not
+participate. Public responses recheck admission/protection/config before using
+cached source results; failure returns no stale source fallback. Unchanged
+eligible file text may remain up to 30 seconds old, with its observation hash
+and timestamp. Already displayed client text cannot be recalled. Purpose-specific
+private state, operator-request JSON and offline canon database reads remain
+separate; this slice does not harden the offline database selection boundary.
+
+Receipt/dependency semantics, candidate-context selection, phone polish,
+test-suite separation and process activity remain separately scoped work.
+Kernel runtime proof counts and held generators are unchanged by this slice.
+
+## Slice B receipt and dependency correction design
+
+Design candidate only, selected by the human on 2026-10-06 after bounded Slice A
+disposition. None of the changes below is implemented by this documentation pass.
+At the reviewed Design binding, the shared code used v1 semantics; this section
+records the reviewed correction proposal. The implementation candidate below is
+separate from that frozen Design review. Independent Design review and separate
+human Build authorization are required before source changes or fixtures run.
+
+### Scope and existing operations
+
+Prospective source targets are `tools/crucible/decision_records.py`,
+`tools/crucible/workflow_editor.py` and `tools/crucible/web/app.js`; proof targets
+are `tests/crucible/test_crucible_decisions.py` and
+`tests/crucible/test_crucible_editor.py`. Later Build may update the affected
+TESTING owner and declare new Crucible-only fixtures in `tests/proof_requirements.json`,
+preserving L2 entries and Kernel declarations/counts. Test-suite separation needs
+its own Design; held writing generators remain unrun. This Design adds no tests.
+
+Reuse the existing Decisions & dependencies panel and Tools operations:
+`decision.prepare`, `decision.record`, `dependencies.check`, `dependencies.edit`,
+`edit.apply` and `edit.receipts`. UI and CLI share validation. No new panel,
+queue, database, watcher or executable dispatcher is proposed. Slice C owns
+candidate context and phone/focus improvements. Kernel, Pact, L2 helper/tests,
+Taproot implementation, generators and process activity are outside this slice.
+
+### Explicit prerequisite assessment and holds
+
+Propose dependency schema v2 with `schema_version`, `assessed_tasks`,
+`no_prerequisite_reasons` (task-to-reason map) and `edges`. Store `assessed_tasks`
+as a sorted, duplicate-free list derived on preview from exactly the union of
+tasks owning edges and keys of `no_prerequisite_reasons`. Validate stored v2
+against that equality; inconsistent membership or unknown task IDs refuses the
+whole model without automatic repair. A task cannot have both edges and a reason.
+
+The editor request retains `task` and `edges`. `assessed_no_prerequisites: {reason}`
+is an optional wire-only intent field, never a stored dependency field. With an
+empty edge list, preview/apply sets `no_prerequisite_reasons[request.task]` to the
+validated, stripped reason and includes that task in derived `assessed_tasks`.
+Reason validation follows the existing `text(..., limit=1000)` rules: a string,
+nonblank after stripping, at most 1,000 characters before stripping, and no NUL,
+Crucible markers or triple-backtick fences. Missing intent for an empty declaration,
+including removal of the last edge, refuses writes. Nonempty edges cannot accompany
+that intent; they assess the task and remove its old no-prerequisite reason in the
+reviewed transition. UI/CLI show the removed reason in the semantic summary.
+
+To remove a no-prerequisite assessment without declaring new edges, the request
+uses wire-only `clear_assessment: true` with `edges: []` and no
+`assessed_no_prerequisites`. Preview/apply removes that task's reason and membership;
+the semantic summary explicitly says assessed to unassessed. This is an explicit
+reviewed transition, not another empty declaration. Other values for this flag,
+a combination with edges/intent, a task still owning edges, or attempts to remove
+immutable holds refuse.
+Unchanged requests remain no-ops and cannot write.
+
+Read v1 records without rewriting them. A v1 assessed task with nonempty valid
+edges retains that assessment; an empty v1 assessment reads as unassessed with a
+migration warning. Today's block contains BUILD-12 in that empty state: the
+proposed reader reports it unassessed, leaving its active queue row unchanged;
+later selection of it refuses until edges or an explicit reason assess it.
+
+The first v2 preview for any task carries each unresolved v1 empty assessment
+forward as unassessed, excluding it from stored v2 `assessed_tasks`. Its semantic
+summary must list each transition, including
+`BUILD-12: v1 empty assessment -> unassessed`, even when another task is edited.
+If that preview explicitly assesses
+BUILD-12, show both the legacy transition and the resulting assessment. Apply
+requires the reviewed preview and its base bindings; migration never writes on a
+read or silently repairs inconsistent v2. Preserve unknown-task, self-edge,
+duplicate, cycle and immutable-hold refusals. ROADMAP stays the sole queue.
+
+Readiness distinguishes `unassessed`, `blocked_by_declarations`,
+`eligible_by_declarations` and `eligible_with_holds`. Explicit blocked and closed
+queue states remain authoritative. Any unmet nonauthorization prerequisite
+blocks readiness; unmet authorization holds alone yield `eligible_with_holds`.
+That status permits selection for disposition under existing queue rules, not
+permission to execute. It cannot close a task or upgrade its evidence label.
+Authorization edges always remain unmet; no receipt grants action permission.
+
+Prepare BUILD-03 edges for the existing fixed holds: `backup.create`,
+`roots.canonical_execution`, `generators.write`, `git.stage`, `git.checkpoint`,
+`git.push` and `main_lab.cleanup`. Existing sequence edges remain. Their live
+ROADMAP change requires a reviewed, separately authorized apply. The list is
+not an exhaustive permission model for other actions such as hook activation.
+The dependency block is unchanged in this Design pass. Hold removal is available
+only through a separately human-authorized and reviewed manual ROADMAP edit;
+there is no editor override or receipt that removes a hold.
+
+### Historical scheduling and fresh technical acceptance
+
+History parsing remains all-or-nothing: any malformed structured receipt or
+invalid supersession chain refuses readiness for the history, with no skipped
+records or fallback to an older decision. Normal operations remain append-only.
+Recovery from malformed history requires separately human-authorized, independently
+reviewed manual repair against preserved original bytes, with an appended event
+recording date, reason, reference and before/after hashes. There is no automatic
+repair, deletion or skip route; this Build authorizes no repair. Only after complete
+validation does
+`disposition_recorded` use the latest receipt in that task's supersession chain,
+including accepted, changes_requested or deferred decisions at slice or task
+boundary. Changed or missing candidate, review or evidence sources do not erase
+the historical disposition: show `drift: true` and specific warning reasons.
+This satisfies scheduling only and supplies no fresh technical proof.
+
+`accepted_task` requires the latest receipt to be v2 and accepted at task boundary,
+with no remaining in-scope obligations and all current candidate/review/evidence
+bindings matching. A newer changes_requested or deferred decision cannot fall
+back to an older accepted record. Slice acceptance cannot close a task. Retain
+one explicit closure operation, its current-byte checks and evidence-label rule.
+
+### Honest review binding and append-only receipts
+
+Propose receipt schema v2 for new writes. The full candidate SHA-256 must appear
+as a literal 64-hex token in a selected public Markdown heading section; a
+whole-file review reference or any review reference into ACCEPTANCE_HISTORY
+refuses. Bounded history sections remain permitted as evidence references.
+Match case-insensitively, with neither
+adjacent character hexadecimal. Bind and check the section's actual bytes;
+remove the request-to-itself coverage comparison.
+The review reference cannot be a file in the candidate set. Literal presence
+proves a recorded digest, not semantic review completeness or reviewer identity.
+Builder/reviewer families start blank and require explicit registered values;
+existing declared independence rules remain. Neither field authenticates routing.
+
+Preserve all v1 receipts and format text as historical records. Mark v1 review
+coverage as legacy rather than silently promoting it to v2 proof. Valid v1
+receipts may satisfy only `disposition_recorded`, never `accepted_task` or the
+closure operation, even with matching bytes. After Build lands, all new receipt
+writes are v2 only; retain bounded v1 parsing for pre-Build history. At the
+2026-10-07 read-only check, history contains zero structured receipts. Do not add a v1 writer or auto-import prose
+events. UI/CLI summaries explicitly distinguish legacy scheduling evidence from
+v2 technical acceptance and closure eligibility. Review agreement on this Design
+choice is not implementation acceptance or proof of authenticated human origin.
+
+Refuse a selected history section whose line span includes the append destination,
+including an open-ended level-1 section. The newest level-2 receipt section also
+extends to the append destination and refuses until a later heading of the same
+or higher level bounds it. Report the refusal message
+`history reference includes append destination; select an earlier bounded section`.
+A bounded earlier section can remain a
+reference when unrelated history is appended. Candidate files still exclude
+ACCEPTANCE_HISTORY. Later Build appends a dated v2 format/revision event with
+reason and reference; never rewrite the old format or previous receipts.
+The linked human disposition in ACCEPTANCE_HISTORY is prose, not a fabricated
+structured record.
+
+### Stable previews and stale-base refusal
+
+Capture the ROADMAP SHA-256 when dependency edges are loaded. Require that exact
+`roadmap_sha256` at preview and apply; refuse stale edge lists rather than merging
+them with a newer base. This conservative whole-file binding also refuses on
+unrelated ROADMAP edits; retain it for this slice. Apply rechecks inputs and
+regenerates the whole preview.
+
+Keep byte identity for a no-op and refuse its write. For a real change, preserve
+BOM, newline style and text outside the owned dependency block; use deterministic
+compact serialization and one edge per line. Preserve existing edge order and
+authored edge key order (`task`, `kind`, `requires`, `condition`, `reason`);
+append new edges in request order. Do not sort edge keys or existing edges.
+Use top-level order `schema_version`, `assessed_tasks`, `no_prerequisite_reasons`,
+`edges`, with sorted reason-map task keys. The first v2 preview explicitly reports
+the schema-format change and every legacy assessment transition. Show assessment
+transitions, added/removed edges and unchanged holds above the raw diff. The
+server recomputes and validates this semantic summary on apply; client text is
+not authoritative. Existing cooperative locking limits remain documented.
+
+### Required proof and review boundary
+
+After separate Build authorization, use owned external Crucible fixtures for:
+
+- Empty/unassessed and last-edge removal refusals, explicit reason positive
+  controls, reason text restrictions, explicit clear-assessment transitions,
+  exact v2 membership/refusal, invalid edges and immutable holds. Exercise the
+  first v2 edit of another task while BUILD-12's v1 empty assessment is unresolved;
+  require the visible migration summary and no unrequested assessment.
+- Actual source-byte changes after a recorded receipt: scheduling remains met
+  with drift warnings, technical acceptance refuses; exercise slice decisions,
+  changes_requested, deferred and latest supersession, including missing sources.
+  A malformed newer receipt or out-of-chain record refuses all readiness rather
+  than falling back to an older valid receipt.
+- Blank families, missing/wrong/embedded digest, independent reference positives,
+  candidate self-review and whole-file review refusal; case-insensitive token
+  positives and adjacent-hex negatives. Check v1 preservation/visible legacy
+  scheduling, v1 technical/closure refusal and v2-only new writes.
+- Level-1 and newest level-2 history append-span refusals, exact refusal message,
+  and a stable earlier-section positive control;
+  verify every existing history byte remains an identical prefix after append.
+- No-op byte identity, one-edge readable diff/semantic summary, BOM/CRLF positives,
+  preserved edge/key order, explicit first-format-change summary, stale
+  load/preview/apply refusal with zero writes and tampered summary refusal.
+- `eligible_with_holds` selection for disposition without closure, evidence
+  upgrade or held-action dispatch; UI and CLI exercise the same contracts.
+
+Independent review must check these fixtures discriminate the current defects,
+not merely mirror the implementation. No real decision is written by fixtures.
+BUILD-12 remains on HOLD; R1-R10 remain unreconciled. This Design does not accept
+Slice B, certify missing review findings closed or authorize any held action.
+
+## Slice B receipt and dependency correction implementation
+
+The human authorized Build on 2026-10-07 against reviewed Design digest
+`e935fb4e9b3a456846d661282006fbd7eee01c06d992ea59e6e4f7a8085eb764`, including
+the three low corrections and owned external fixtures. This section describes
+an unaccepted implementation candidate. Independent implementation review and
+human disposition remain pending; whole BUILD-12 stays on HOLD. Original Slice A
+R1-R10 remain unreconciled. No task acceptance, closure or landing is recorded.
+
+The shared reader/writer now reads dependency v1/v2, writes v2 only, and validates
+exact assessment membership. Empty intent is explicit and reason-bearing;
+clear-assessment is an explicit reviewed transition for an edge-free task. V1
+empty assessments read as unassessed with warnings. A later authorized first v2
+write reports every migration, including the unresolved BUILD-12 assessment.
+The live ROADMAP block remains byte-identical v1; no migration or hold-edge apply
+was performed by this Build. ROADMAP stays the sole queue.
+
+Receipts read v1/v2 and write v2. Scheduling retains valid historical dispositions
+with visible drift; technical acceptance and closure require matching v2 task
+acceptance. Unresolved dependencies or authorization holds prevent closure even
+when the receipt matches. Malformed history never falls back. Review requires
+an independent public heading containing the literal digest and cannot reference
+history. Evidence may reference bounded earlier history sections; newest sections
+that span the append point refuse. Families start blank. These checks establish
+recorded declarations and byte bindings, not authenticated approval or semantic
+review completeness. Malformed-history repair remains separately authorized.
+
+Dependency previews bind the whole loaded ROADMAP hash and show assessment,
+reason, migration and edge changes, plus retained holds, before the compact diff.
+Existing edge/key order and BOM/newlines are preserved. Apply recomputes the
+summary and refuses tampering or stale inputs. UI and CLI share these operations;
+Tools routes dependency editing to its existing panel. New UI controls expose
+no-prerequisite reason and explicit clear intent, with per-record notes retained.
+No new panel, queue, database, watcher or runtime dispatcher is added.
+
+Twelve new Crucible-only fixture methods cover these behaviors in the existing
+decision/editor suites. TESTING owns the execution record and limits; catalog
+changes declare these fixtures without running any held writing generator.
+Kernel/Pact, L2 helper/tests and Kernel proof declarations remain preserved.
+Slice C, test-suite separation, hooks and activity display remain separate.

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="crucible-project" content="__CRUCIBLE_PROJECT__">
+<script defer src="/inbox-window.js"></script>
+<meta name="crucible-token" content="__CRUCIBLE_TOKEN__">
+  <title>Sigil Crucible · RSS workbench</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23e07381'%20stroke-width='1.6'%20stroke-linejoin='round'%20stroke-linecap='round'%3E%3Cpath%20d='M12%202.5%2019.5%206.75%2019.5%2015.25%2012%2019.5%204.5%2015.25%204.5%206.75Z'/%3E%3Cpath%20d='M12%206V17'/%3E%3Cpath%20d='M12%209%2015%207.2'/%3E%3Cpath%20d='M12%2012%209%2010.2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/board.css">
+  <link rel="stylesheet" href="/activity.css">
+  <script src="/activity.js" defer></script>
+  <script src="/board.js" defer></script>
+  <script src="/destinations.js" defer></script>
+  <script src="/queue.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/controls.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to workbench</a>
+  <aside class="sidebar">
+    <button class="brand" data-view="overview" aria-label="Sigil Crucible home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.5 19.5 6.75 19.5 15.25 12 19.5 4.5 15.25 4.5 6.75Z"/><path d="M12 6V17"/><path d="M12 9 15 7.2"/><path d="M12 12 9 10.2"/></svg></span>
+      <span>Sigil Crucible<small>ROSE SIGIL SYSTEMS</small></span>
+    </button>
+    <a class="local-inbox-link" href="/inbox">RSS Local · Ollama ↗</a>
+    <p class="sidebar-caption">YOUR BUILD BENCH</p>
+    <nav aria-label="Workbench views" id="navigation"></nav>
+    <div class="sidebar-footer"><span class="dot"></span> Local workspace<p>Observe. Understand. Build.</p><small>ROADMAP owns the work.<br>The kernel owns authority.</small></div>
+  </aside>
+  <div class="workspace">
+    <header>
+      <div><p class="eyebrow">SIGIL CRUCIBLE / WORKSPACE</p><h1 id="heading">Project overview</h1><p id="view-description" class="view-description">Your project, tools and evidence in one place.</p></div>
+      <div class="header-actions"><button id="copy-address">Copy app address</button><button id="refresh">Refresh</button><button id="toggle-inspector" aria-controls="inspector" aria-expanded="false">Details & notes</button><button id="open-display" aria-haspopup="dialog">Display</button></div>
+    </header>
+    <div class="observation"><span id="observation">Connecting to local owners…</span><span id="mode-badge" class="badge">Local observation</span></div>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div id="view-tools" class="toolbar" role="search">
+      <label class="search-label"><span>Find in this view <kbd>/</kbd></span><input type="search" id="search" placeholder="Search names, IDs, paths or evidence…" aria-label="Search this view"></label>
+      <label><span>Filter</span><select id="filter"><option value="">All records</option></select></label>
+      <label><span>Sort</span><select id="sort"><option value="source">Source order</option><option value="name">Name A–Z</option></select></label>
+      <label class="switch"><input type="checkbox" id="unreviewed"> Needs my review</label>
+    </div>
+    <main id="main">
+      <section id="content" tabindex="-1" aria-label="Selected workbench view"><p class="empty">Loading the project workbench…</p></section>
+      <aside id="inspector" class="inspector" aria-label="Record detail and local notes" hidden>
+        <div class="inspector-label">RECORD DETAILS <button id="close-inspector" class="icon-button" aria-label="Close details">×</button></div>
+        <h2 id="record-title">Project overview</h2>
+        <code id="record-id"></code>
+        <div id="record-detail"></div>
+        <div class="detail-actions"><button id="inspect">Read source / receipt</button><button id="focused-context">Build focused context</button><button id="precise-read">Read section / symbol</button><button id="relationships">Relationships & context</button><button id="copy">Copy JSON context</button></div>
+        <label class="switch"><input type="checkbox" id="copy-notes"> Include my saved private note</label>
+        <details id="source-container"><summary>Source / receipt text</summary><pre id="source-text"></pre></details>
+        <div class="notes-heading"><h3>Working notes</h3><span id="note-state">Saved outside Git</span></div>
+        <label for="notes">Context, questions or next steps</label>
+        <textarea id="notes" rows="5" placeholder="Leave a useful note for yourself or the next session…" maxlength="20000"></textarea>
+        <label class="switch"><input type="checkbox" id="reviewed"> I reviewed this displayed observation</label>
+        <button id="save-note" class="primary">Save note</button>
+        <p class="fine">Review marks are personal annotations. They do not approve execution or close work.</p>
+      </aside>
+    </main>
+    <footer><details><summary>Local storage & scope</summary><p id="store"></p><p>Source observations and recorded receipts are not current runtime acceptance.</p></details><span>Sigil Crucible · working candidate</span></footer>
+  </div>
+  <dialog id="destinations" aria-labelledby="destination-heading">
+    <div class="dialog-heading"><div><p class="eyebrow">RELAY BOARD</p><h2 id="destination-heading">Destinations</h2></div>
+      <button type="button" id="dest-close" aria-label="Close destinations">×</button></div>
+    <p id="dest-notice" role="status"></p>
+    <div id="dest-content"></div>
+    <div class="dest-actions"><button id="dest-refresh" type="button">Refresh</button>
+      <button type="button" class="primary" id="dest-save" disabled>Use selected conversation</button></div>
+  </dialog>
+  <dialog id="reader-dialog" aria-labelledby="reader-title">
+    <div class="dialog-heading"><div><p class="eyebrow">SOURCE READER</p><h2 id="reader-title">Read source</h2><code id="reader-id"></code></div><button id="close-reader" class="icon-button" aria-label="Close source reader">×</button></div>
+    <label>Jump to section<select id="reader-section" aria-label="Jump to section"><option value="0">Start of source</option></select></label>
+    <pre id="reader-text" tabindex="0"></pre>
+    <p class="fine">Source is displayed as text. Close this pane to return to the record’s notes.</p>
+  </dialog>
+  <dialog id="context-dialog" aria-labelledby="context-title">
+    <div class="dialog-heading"><div><p class="eyebrow">DECLARED & OBSERVED CONNECTIONS</p><h2 id="context-title">Relationships & context</h2></div><button id="close-context" class="icon-button" aria-label="Close context packet">×</button></div>
+    <div id="context-map"></div>
+    <p class="fine" id="context-scope"></p>
+    <button id="copy-packet">Copy packet JSON</button>
+    <details><summary>Source-bound context JSON · select and copy</summary><pre id="packet-text" tabindex="0"></pre></details>
+  </dialog>
+  <dialog id="excerpt-dialog" aria-labelledby="excerpt-title">
+    <div class="dialog-heading"><div><p class="eyebrow">PRECISE SOURCE READER</p><h2 id="excerpt-title">Read a section, symbol or line range</h2><code id="excerpt-id"></code></div><button id="close-excerpt" class="icon-button" aria-label="Close precise reader">×</button></div>
+    <div class="global-search"><label>Read by<select id="excerpt-mode" aria-label="Excerpt selector"><option value="lines">Lines</option><option value="section">Markdown heading anchor</option><option value="symbol">Python symbol</option></select></label><label>Section anchor or qualified symbol<input id="excerpt-selector" aria-label="Section anchor or qualified symbol" placeholder="e.g. authority-and-boundaries or LLMAdapter.call"></label><label>Start line<input id="excerpt-start" type="number" min="1" value="1" aria-label="Excerpt start line"></label><label>End line<input id="excerpt-end" type="number" min="1" value="60" aria-label="Excerpt end line"></label><button id="load-excerpt" class="primary">Read excerpt</button></div>
+    <p id="excerpt-status" role="status"></p><pre id="excerpt-text" tabindex="0"></pre><p id="excerpt-meta" class="fine"></p>
+  </dialog>
+  <dialog id="display-dialog" aria-labelledby="display-title">
+    <div class="dialog-heading"><div><p class="eyebrow">MAKE THE BENCH YOURS</p><h2 id="display-title">Display & reading</h2></div><button id="close-display" class="icon-button" aria-label="Close display settings">×</button></div>
+    <label class="setting"><span>Spacing<small>Compact fits more into the bottom panel.</small></span><select id="density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+    <label class="setting"><span>Text size<small>Applies to records, controls and notes.</small></span><select id="text-size"><option value="normal">Standard</option><option value="large">Larger</option></select></label>
+    <label class="setting switch"><span>Quiet background<small>Remove decorative gradients and grid lines.</small></span><input id="quiet-background" type="checkbox"></label>
+    <label class="setting switch" title="Pauses while a note draft or source view is open."><span>Refresh every 30 seconds<small>Read-only observations while this page is open.</small></span><input id="auto-refresh" type="checkbox" checked></label>
+    <p class="fine">Display choices are saved in this browser for this local URL. Another port has its own choices. Notes stay in the external note store.</p>
+    <div class="shortcut-guide"><span><kbd>/</kbd> Search this view</span><span><kbd>Esc</kbd> Close details</span><span><kbd>Ctrl / ⌘ S</kbd> Save while editing notes</span></div>
+    <div class="dialog-footer"><button id="reset-display">Reset display</button><button id="stop" class="quiet">Stop workbench</button></div>
+  </dialog>
+</body>
+</html>

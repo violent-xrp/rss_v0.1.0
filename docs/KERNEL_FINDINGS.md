@@ -254,3 +254,57 @@ it is separate from the eleven legacy kernel findings above.
   report unconfirmed durability explicitly, keep hot/cold evidence consistent,
   and choose a fail-closed recovery outcome without falsely claiming a receipt
   or durable halt that was not established. No implementation is authorized here.
+
+## Kernel review index
+
+Two rounds of advisory notes received 2026-12-03. These references preserve
+the source numbering. A suffix separates questions raised together. They carry
+no reproduction, severity, acceptance or release claim. The
+[roadmap](../ROADMAP.md#kernel-review-follow-ups) maps them to work IDs.
+
+### Round one
+
+| Reference | Subject to reconcile | Evidence needed for a decision |
+| --- | --- | --- |
+| KR1-A1 | WARD routing and hooks | Map actual callers to the [seat audit](#seat-load-bearing-audit). |
+| KR1-A2 | SCRIBE drafts and the SEAL amendment process | Establish draft ownership, retention and handoff to ratification. |
+| KR1-A3 | Runtime, model adapter and broker integration | Distinguish the broker decision from an executed tool action in the [Action Plane](ACTION_PLANE.md#lifecycle-boundary). |
+| KR1-01 | Authority for purge and REDLINE reclassification | Document the responsible actor and decision record for each operation. |
+| KR1-02 | RUNE and Hub changes across memory, storage and TRACE | Reconcile the reported result with visible state and restart history. |
+| KR1-03 | Broker decisions during Safe-Stop | Retain the separate broker proof obligation under [atomic entry](#atomic-safe-stop-entry). |
+| KR1-04 | SCOPE envelope lifetime | Define ownership, release and expected retained state after requests finish. |
+| KR1-05a | Informational questions versus action intent | Agree on expected decisions for ordinary questions and action requests. |
+| KR1-05b | RUNE classification and policy scope | Document the intended text unit for each decision. |
+| KR1-06 | REDLINE handling in model responses | Distinguish PAV input exclusion from the promised output privacy checks. |
+| KR1-07a | Genesis reads and audit writes per request | Measure representative request costs before considering changes. |
+| KR1-07b | Ollama availability after startup | Define expected offline and recovery behavior. |
+
+### Round two
+
+| Reference | Subject to reconcile | Evidence needed for a decision |
+| --- | --- | --- |
+| KR2-01 | TECTON lifecycle, entries and restart consistency | Establish who saves state and what restored state each audit event represents. |
+| KR2-02 | TECTON lifecycle and active profile authority | Map ownership of reserved decisions to the [authority requirements](PACT_ALIGNMENT.md#retained-persistence-and-authority-detail). |
+| KR2-03 | Action proposal data types | Specify a shared representation for review, hashing and execution. |
+| KR2-04a | Verification of privacy-filtered exports | State the checks possible with each export format and disclosure level. |
+| KR2-04b | Privacy of exported identifiers | Define the intended privacy property independently of verification. |
+| KR2-05 | Tenant sigil routing and reported seat activity | Distinguish the requested seat, permitted action and recorded outcome. |
+| KR2-06a | ADV-T2 audit completeness assertion | Distinguish internal consistency from completeness against an independent reference. |
+| KR2-06b | ADV-I2 and ADV-I3 identity expectations | State expected decisions for unspecified container identity at each boundary. |
+| KR2-07 | Proposed use of imported-context provenance in action decisions | Define what the user sees and decides when an action draws on imported content. Assess the idea alongside [import and PAV requirements](PACT_ALIGNMENT.md#retained-import-and-pav-detail). |
+
+### Positive observations to retain
+
+These are review observations to revisit when assessing changes. The source's
+comparative ratings and numerical estimates carry no evidentiary weight here.
+
+| Reference | Behavior highlighted by the reviewer |
+| --- | --- |
+| KR1-S1 | Recovery-only bootstrap and fresh boot after clearing Safe-Stop |
+| KR1-S2 | TRACE v2 and the offline SQLite verifier |
+| KR1-S3 | OATH persistence ordering and paired Safe-Stop records |
+| KR1-S4 | Broker review, claim and consent lifecycle |
+| KR2-S1 | Explicit SQLite transactions, uncertain outcomes and failure fixtures |
+| KR2-S2 | Active container profile and permission immutability |
+| KR2-S3 | Bounded proposal traversal |
+| KR2-S4 | Read-only Pact and canon comparison |

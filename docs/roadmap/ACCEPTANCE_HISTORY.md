@@ -1785,3 +1785,115 @@ block exit observation or reader joins; kill-on-close cannot reach that child.
 BUILD-03 remains open for supervision budgets, prerequisite scheduling and Status
 stream parsing. BUILD-02 keeps cleanup/recovery; DOCS-04 remains closed.
 No Main/Lab promotion, push, tag, release or cleanup is included.
+
+## Structured decision record format
+
+BUILD-12 adds append-only structured receipts for caller-recorded human
+decisions. This section defines the format; it records no project approval.
+Historical receipts above retain their original scope and bytes. ROADMAP alone
+owns the queue; the [editor contract](../SIGIL_CRUCIBLE.md#structured-decision-and-dependency-contract)
+and [manual commands](../TESTING.md#sigil-crucible-workflow-editor) own operation details.
+
+New records carry a DEC identifier, existing task ID, exact scope and slice/task
+boundary; explicit candidate file hashes and digest; bound public review/evidence
+references; declared builder/reviewer families and review outcome; a public
+human-decision summary; remaining obligations; and the latest superseded record
+ID for that task. The structured decision is accepted, changes_requested or
+deferred. Preparing a packet is pending, not a decision. Accepted records require
+declared independent cross-family PASS. Task acceptance cannot retain in-scope
+obligations; slice acceptance cannot close the task. One explicit later closure
+operation links the latest matching accepted-task receipt while retaining the
+queue's evidence label. No real structured decision is recorded by this build.
+
+The authority field explicitly says caller-recorded and unauthenticated;
+authorization stays none, with action permissions separate. Record identity,
+hash matching and declared review outcome are not proof of human origin or of
+review completeness. Changed sources retain historical decisions but block
+their use for current readiness. Later decisions append and supersede; they
+never replace or remove earlier history. Private/external evidence must be
+reconciled into the existing public owners before receipt linking.
+
+## 2026-10-06 BUILD-12 Slice A and hooks planning disposition
+
+The human controller accepted bounded frozen Slice A and its four-file follow-up,
+accepted the separate hooks planning documentation, and selected Slice B Design
+for independent review. This event records that explicit disposition; it is
+prose history, not a machine-readable receipt or an automatic readiness update.
+ROADMAP remains the only queue. No previous history or format text is rewritten.
+
+Slice A acceptance binds the four-file follow-up digest
+`d3d9d05fba0892f804319a0e74b3544aaac783e5a7c04e850fedbda24c788475`,
+the cumulative 16-file correction digest
+`5cde173bdc17a6194eeb35aef6260842cfaa9ab34313ddfefe4da7fe267dc92f`,
+and frozen 157-file candidate digest
+`aa4a474a1c07b66cdb9a50405135967f0919ee4619c3c0385929969c675dfa55`.
+The independent reviewer passed the bound follow-up and carried forward its
+Slice A production review. Fixture results remain retained builder evidence,
+not a new execution in this disposition. The missing R1-R10 Design-review
+artifact remains unreconciled; this acceptance does not certify those findings
+closed. Low advisories remain: stash presentation, explicit short-name fixture
+setup conditions, overlap-refusal assertions, arbitrary private-folder limits
+and bounded Git-query latency.
+
+Hooks planning acceptance binds the two-file digest
+`68dc7fe17c25c41d05d55d09120e3c21197d82cdc065232321297ada1d818a4a`
+for ROADMAP and SIGIL_CRUCIBLE and its 157-file planning candidate digest
+`03bc023df8e15087a420eb02af492b1506a441e5922f762a59eed9517548e3ea`.
+The supplied documentation review is corroborative with unverified routing.
+Hooks remain a BUILD-03 Design backlog item. Stable Tools handles and the
+end-of-work summary scope still need a later Design; no hook is enabled.
+This separate planning change is not part of the accepted frozen Slice A bytes.
+
+The selected [Slice B Design](../SIGIL_CRUCIBLE.md#slice-b-receipt-and-dependency-correction-design)
+proposes historical scheduling versus fresh technical acceptance, explicit
+prerequisite assessment, honest review binding, append-only schema revision,
+readable dependency previews and stale-base refusal. It requires independent
+Design review followed by separate human Build authorization. Slice C,
+test-suite separation and activity display remain separate scopes.
+
+Whole BUILD-12 stays on HOLD and BUILD-03 remains open. This event grants no
+Roots execution, fixture/gate run, writing generator, backup creation, staging,
+checkpoint, push, Main/Lab cleanup, application Apply or hook activation.
+It establishes no whole-L2, Kernel, release or promotion acceptance.
+
+## 2026-10-07 Structured decision record format v2
+
+This append-only schema revision is part of the human-authorized BUILD-12 Slice B
+implementation candidate, following the reviewed Design digest
+`e935fb4e9b3a456846d661282006fbd7eee01c06d992ea59e6e4f7a8085eb764`.
+Reason: distinguish historical scheduling from fresh technical acceptance and
+replace caller-copied coverage with a literal digest check in the selected review.
+The [implementation owner](../SIGIL_CRUCIBLE.md#slice-b-receipt-and-dependency-correction-implementation)
+and [execution owner](../TESTING.md#slice-b-owned-external-proof-scope) hold detail.
+No prior format or receipt bytes are rewritten. This format event is prose,
+records no accepted implementation and is not a structured DEC receipt.
+
+V2 retains the original record fields and caller-recorded, unauthenticated
+authority limits. All new writes are v2; valid v1 receipts remain historical and
+may satisfy only disposition_recorded, never accepted_task or closure. V2 review
+references must be independent public Markdown heading sections outside candidate
+files and decision history, containing the full candidate digest as a literal
+token. Family and PASS assertions remain declared, not authenticated. Evidence
+may reference an earlier bounded history section but never an append-spanning
+section or whole-file history. Malformed records or supersession chains refuse
+all readiness with no fallback. Historical scheduling can show source drift;
+technical acceptance and closure require current matching v2 task acceptance.
+
+Ordinary receipt operations remain append-only. A malformed-history repair is
+outside this Build: it needs separate human authorization, independent review,
+preserved original bytes and an appended repair event with date, reason,
+reference and before/after hashes. No automatic repair route is supplied.
+Whole BUILD-12 remains HOLD; original Slice A R1-R10 remain unreconciled.
+
+## 2026-12-07 Initial rolling queue
+
+The human controller lifted the BUILD-12 development hold and subsequently
+accepted the initial BUILD-12.1 and BUILD-12.2 rolling queue implementation.
+Independent static review and corroboration both passed on the same 15-file
+manifest (`ee2d277e1fca9b47ad4e2ea03f22f3044d30005fe1d4c9522ed4b01af07a906d`).
+The accepted work covers ordered parent rows, stable step IDs and editing
+against the displayed roadmap digest. Reviewers did not reproduce execution.
+
+This decision leaves BUILD-12 active. Later Activity integration, corrective
+edits, alias support, child-level proof binding and release remain outside it.
+The [rolling queue](../../ROADMAP.md#build-12-rolling-queue) owns ongoing work.
