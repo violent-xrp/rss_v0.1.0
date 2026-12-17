@@ -2,6 +2,10 @@
 
 _Licensed under AGPLv3; see `LICENSE/LICENSE_INDEX.md`._
 
+## Unreleased (2026-12-16)
+
+- Documented how Sigil Crucible separates a local review reply from the desktop alert that tells the operator about it. This describes work in progress outside the published Kernel release.
+
 ## v0.1.0
 
 Changelog headers use project/release semver. Release-candidate suffixes (`-rc.N`) are candidate-build iterations only, and Pact section versions remain inside the Pact / Section 7 amendment ceremony. See `docs/VERSIONING.md`.

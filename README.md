@@ -22,6 +22,14 @@ Reproduce with `python tests/test_all.py` and `python run_coverage.py`. Claim ma
 
 For a generated current-state snapshot and reviewer doc index, see `docs/PROJECT_STATUS.md`.
 
+## Development log (2026-12-16)
+
+A desktop app changed after an update. The saved path for review alerts pointed to a file that no longer existed. Should a reviewer repeat the work?
+
+**Sigil Crucible** is the local workbench being built alongside the Sigil Kernel. It records the assignment, pickup, reply and notification separately. That lets the operator check the local mailbox for a finished review before repairing the alert route or sending another request.
+
+This is a development note. The published Kernel version and test claims are unchanged.
+
 ## Who this is for
 
 RSS is for builders working near AI authority, compliance, auditability, and operational risk. If you are building AI into regulated or consequential workflows, RSS is meant to help you keep the model useful without giving it unbounded context or authority.
