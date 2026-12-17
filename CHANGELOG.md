@@ -4,6 +4,7 @@ _Licensed under AGPLv3; see `LICENSE/LICENSE_INDEX.md`._
 
 ## Unreleased (2026-12-16)
 
+- Replaced the project overview with the current Crucible priorities and the open Kernel recovery question. Retired the earlier walkthrough and headline metrics from the landing page. This documentation update makes no new release or test claim.
 - Documented how Sigil Crucible separates a local review reply from the desktop alert that tells the operator about it. This describes work in progress outside the published Kernel release.
 
 ## v0.1.0
