@@ -67,6 +67,19 @@ python docs/sync_baseline.py --check
 python docs/sync_baseline.py --check --require-clean
 ```
 
+Use a disposable checkout with no runtime database. Both commands refuse
+existing rss.db, rss.db-wal or rss.db-shm entries before starting tests.
+The coverage command ignores inherited and repository coverage settings.
+It accepts only full options. Use --html to retain the report and data in a
+new temporary directory. Each retained directory occupies space until removed.
+The launcher prints its location. It leaves existing checkout reports alone.
+
+Baseline sync now requires clean acceptance even without --require-clean.
+That flag remains valid for compatibility. Exit 2 blocks writes and freshness
+checks when acceptance fails or proof is unavailable. With --json, inspect
+blocked_by_require_clean, acceptance_unavailable or coverage_unavailable.
+Exit 1 reports stale checks or orphan claims. Exit 0 means sync succeeded.
+
 By default, `sync_baseline.py` requires `run_coverage.py` to emit a parseable `TOTAL` line. Use `--no-cov` only for an explicit local skip, not as a release-gate substitute.
 
 Public contact/license-header hygiene:

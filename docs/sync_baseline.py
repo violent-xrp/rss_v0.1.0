@@ -16,7 +16,7 @@ Exit codes:
     0  docs are synced and the acceptance runner is clean
     1  --check found stale docs
     2  acceptance runner reported failures, required coverage proof is unavailable,
-       or --require-clean blocked sync
+       or acceptance evidence is unavailable
 
 Use the repo venv on Windows:
     .\\.venv\\Scripts\\python.exe docs\\sync_baseline.py
@@ -35,6 +35,9 @@ from typing import Optional
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+from tools.crucible.coverage_runner import RuntimeDataPresent, validate_runtime_paths
 
 CURRENT_DOCS = [
     "README.md",
@@ -256,12 +259,8 @@ def parse_acceptance() -> Baseline:
     result = run_command([sys.executable, "tests/test_all.py"])
     output = f"{result.stdout}\n{result.stderr}"
     match = VERDICT_RE.search(output)
-    if not match:
-        tail = "\n".join(output.splitlines()[-30:])
-        raise SystemExit(
-            "sync_baseline: could not parse tests/test_all.py verdict.\n"
-            f"Last 30 lines:\n{tail}"
-        )
+    if not match or (result.returncode and int(match.group(3)) == 0):
+        raise ValueError(f"missing or inconsistent acceptance verdict (exit {result.returncode})")
     return Baseline(
         test_functions=int(match.group(1)),
         assertions=int(match.group(2)),
@@ -282,11 +281,13 @@ def count_source_modules() -> int:
 
 
 def parse_coverage() -> tuple[Optional[float], dict[str, float]]:
-    coverage_file = REPO_ROOT / ".coverage"
-    had_coverage_file = coverage_file.exists()
     result = run_command([sys.executable, "run_coverage.py"])
-    if not had_coverage_file and coverage_file.exists():
-        coverage_file.unlink()
+    if result.returncode:
+        print(f"sync_baseline: coverage launcher exited {result.returncode}", file=sys.stderr)
+        for line in result.stderr.splitlines():
+            if line.startswith("[coverage]"):
+                print(line, file=sys.stderr)
+        return None, {}
     output = f"{result.stdout}\n{result.stderr}"
     total_match = COVERAGE_TOTAL_RE.search(output)
     if not total_match:
@@ -564,7 +565,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument(
         "--require-clean",
         action="store_true",
-        help="Abort before doc sync if the acceptance runner reports failures.",
+        help="Compatibility flag. Acceptance failures always block doc sync.",
     )
     args = parser.parse_args(argv)
 
@@ -573,17 +574,22 @@ def main(argv: Optional[list[str]] = None) -> int:
     print("=" * 60)
 
     print("[1/3] Running canonical acceptance runner...")
-    baseline = parse_acceptance()
+    try:
+        validate_runtime_paths(REPO_ROOT)
+        baseline = parse_acceptance()
+    except (RuntimeDataPresent, ValueError, OSError) as exc:
+        print(f"sync_baseline: {exc}", file=sys.stderr)
+        if args.json:
+            print(json.dumps({"baseline": None, "results": [], "check": args.check,
+                              "stale_or_changed": None, "acceptance_unavailable": True}))
+        return 2
     print(
         f"      {baseline.test_functions} test functions, "
         f"{baseline.assertions} assertions, {baseline.failures} failures"
     )
-    baseline.source_modules = count_source_modules()
-    print(f"      {baseline.source_modules} tracked src/rss modules")
-
-    if args.require_clean and not baseline.clean:
+    if not baseline.clean:
         print()
-        print("RESULT: acceptance runner is not clean; doc sync blocked by --require-clean.")
+        print("RESULT: acceptance runner is not clean; doc sync blocked.")
         payload = {
             "baseline": asdict(baseline),
             "results": [],
@@ -595,6 +601,9 @@ def main(argv: Optional[list[str]] = None) -> int:
             print(json.dumps(payload, indent=2, sort_keys=True))
         return 2
 
+    baseline.source_modules = count_source_modules()
+    print(f"      {baseline.source_modules} tracked src/rss modules")
+
     if args.no_cov:
         print("[2/3] Coverage skipped")
     else:
@@ -605,8 +614,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         else:
             print()
             print(
-                "RESULT: coverage proof unavailable; install requirements-dev "
-                "or pass --no-cov to skip coverage explicitly."
+                "RESULT: coverage proof unavailable. Check the coverage launcher diagnostics."
             )
             payload = {
                 "baseline": asdict(baseline),
@@ -695,8 +703,6 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 1
     if args.check and stale:
         return 1
-    if not baseline.clean:
-        return 2
     return 0
 
 
